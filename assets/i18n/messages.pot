@@ -8620,6 +8620,18 @@ msgstr ""
 msgid "author_page_open_semantic"
 msgstr ""
 
+#. Section title of the publisher page listing the books of this publisher in the library, {count} is how many
+msgid "publisher_page_in_library"
+msgstr ""
+
+#. Publisher page, shown when no book of this publisher is in the library
+msgid "publisher_page_no_local_books"
+msgstr ""
+
+#. Screen-reader label of the tappable publisher on a book page opening the publisher page, {publisher} is the publisher name
+msgid "publisher_page_open_semantic"
+msgstr ""
+
 #. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
 msgid "books_slot_segment_activity"
 msgstr ""

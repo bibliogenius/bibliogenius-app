@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../services/translation_service.dart';
 import '../utils/author_identity.dart';
+import 'name_link.dart';
 
 /// The author line of a book, each name routing to its author page
 /// (ADR-061).
@@ -64,73 +65,24 @@ class AuthorLinks extends StatelessWidget {
   }
 }
 
-/// One tappable author name.
-///
-/// Colour and weight carry the affordance persistently; the underline is an
-/// accent added while the name is hovered OR keyboard-focused. A static
-/// underline reads as heavy under a book title, and doubly so when two
-/// co-authors each carry one.
-///
-/// Focus matters as much as hover here: hover is pointer-only, so without
-/// the focus half a keyboard user would get nothing but the InkWell's
-/// default highlight, and the two modalities would not be at parity.
-/// Touch devices show neither and lose nothing, the tap ripple answers.
-///
-/// Stateful per name rather than one flag for the whole line, so pointing
-/// at one co-author does not underline the other.
-class _AuthorNameLink extends StatefulWidget {
+/// One tappable author name, routing to its author page.
+class _AuthorNameLink extends StatelessWidget {
   const _AuthorNameLink({required this.name, required this.style});
 
   final String name;
   final TextStyle? style;
 
   @override
-  State<_AuthorNameLink> createState() => _AuthorNameLinkState();
-}
-
-class _AuthorNameLinkState extends State<_AuthorNameLink> {
-  bool _hovering = false;
-  bool _focused = false;
-
-  bool get _accented => _hovering || _focused;
-
-  void _open() => context.push('/authors/${Uri.encodeComponent(widget.name)}');
-
-  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    // `excludeSemantics` also drops the InkWell's tap, so the wrapper
-    // carries it: a screen reader heard a button it could not press.
-    return Semantics(
-      button: true,
-      excludeSemantics: true,
-      onTap: _open,
-      label: TranslationService.translate(
+    return NameLink(
+      name: name,
+      style: style,
+      semanticLabel: TranslationService.translate(
         context,
         'author_page_open_semantic',
-        params: {'author': widget.name},
+        params: {'author': name},
       ),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovering = true),
-        onExit: (_) => setState(() => _hovering = false),
-        child: InkWell(
-          onTap: _open,
-          onFocusChange: (focused) => setState(() => _focused = focused),
-          borderRadius: BorderRadius.circular(4),
-          child: Text(
-            widget.name,
-            style: _accented
-                ? widget.style?.copyWith(
-                    decoration: TextDecoration.underline,
-                    decorationColor: theme.colorScheme.primary.withValues(
-                      alpha: 0.4,
-                    ),
-                  )
-                : widget.style,
-          ),
-        ),
-      ),
+      onTap: () => context.push('/authors/${Uri.encodeComponent(name)}'),
     );
   }
 }

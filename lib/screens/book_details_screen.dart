@@ -58,6 +58,7 @@ import '../utils/book_status.dart';
 import '../widgets/cached_book_cover.dart';
 import '../widgets/series_frieze_widget.dart';
 import '../widgets/plus_one_animation.dart';
+import '../widgets/publisher_link.dart';
 import '../services/milestone_celebration.dart';
 import '../widgets/cover_picker_dialog.dart';
 import '../widgets/lender_picker_dialog.dart';
@@ -2939,10 +2940,15 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                 TranslationService.translate(context, 'year_label'),
                 book.publicationYear?.toString() ?? '-',
               ),
+              // The publisher opens the library's other books from it.
               _buildMetadataItem(
                 context,
                 TranslationService.translate(context, 'publisher_label'),
                 book.publisher ?? '-',
+                valueWidget: PublisherLink(
+                  publisher: book.publisher,
+                  style: _metadataValueStyle,
+                ),
               ),
             ],
           ),
@@ -3281,19 +3287,32 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     ];
   }
 
-  Widget _buildMetadataItem(BuildContext context, String label, String value) {
+  static const _metadataValueStyle = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+  );
+
+  /// A labelled metadata cell. [valueWidget], when given, replaces the plain
+  /// [value] text (a link, for instance).
+  Widget _buildMetadataItem(
+    BuildContext context,
+    String label,
+    String value, {
+    Widget? valueWidget,
+  }) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label.toUpperCase(), style: bookMetadataCaptionStyle),
           const SizedBox(height: 6),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+          valueWidget ??
+              Text(
+                value,
+                style: _metadataValueStyle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
         ],
       ),
     );

@@ -10983,6 +10983,18 @@ msgstr "Keşfedilecek"
 msgid "author_page_open_semantic"
 msgstr "{author} kitapları"
 
+#. Section title of the publisher page listing the books of this publisher in the library, {count} is how many
+msgid "publisher_page_in_library"
+msgstr "Kitaplığınızda ({count})"
+
+#. Publisher page, shown when no book of this publisher is in the library
+msgid "publisher_page_no_local_books"
+msgstr "Kitaplığınızda bu yayınevine ait kitap yok."
+
+#. Screen-reader label of the tappable publisher on a book page opening the publisher page, {publisher} is the publisher name
+msgid "publisher_page_open_semantic"
+msgstr "{publisher} tarafından yayımlanan kitaplar"
+
 #. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
 msgid "books_slot_segment_activity"
 msgstr "Etkinlik · {count}"

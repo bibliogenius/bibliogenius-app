@@ -80,6 +80,7 @@ import 'screens/account_sync_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/scan_qr_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/publisher_screen.dart';
 
 import 'screens/peer_book_list_screen.dart';
 import 'screens/peer_detail_screen.dart';
@@ -1315,6 +1316,14 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
               path: '/authors/:name',
               builder: (context, state) =>
                   AuthorScreen(authorName: state.pathParameters['name'] ?? ''),
+            ),
+            // One publisher: the library's own books from it, opened from
+            // the book page. Same string-keyed identity as the author page.
+            GoRoute(
+              path: '/publishers/:name',
+              builder: (context, state) => PublisherScreen(
+                publisherName: state.pathParameters['name'] ?? '',
+              ),
             ),
             GoRoute(
               path: '/books',

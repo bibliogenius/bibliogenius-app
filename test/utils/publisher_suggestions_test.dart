@@ -3,6 +3,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:bibliogenius/utils/publisher_suggestions.dart';
 
 void main() {
+  group('publisherMatchKey', () {
+    test('spellings differing by case, accents or spacing share a key', () {
+      final key = publisherMatchKey('Éditions de Minuit');
+      expect(publisherMatchKey(' editions  de MINUIT '), key);
+      expect(publisherMatchKey('Editions de minuit'), key);
+    });
+
+    test('a different name, even a close one, has another key', () {
+      expect(
+        publisherMatchKey('Gallimard Jeunesse'),
+        isNot(publisherMatchKey('Gallimard')),
+      );
+    });
+
+    test('an empty or missing publisher has an empty key', () {
+      expect(publisherMatchKey(null), '');
+      expect(publisherMatchKey('   '), '');
+    });
+  });
+
   group('distinctPublishers', () {
     test('drops empty names and trims spaces', () {
       expect(distinctPublishers([null, '', '  ', ' Seuil  ', 'Actes  Sud']), [

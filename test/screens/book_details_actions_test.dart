@@ -30,6 +30,7 @@ import 'package:bibliogenius/services/api_service.dart';
 import 'package:bibliogenius/services/ffi_service.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/utils/book_filters.dart';
+import 'package:bibliogenius/widgets/publisher_link.dart';
 
 import '../helpers/mock_classes.dart';
 import '../helpers/mock_repositories.dart';
@@ -249,6 +250,7 @@ void main() {
     DateTime? startedAt,
     DateTime? finishedAt,
     String? isbn,
+    String? publisher,
   }) => Book(
     id: 'b1',
     title: 'The Anomaly',
@@ -260,7 +262,19 @@ void main() {
     summary: summary,
     startedReadingAt: startedAt,
     finishedReadingAt: finishedAt,
+    publisher: publisher,
   );
+
+  testWidgets('the publisher is a link to the publisher page', (tester) async {
+    tester.view.physicalSize = const Size(1200, 6000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    copies.mockCopies = [_copy('c1', 'available')];
+    await tester.pumpWidget(harness(book(publisher: 'Gallimard')));
+    await settle(tester);
+
+    expect(find.widgetWithText(PublisherLink, 'Gallimard'), findsOneWidget);
+  });
 
   testWidgets('an unread book offers to start reading, and only that', (
     tester,

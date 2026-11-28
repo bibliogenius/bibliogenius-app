@@ -9,7 +9,7 @@ List<String> distinctPublishers(Iterable<String?> publishers) {
   // Folded name -> its spellings, in the order met, with their counts.
   final spellings = <String, Map<String, int>>{};
   for (final raw in publishers) {
-    final name = raw?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
+    final name = _tidy(raw);
     if (name.isEmpty) continue;
     final counts = spellings.putIfAbsent(foldForSearch(name), () => {});
     counts[name] = (counts[name] ?? 0) + 1;
@@ -17,6 +17,16 @@ List<String> distinctPublishers(Iterable<String?> publishers) {
   final names = spellings.keys.toList()..sort();
   return [for (final name in names) _mostUsed(spellings[name]!)];
 }
+
+/// The key under which two publisher names count as the same publisher:
+/// spaces trimmed and collapsed, case and accents ignored. Empty for a
+/// missing or blank name. The suggestions above and the publisher page
+/// both match on it, so a name the field suggests as one always opens one
+/// page.
+String publisherMatchKey(String? publisher) => foldForSearch(_tidy(publisher));
+
+String _tidy(String? name) =>
+    name?.trim().replaceAll(RegExp(r'\s+'), ' ') ?? '';
 
 String _mostUsed(Map<String, int> counts) => counts.entries
     .reduce((best, next) => next.value > best.value ? next : best)
