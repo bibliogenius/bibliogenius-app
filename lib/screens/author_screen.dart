@@ -6,6 +6,7 @@ import '../data/repositories/book_repository.dart';
 import '../models/book.dart';
 import '../models/book_sequence.dart';
 import '../models/recommendation.dart';
+import '../providers/book_refresh_notifier.dart';
 import '../providers/recommendation_provider.dart';
 import '../providers/theme_provider.dart';
 import '../services/discovery_service.dart';
@@ -50,17 +51,58 @@ class AuthorScreen extends StatefulWidget {
 class _AuthorScreenState extends State<AuthorScreen> {
   List<Book>? _localBooks;
   List<Recommendation> _discovered = const [];
+  BookRefreshNotifier? _refresh;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // A book opened from here and edited (a cover added, a title fixed)
+      // or deleted signals it on the way back: reload the local half, or
+      // the grid would keep showing the book as it was. The discovery half
+      // stays as it is, the visit already resolved it.
+      _refresh = context.read<BookRefreshNotifier>()
+        ..addListener(_loadLocalBooks);
+      _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _refresh?.removeListener(_loadLocalBooks);
+    super.dispose();
   }
 
   Future<void> _load() async {
-    if (!mounted) return;
+    final local = await _loadLocalBooks();
+    if (local == null || !mounted) return;
+
     final provider = context.read<RecommendationProvider>();
     final langs = context.read<ThemeProvider>().userLanguages;
+
+    // No anchor, no request: an author none of whose local books carries a
+    // checksum-valid ISBN produces no lookup at all, exactly like a profile
+    // author (ADR-060 section 3.2). The validation is not decorative, see
+    // [DiscoveryService.anchorIsbnsFrom].
+    final anchors = DiscoveryService.anchorIsbnsFrom(
+      local.map((book) => book.isbn),
+    );
+
+    final discovered = await provider.authorPageDiscovery(
+      name: widget.authorName,
+      anchorIsbns: anchors,
+      langs: langs,
+    );
+    if (!mounted) return;
+    setState(() => _discovered = discovered);
+  }
+
+  /// Selects the author's own books and shows them. Returns them, or null
+  /// when the page went away meanwhile.
+  Future<List<Book>?> _loadLocalBooks() async {
+    if (!mounted) return null;
+    final provider = context.read<RecommendationProvider>();
     final repository = context.read<BookRepository>();
 
     // The identity index doubles as the vocabulary of individual author
@@ -82,24 +124,9 @@ class _AuthorScreenState extends State<AuthorScreen> {
       debugPrint('AuthorScreen: local books failed: $e');
       local = const [];
     }
-    if (!mounted) return;
+    if (!mounted) return null;
     setState(() => _localBooks = local);
-
-    // No anchor, no request: an author none of whose local books carries a
-    // checksum-valid ISBN produces no lookup at all, exactly like a profile
-    // author (ADR-060 section 3.2). The validation is not decorative, see
-    // [DiscoveryService.anchorIsbnsFrom].
-    final anchors = DiscoveryService.anchorIsbnsFrom(
-      local.map((book) => book.isbn),
-    );
-
-    final discovered = await provider.authorPageDiscovery(
-      name: widget.authorName,
-      anchorIsbns: anchors,
-      langs: langs,
-    );
-    if (!mounted) return;
-    setState(() => _discovered = discovered);
+    return local;
   }
 
   @override

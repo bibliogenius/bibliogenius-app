@@ -89,6 +89,7 @@ void main() {
   late ThemeProvider theme;
   late MockBookRepository books;
   late List<String> hubBodies;
+  late BookRefreshNotifier refresh;
 
   Widget harness(
     String authorName, {
@@ -122,6 +123,7 @@ void main() {
         ChangeNotifierProvider<ThemeProvider>.value(value: theme),
         ChangeNotifierProvider<RecommendationProvider>.value(value: provider),
         Provider<BookRepository>.value(value: books),
+        ChangeNotifierProvider<BookRefreshNotifier>.value(value: refresh),
       ],
       child: AuthorScreen(authorName: authorName),
     );
@@ -145,6 +147,7 @@ void main() {
 
   setUp(() {
     hubBodies = [];
+    refresh = BookRefreshNotifier();
     SharedPreferences.setMockInitialValues({});
     theme = ThemeProvider();
     books = MockBookRepository()
@@ -409,5 +412,56 @@ void main() {
       ),
       containsSemantics(isHeader: true, isButton: false),
     );
+  });
+
+  testWidgets('a book changed elsewhere is shown changed on return', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      harness(
+        'Ursula K. Le Guin',
+        answer: () => http.Response(
+          jsonEncode(_resolvedAuthor(['The Lathe of Heaven'])),
+          200,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('A Wizard of Earthsea'), findsOneWidget);
+
+    // The book page saves an edit, then signals it on the way back.
+    books.mockBooks = [
+      _book('b1', 'A Wizard of Earthsea (Illustrated)', 'Le Guin, Ursula K.'),
+      _book('b2', 'The Dispossessed', 'Ursula K. Le Guin, Alia Sun'),
+    ];
+    refresh.refresh();
+    await tester.pumpAndSettle();
+
+    expect(find.text('A Wizard of Earthsea'), findsNothing);
+    expect(find.text('A Wizard of Earthsea (Illustrated)'), findsOneWidget);
+    // Only the local half reloads: the discovered works stay, and the hub
+    // is not asked again.
+    expect(find.text('The Lathe of Heaven'), findsOneWidget);
+    expect(hubBodies, hasLength(1));
+  });
+
+  testWidgets('a book deleted elsewhere leaves the page', (tester) async {
+    await tester.pumpWidget(
+      harness(
+        'Ursula K. Le Guin',
+        answer: () => http.Response(jsonEncode({'status': 'unknown'}), 200),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('In your library (2)'), findsOneWidget);
+
+    books.mockBooks = [
+      _book('b2', 'The Dispossessed', 'Ursula K. Le Guin, Alia Sun'),
+    ];
+    refresh.refresh();
+    await tester.pumpAndSettle();
+
+    expect(find.text('A Wizard of Earthsea'), findsNothing);
+    expect(find.text('In your library (1)'), findsOneWidget);
   });
 }
