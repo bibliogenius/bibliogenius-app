@@ -7,9 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// The covers grid builds its tiles a screen ahead of the visible area, so a
-// cover has already been read and decoded when scrolling brings it in, and
-// does not appear on screen as a fallback tile that the image then replaces.
+// The covers grid builds its tiles three screens ahead of the visible area,
+// so a cover has already been read and decoded when scrolling brings it in,
+// and does not appear on screen as a fallback tile that the image then
+// replaces.
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
@@ -51,25 +52,28 @@ void main() {
         .toSet();
   }
 
-  // Row 9 starts about 1400 pt down: past the 250 pt Flutter builds ahead by
-  // default, within a screen of the bottom edge.
-  const rowNine = '24';
-  // Row 13 starts about 2100 pt down: more than a screen ahead, not built.
-  const rowThirteen = '36';
+  // Row 15 starts about 2500 pt down: past a single screen ahead of the
+  // bottom edge, within the three the grid builds.
+  const rowFifteen = '42';
+  // Row 21 starts about 3550 pt down: more than three screens ahead.
+  const rowTwentyOne = '60';
 
-  testWidgets('the plain grid builds a screen of covers ahead', (tester) async {
-    final ids = await builtIds(tester, grouped: false);
-
-    expect(ids, contains(rowNine));
-    expect(ids, isNot(contains(rowThirteen)));
-  });
-
-  testWidgets('the grid grouped by status builds a screen of covers ahead', (
+  testWidgets('the plain grid builds three screens of covers ahead', (
     tester,
   ) async {
-    final ids = await builtIds(tester, grouped: true);
+    final ids = await builtIds(tester, grouped: false);
 
-    expect(ids, contains(rowNine));
-    expect(ids, isNot(contains(rowThirteen)));
+    expect(ids, contains(rowFifteen));
+    expect(ids, isNot(contains(rowTwentyOne)));
   });
+
+  testWidgets(
+    'the grid grouped by status builds three screens of covers ahead',
+    (tester) async {
+      final ids = await builtIds(tester, grouped: true);
+
+      expect(ids, contains(rowFifteen));
+      expect(ids, isNot(contains(rowTwentyOne)));
+    },
+  );
 }

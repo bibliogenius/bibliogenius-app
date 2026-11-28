@@ -23,6 +23,17 @@ const List<String> coverGridStatusGroups = ['reading', 'to_read', 'read'];
 /// Rows shown per status section when grouped; "see all" opens the rest.
 const int coverGridRowsPerStatus = 2;
 
+/// Screens of tiles the covers grid builds ahead of each edge, instead of
+/// Flutter's default 250 px (about a row and a half), so a cover is already
+/// read and decoded when scrolling brings it in, instead of showing up as its
+/// fallback tile with the image fading in over it.
+///
+/// One screen was not enough: a fast mouse-wheel scroll outran it and still
+/// showed fallback tiles, three no longer did. At ~565 KB per cover decoded
+/// at the tile's width (see CachedBookCover), a 1280x832 desktop window keeps
+/// about 220 tiles, ~120 MB, alive; a phone about 100 tiles, ~55 MB.
+const double coverGridPrefetchScreens = 3;
+
 /// Whether the covers grid splits into reading-status sections. Only while
 /// browsing the whole library: under a status filter, a search or a shelf
 /// the truncated sections would hide results, selection mode acts on the
@@ -151,12 +162,8 @@ class BookCoverGrid extends StatelessWidget {
     // Evaluated once on the whole list, never per section: a section made
     // only of fresh books must keep its bands.
     final newBadge = showNewBadge ?? newBadgeIsInformative(books);
-    // Tiles are built a screen ahead of each edge instead of Flutter's
-    // default 250 px (about a row and a half), so a cover is already read
-    // and decoded when scrolling brings it in, instead of showing up as its
-    // fallback tile with the image fading in over it. Affordable because
-    // covers are decoded at the tile's width (see CachedBookCover).
-    final cacheExtent = MediaQuery.sizeOf(context).height;
+    final cacheExtent =
+        coverGridPrefetchScreens * MediaQuery.sizeOf(context).height;
 
     if (!groupByReadingStatus) {
       return GridView.builder(
