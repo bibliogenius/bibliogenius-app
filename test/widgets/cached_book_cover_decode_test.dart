@@ -87,34 +87,40 @@ void main() {
     );
   });
 
-  // Without a width the cover fills its parent: it is decoded at the width
+  // Without a width the cover fills its parent, and is decoded at the size
   // it is laid out at, rounded up to a step so that a window being resized
-  // does not decode it again at every pixel, and never past the fixed cap
-  // that applied before the width was measured.
-  testWidgets(
-    'a local cover without a width is decoded at its laid-out width',
-    (tester) async {
-      await _pump(
-        tester,
-        const SizedBox(
-          width: 100,
-          height: 154,
-          child: CachedBookCover(
-            imageUrl: '/covers/a.jpg',
-            semanticLabel: null,
-          ),
-        ),
-      );
+  // does not decode it again at every pixel. A cover that crops to fill its
+  // box (BoxFit.cover) is sized by the box's height: a cover wider than the
+  // box is then scaled by its height, and a width-based decode blurs it.
+  int? memCacheWidth(WidgetTester tester) => tester
+      .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
+      .memCacheWidth;
+  int? memCacheHeight(WidgetTester tester) => tester
+      .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
+      .memCacheHeight;
+  ResizeImage localImage(WidgetTester tester) =>
+      tester.widget<Image>(find.byType(Image)).image as ResizeImage;
 
-      final image = tester.widget<Image>(find.byType(Image)).image;
-      expect(image, isA<ResizeImage>());
-      // 100 x 3 = 300, rounded up to the next step of 64.
-      expect((image as ResizeImage).width, 320);
-    },
-  );
+  testWidgets('a local cover filling its box is decoded at the box height', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SizedBox(
+        width: 100,
+        height: 154,
+        child: CachedBookCover(imageUrl: '/covers/a.jpg', semanticLabel: null),
+      ),
+    );
 
-  testWidgets('a remote cover without a width is decoded at its laid-out '
-      'width', (tester) async {
+    // 154 x 3 = 462, rounded up to the next step of 64.
+    expect(localImage(tester).height, 512);
+    expect(localImage(tester).width, isNull);
+  });
+
+  testWidgets('a remote cover filling its box is decoded at the box height', (
+    tester,
+  ) async {
     await _pump(
       tester,
       const SizedBox(
@@ -127,22 +133,38 @@ void main() {
       ),
     );
 
-    expect(
-      tester
-          .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
-          .memCacheWidth,
-      192,
-    );
+    expect(memCacheHeight(tester), 256);
+    expect(memCacheWidth(tester), isNull);
   });
 
-  testWidgets('a cover wider than the cap is decoded at the cap', (
+  testWidgets('a cover that does not crop is decoded at the box width', (
     tester,
   ) async {
     await _pump(
       tester,
       const SizedBox(
-        width: 700,
-        height: 300,
+        width: 100,
+        height: 154,
+        child: CachedBookCover(
+          imageUrl: 'https://c/a.jpg',
+          fit: BoxFit.contain,
+          semanticLabel: null,
+        ),
+      ),
+    );
+
+    expect(memCacheWidth(tester), 320);
+    expect(memCacheHeight(tester), isNull);
+  });
+
+  testWidgets('a cover taller than the cap is decoded at the cap', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SizedBox(
+        width: 400,
+        height: 600,
         child: CachedBookCover(
           imageUrl: 'https://c/a.jpg',
           semanticLabel: null,
@@ -150,43 +172,140 @@ void main() {
       ),
     );
 
-    expect(
-      tester
-          .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
-          .memCacheWidth,
-      CachedBookCover.maxFillDecodeWidth * 3,
-    );
+    expect(memCacheHeight(tester), CachedBookCover.maxFillDecodeHeight * 3);
   });
 
-  testWidgets('a cover with no width to measure is decoded at the cap', (
+  testWidgets('a cover with no size to measure is decoded at the cap', (
     tester,
   ) async {
     await _pump(
       tester,
-      const Row(
+      const UnconstrainedBox(
+        child: CachedBookCover(imageUrl: '/covers/a.jpg', semanticLabel: null),
+      ),
+    );
+
+    expect(localImage(tester).width, CachedBookCover.maxFillDecodeWidth * 3);
+  });
+
+  // A box squeezed to nothing (a size animation) must not ask for a 0 px
+  // decode: it fails, and the failure drops a valid file from the disk cache.
+  for (final fit in [BoxFit.cover, BoxFit.contain]) {
+    testWidgets('a cover in an empty box is decoded at one step: $fit', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        SizedBox(
+          width: 0,
+          height: 0,
+          child: CachedBookCover(
+            imageUrl: 'https://c/a.jpg',
+            fit: fit,
+            semanticLabel: null,
+          ),
+        ),
+      );
+
+      expect(
+        memCacheHeight(tester) ?? memCacheWidth(tester),
+        CachedBookCover.fillDecodeStep,
+      );
+    });
+  }
+
+  // The blurred backdrop of the book page reuses the decode of its header
+  // cover instead of decoding the same image a second time.
+  testWidgets('a cover given a decode box shares the decode of that box', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Column(
         children: [
-          CachedBookCover(imageUrl: '/covers/a.jpg', semanticLabel: null),
+          SizedBox(
+            width: 200,
+            height: 300,
+            child: CachedBookCover(
+              imageUrl: 'https://c/a.jpg',
+              semanticLabel: null,
+            ),
+          ),
+          SizedBox(
+            width: 700,
+            height: 200,
+            child: CachedBookCover(
+              imageUrl: 'https://c/a.jpg',
+              decodeLayoutSize: Size(200, 300),
+              semanticLabel: null,
+            ),
+          ),
         ],
       ),
     );
 
-    final image = tester.widget<Image>(find.byType(Image)).image;
-    expect(
-      (image as ResizeImage).width,
-      CachedBookCover.maxFillDecodeWidth * 3,
-    );
+    final images = tester
+        .widgetList<CachedNetworkImage>(find.byType(CachedNetworkImage))
+        .map((i) => (i.memCacheWidth, i.memCacheHeight))
+        .toSet();
+    expect(images, hasLength(1));
+  });
+
+  // A size step keeps the cover on screen while the new decode loads, and a
+  // new URL starts afresh: kept across books, a recycled grid tile would show
+  // the previous book's cover until the new one decodes.
+  testWidgets('a cover keeps its image across sizes, not across books', (
+    tester,
+  ) async {
+    Future<State> pumpCover(String url, double height) async {
+      await _pump(
+        tester,
+        SizedBox(
+          width: 100,
+          height: height,
+          child: CachedBookCover(imageUrl: url, semanticLabel: null),
+        ),
+      );
+      final image = tester.widget<CachedNetworkImage>(
+        find.byType(CachedNetworkImage),
+      );
+      expect(image.useOldImageOnUrlChange, isTrue);
+      return tester.state(
+        find
+            .descendant(
+              of: find.byType(CachedNetworkImage),
+              matching: find.byWidgetPredicate((w) => w is StatefulWidget),
+            )
+            .first,
+      );
+    }
+
+    final first = await pumpCover('https://c/a.jpg', 154);
+    final resized = await pumpCover('https://c/a.jpg', 300);
+    final otherBook = await pumpCover('https://c/b.jpg', 300);
+
+    expect(identical(first, resized), isTrue);
+    expect(identical(resized, otherBook), isFalse);
   });
 
   // A page about to be opened decodes its covers ahead: worthless unless the
   // decode lands under the very key the cover looks up once built.
-  for (final url in ['/covers/a.jpg', 'https://c/a.jpg']) {
-    testWidgets('a cover precached for its width is found by the cover: $url', (
+  // URLs of their own: one another test decoded at this size would still be
+  // alive in the image cache, which clear() leaves alone.
+  for (final url in ['/covers/precached.jpg', 'https://c/precached.jpg']) {
+    testWidgets('a cover precached for its box is found by the cover: $url', (
       tester,
     ) async {
       await _pump(tester, const SizedBox());
       final context = tester.element(find.byType(SizedBox));
       imageCache.clear();
-      unawaited(CachedBookCover.precacheFill(context, url, layoutWidth: 100));
+      unawaited(
+        CachedBookCover.precacheFill(
+          context,
+          url,
+          layoutSize: const Size(100, 154),
+        ),
+      );
       expect(imageCache.pendingImageCount, 1);
 
       await _pump(
@@ -203,6 +322,25 @@ void main() {
     });
   }
 
+  // A precache is best effort: whatever goes wrong, opening the book must
+  // still happen.
+  testWidgets('a precache that cannot build its image completes quietly', (
+    tester,
+  ) async {
+    // No ApiService above: a relative API path cannot be resolved.
+    await _pump(tester, const SizedBox());
+    final context = tester.element(find.byType(SizedBox));
+
+    await expectLater(
+      CachedBookCover.precacheFill(
+        context,
+        '/api/books/1/cover',
+        layoutSize: const Size(100, 154),
+      ),
+      completes,
+    );
+  });
+
   // A cover joining a precached decode that then fails never hears of the
   // failure itself: the precache has to report it as the cover would.
   testWidgets('a remote cover that fails to precache is evicted like a '
@@ -217,7 +355,8 @@ void main() {
     await _pump(tester, const SizedBox());
     final context = tester.element(find.byType(SizedBox));
     final provider =
-        CachedBookCover.precacheProvider(context, url, 300) as ResizeImage;
+        CachedBookCover.precacheProvider(context, url, (null, 300))
+            as ResizeImage;
 
     (provider.imageProvider as CachedNetworkImageProvider).errorListener!(
       Exception('404'),

@@ -88,25 +88,20 @@ class BookDetailsScreen extends StatefulWidget {
     this.stepper,
   });
 
-  /// Width of the cover in the page header.
-  static const double headerCoverWidth = 200;
+  /// Size of the cover in the page header. The blurred backdrop behind it
+  /// is decoded at this size too, so the page decodes its cover once.
+  static const Size headerCoverSize = Size(200, 300);
 
-  /// Starts decoding [book]'s cover at the sizes this page draws it, so that
-  /// the page shows it at once when it opens instead of fading it in over
-  /// its fallback: the library grid decodes its tiles smaller, under other
-  /// keys. Completes when both decodes are done or have failed.
-  static Future<void> precacheCovers(BuildContext context, Book book) async {
-    final url = book.largeCoverUrl ?? book.coverUrl;
-    await Future.wait([
-      CachedBookCover.precacheFill(context, url, layoutWidth: headerCoverWidth),
-      // The blurred backdrop spans the header, as wide as the page.
+  /// Starts decoding [book]'s cover at the size this page decodes it, so
+  /// that the page shows it at once when it opens instead of fading it in
+  /// over its fallback: the library grid decodes its tiles smaller, under
+  /// other keys. Completes when the decode is done or has failed.
+  static Future<void> precacheCovers(BuildContext context, Book book) =>
       CachedBookCover.precacheFill(
         context,
-        url,
-        layoutWidth: MediaQuery.sizeOf(context).width,
-      ),
-    ]);
-  }
+        book.largeCoverUrl ?? book.coverUrl,
+        layoutSize: headerCoverSize,
+      );
 
   @override
   State<BookDetailsScreen> createState() => _BookDetailsScreenState();
@@ -1499,6 +1494,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                       key: ValueKey('bg_$_coverVersion'),
                       imageUrl: coverUrl,
                       fit: BoxFit.cover,
+                      // Blurred: the header cover's decode is plenty.
+                      decodeLayoutSize: BookDetailsScreen.headerCoverSize,
                       placeholder: const SizedBox.shrink(),
                       errorWidget: const SizedBox.shrink(),
                       semanticLabel: book.title,
@@ -1524,15 +1521,16 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         onTap: () => _showCoverOptions(context, book),
                         child: Hero(
                           tag: 'book_cover_${book.id}',
-                          child: SizedBox(
-                            width: BookDetailsScreen.headerCoverWidth,
-                            height: 300,
+                          child: SizedBox.fromSize(
+                            size: BookDetailsScreen.headerCoverSize,
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  width: BookDetailsScreen.headerCoverWidth,
-                                  height: 300,
+                                  width:
+                                      BookDetailsScreen.headerCoverSize.width,
+                                  height:
+                                      BookDetailsScreen.headerCoverSize.height,
                                   decoration: BoxDecoration(
                                     boxShadow: [
                                       BoxShadow(

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -326,6 +327,12 @@ class CachedBookCover extends StatelessWidget {
   /// scrolling through local covers should not flash a placeholder.
   final bool placeholderWhileDecoding;
 
+  /// Decodes a cover without a [width] as if it filled a box of this size
+  /// instead of the box it is laid out in, so that it can share the decode
+  /// of another drawing of the same image: the blurred backdrop of the book
+  /// page reuses the decode of the page's header cover.
+  final Size? decodeLayoutSize;
+
   const CachedBookCover({
     super.key,
     required this.imageUrl,
@@ -339,79 +346,113 @@ class CachedBookCover extends StatelessWidget {
     this.onTapPlaceholder,
     this.isPeerCover = false,
     this.placeholderWhileDecoding = false,
+    this.decodeLayoutSize,
   });
 
   /// Widest a cover that fills its parent (no [width]) is decoded at, in
-  /// logical pixels: the fixed width every such cover was decoded at before
-  /// the laid-out width was measured. Measuring may only lower the decode.
-  /// A cover drawn wider than this (the blurred backdrop of the book page)
-  /// gains nothing from a sharper decode.
+  /// logical pixels, when sized by its width: the fixed width every such
+  /// remote cover was decoded at before the laid-out size was measured.
+  /// Measuring may only lower the decode. A local cover was decoded in full,
+  /// but the engine stores local covers at most 300 px wide, under this cap
+  /// at any pixel ratio.
   static const int maxFillDecodeWidth = 300;
 
-  /// Step, in physical pixels, that a measured decode width is rounded up
-  /// to. Without it, a desktop window being resized would decode every
-  /// visible cover again at each pixel of width, and fill the image cache
-  /// with near-identical copies.
-  static const int fillDecodeWidthStep = 64;
+  /// Tallest a cover that fills its parent is decoded at, in logical pixels,
+  /// when sized by its height: the height of a cover [maxFillDecodeWidth]
+  /// wide at the library tile's proportions (0.65).
+  static const int maxFillDecodeHeight = 460;
 
-  /// Width, in physical pixels, to decode a cover at that fills its parent
-  /// and is laid out [layoutWidth] logical pixels wide (infinite when the
-  /// parent leaves it unbounded).
+  /// Step, in physical pixels, that a measured decode size is rounded up to,
+  /// and the smallest decode asked for. Without the step, a desktop window
+  /// being resized would decode every visible cover again at each pixel,
+  /// and fill the image cache with near-identical copies. Without the floor,
+  /// a box squeezed to nothing (a size animation) would ask for a 0 px
+  /// decode, which fails and drops a valid file from the disk cache.
+  static const int fillDecodeStep = 64;
+
+  /// Size, in physical pixels, to decode a cover at that fills a box
+  /// [layout] logical pixels large (infinite where the parent leaves it
+  /// unbounded), as `(width, height)` with exactly one of them set.
   ///
-  /// The width alone is enough: a book cover is about as tall for its width
-  /// as the tiles it fills (90 % of the covers measured are narrower than
-  /// 0.70, the library tile is 0.65), so `BoxFit.cover` almost never scales
-  /// it by its height, and the round-up absorbs the few percent when it
-  /// does.
-  static int fillDecodeWidth(double layoutWidth, double devicePixelRatio) {
-    final cap = (maxFillDecodeWidth * devicePixelRatio).round();
-    if (!layoutWidth.isFinite) return cap;
-    final physical = (layoutWidth * devicePixelRatio).ceil();
-    final stepped =
-        (physical + fillDecodeWidthStep - 1) ~/
-        fillDecodeWidthStep *
-        fillDecodeWidthStep;
-    return stepped < cap ? stepped : cap;
+  /// A cover that crops to fill the box ([BoxFit.cover]) is sized by the
+  /// box's height: one wider than the box is then scaled by its height, and
+  /// a width-based decode blurs it (6 covers of 521 measured are wider than
+  /// tall, 41 wider than 0.70 for a 0.65 tile). Its decoded width then
+  /// follows the image's own proportions. One narrower than the box is
+  /// slightly under-decoded instead, by 11 % at the 10th percentile (0.58),
+  /// mostly absorbed by the round-up.
+  static (int?, int?) fillDecodeSize(
+    Size layout,
+    double devicePixelRatio,
+    BoxFit fit,
+  ) {
+    if (fit == BoxFit.cover && layout.height.isFinite) {
+      return (
+        null,
+        _steppedDecode(layout.height, devicePixelRatio, maxFillDecodeHeight),
+      );
+    }
+    return (
+      _steppedDecode(layout.width, devicePixelRatio, maxFillDecodeWidth),
+      null,
+    );
   }
 
-  /// Starts decoding the cover at [imageUrl] for a cover that fills a parent
-  /// [layoutWidth] logical pixels wide, under the key that cover looks up
-  /// once built, so that it shows at once instead of fading in over its
-  /// fallback. Completes when the decode is done or has failed, never with
-  /// an error: the cover itself reports a failure when it is built.
+  /// [logical] in physical pixels, rounded up to [fillDecodeStep], at least
+  /// one step and at most [capLogical]; the cap when [logical] is infinite.
+  static int _steppedDecode(double logical, double dpr, int capLogical) {
+    final cap = (capLogical * dpr).round();
+    if (!logical.isFinite) return cap;
+    final physical = (logical * dpr).ceil();
+    final stepped =
+        (physical + fillDecodeStep - 1) ~/ fillDecodeStep * fillDecodeStep;
+    return math.min(math.max(stepped, fillDecodeStep), cap);
+  }
+
+  /// Starts decoding the cover at [imageUrl] for a cover that fills a box
+  /// [layoutSize] large with [fit], under the key that cover looks up once
+  /// built, so that it shows at once instead of fading in over its fallback.
+  /// Completes when the decode is done or has failed, and never with an
+  /// error, even when the image cannot be built: a precache is best effort,
+  /// and the cover itself reports a failure when it is built.
   static Future<void> precacheFill(
     BuildContext context,
     String? imageUrl, {
-    required double layoutWidth,
+    required Size layoutSize,
+    BoxFit fit = BoxFit.cover,
     bool isPeerCover = false,
   }) {
     if (imageUrl == null || imageUrl.isEmpty) return Future.value();
-    final provider = precacheProvider(
-      context,
-      imageUrl,
-      fillDecodeWidth(layoutWidth, MediaQuery.devicePixelRatioOf(context)),
-      isPeerCover: isPeerCover,
-    );
-    return precacheImage(provider, context, onError: (_, _) {});
+    try {
+      final provider = precacheProvider(
+        context,
+        imageUrl,
+        fillDecodeSize(layoutSize, MediaQuery.devicePixelRatioOf(context), fit),
+        isPeerCover: isPeerCover,
+      );
+      return precacheImage(provider, context, onError: (_, _) {});
+    } catch (_) {
+      return Future.value();
+    }
   }
 
   /// The provider [precacheFill] decodes, equal to the one the cover builds
-  /// for [imageUrl] at [decodeWidth].
+  /// for [imageUrl] decoded at [decode] (see [fillDecodeSize]).
   @visibleForTesting
   static ImageProvider precacheProvider(
     BuildContext context,
     String imageUrl,
-    int decodeWidth, {
+    (int?, int?) decode, {
     bool isPeerCover = false,
   }) {
-    if (_isLocalPath(imageUrl)) return _localProvider(imageUrl, decodeWidth);
+    if (_isLocalPath(imageUrl)) return _localProvider(imageUrl, decode);
     final resolvedUrl = _resolveNetworkUrl(context, imageUrl);
-    // The provider CachedNetworkImage builds for a memCacheWidth. A cover
-    // built while this decode is in flight joins it, so only this listener
-    // hears a failure.
+    // The provider CachedNetworkImage builds for a memCacheWidth or
+    // memCacheHeight. A cover built while this decode is in flight joins it,
+    // so only this listener hears a failure.
     return ResizeImage.resizeIfNeeded(
-      decodeWidth,
-      null,
+      decode.$1,
+      decode.$2,
       CachedNetworkImageProvider(
         resolvedUrl,
         cacheManager: _cacheManagerFor(isPeerCover),
@@ -439,11 +480,15 @@ class CachedBookCover extends StatelessWidget {
   static bool _isLocalPath(String url) =>
       !url.startsWith('http') && !url.startsWith('/api');
 
-  /// The decode of the local cover at [path], [decodeWidth] physical pixels
-  /// wide, as [Image.file] keys it.
-  static ImageProvider _localProvider(String path, int decodeWidth) {
-    _localDecodeWidths.add(decodeWidth);
-    return ResizeImage.resizeIfNeeded(decodeWidth, null, FileImage(File(path)));
+  /// The decode of the local cover at [path] at [decode], as [Image.file]
+  /// keys it.
+  static ImageProvider _localProvider(String path, (int?, int?) decode) {
+    _localDecodeSizes.add(decode);
+    return ResizeImage.resizeIfNeeded(
+      decode.$1,
+      decode.$2,
+      FileImage(File(path)),
+    );
   }
 
   /// [url] made absolute: a relative API path is served by this device's
@@ -462,18 +507,18 @@ class CachedBookCover extends StatelessWidget {
       ? PeerBookCoverCacheManager.instance
       : BookCoverCacheManager.instance;
 
-  /// Every width a local cover was decoded at. The image cache keys a resized
-  /// decode by its width, so eviction has to know them. Layouts use a handful
-  /// of sizes, so this stays small whatever the library holds.
-  static final Set<int> _localDecodeWidths = {};
+  /// Every size a local cover was decoded at. The image cache keys a resized
+  /// decode by its size, so eviction has to know them. Sizes come in steps
+  /// up to a cap, so this stays small whatever the library holds.
+  static final Set<(int?, int?)> _localDecodeSizes = {};
 
   /// Drops every decoded copy of the local cover at [path], rewritten in
   /// place, and leaves the other covers in the cache.
   static void evictLocalCover(String path) {
     final file = FileImage(File(path));
     unawaited(file.evict());
-    for (final width in _localDecodeWidths) {
-      unawaited(ResizeImage.resizeIfNeeded(width, null, file).evict());
+    for (final (width, height) in _localDecodeSizes) {
+      unawaited(ResizeImage.resizeIfNeeded(width, height, file).evict());
     }
   }
 
@@ -486,23 +531,38 @@ class CachedBookCover extends StatelessWidget {
     // Decoded at the drawn size in physical pixels: a full-resolution cover
     // per thumbnail is what a long list cannot afford (an 800x1200 cover
     // costs ~3.8 MB decoded, ~250 KB at 150 logical px x 3). Without a width
-    // the caller fills its parent, whose width is measured.
+    // the caller fills its parent, whose size is measured.
     final dpr = MediaQuery.devicePixelRatioOf(context);
-    if (width != null) return _buildImage(context, (width! * dpr).round());
+    if (width != null) {
+      return _buildImage(context, ((width! * dpr).round(), null));
+    }
+    final decodeBox = decodeLayoutSize;
+    if (decodeBox != null) {
+      return _buildImage(context, fillDecodeSize(decodeBox, dpr, fit));
+    }
     return LayoutBuilder(
       builder: (context, box) =>
-          _buildImage(context, fillDecodeWidth(box.maxWidth, dpr)),
+          _buildImage(context, fillDecodeSize(box.biggest, dpr, fit)),
     );
   }
 
-  /// The cover itself, decoded [decodeWidth] physical pixels wide.
-  Widget _buildImage(BuildContext context, int decodeWidth) {
+  /// The cover itself, decoded at [decode] physical pixels (see
+  /// [fillDecodeSize]).
+  ///
+  /// A new decode size keeps the current image on screen until the new one
+  /// is ready (gapless), instead of falling back to the placeholder at each
+  /// resize step. Keyed by its URL, the image starts afresh on a new URL:
+  /// kept across books, a recycled grid tile would show the previous book's
+  /// cover until the new one decodes.
+  Widget _buildImage(BuildContext context, (int?, int?) decode) {
     if (_isLocalPath(imageUrl!)) {
       // imageUrl is already re-based onto the current covers directory by the
       // model getter (Book.coverUrl / Loan.resolvedCoverUrl via
       // LocalCoverResolver) when it came from a stored book row.
       Widget localImage = Image(
-        image: _localProvider(imageUrl!, decodeWidth),
+        key: ValueKey(imageUrl),
+        image: _localProvider(imageUrl!, decode),
+        gaplessPlayback: true,
         width: width,
         height: height,
         fit: fit,
@@ -521,12 +581,15 @@ class CachedBookCover extends StatelessWidget {
     final resolvedUrl = _resolveNetworkUrl(context, imageUrl!);
 
     Widget image = CachedNetworkImage(
+      key: ValueKey(resolvedUrl),
       imageUrl: resolvedUrl,
       cacheManager: _cacheManagerFor(isPeerCover),
       width: width,
       height: height,
       fit: fit,
-      memCacheWidth: decodeWidth,
+      memCacheWidth: decode.$1,
+      memCacheHeight: decode.$2,
+      useOldImageOnUrlChange: true,
       placeholder: (context, url) => placeholder ?? _buildPlaceholder(),
       errorListener: (_) => _onNetworkError(resolvedUrl, isPeerCover),
       errorWidget: (context, url, error) {

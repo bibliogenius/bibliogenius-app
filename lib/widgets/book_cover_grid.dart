@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SliverGridRegularTileLayout;
 import '../models/book.dart';
@@ -23,16 +24,21 @@ const List<String> coverGridStatusGroups = ['reading', 'to_read', 'read'];
 /// Rows shown per status section when grouped; "see all" opens the rest.
 const int coverGridRowsPerStatus = 2;
 
-/// Screens of tiles the covers grid builds ahead of each edge, instead of
-/// Flutter's default 250 px (about a row and a half), so a cover is already
-/// read and decoded when scrolling brings it in, instead of showing up as its
-/// fallback tile with the image fading in over it.
+/// Screens of tiles the covers grid builds ahead of each edge on [platform],
+/// instead of Flutter's default 250 px (about a row and a half), so a cover
+/// is already read and decoded when scrolling brings it in, instead of
+/// showing up as its fallback tile with the image fading in over it.
 ///
-/// One screen was not enough: a fast mouse-wheel scroll outran it and still
-/// showed fallback tiles, three no longer did. At ~565 KB per cover decoded
-/// at the tile's width (see CachedBookCover), a 1280x832 desktop window keeps
-/// about 220 tiles, ~120 MB, alive; a phone about 100 tiles, ~55 MB.
-const double coverGridPrefetchScreens = 3;
+/// On a desktop one screen was not enough: a fast mouse-wheel scroll outran
+/// it and still showed fallback tiles, three no longer did, at the same
+/// frame times while scrolling. At ~565 KB per cover decoded at the tile's
+/// size (see CachedBookCover), a 1280x832 window then keeps about 220 tiles,
+/// ~120 MB, alive. A phone keeps one screen, about 45 tiles, ~25 MB: its
+/// memory is scarcer, and its fling was never seen to outrun one screen.
+double coverGridPrefetchScreens(TargetPlatform platform) => switch (platform) {
+  TargetPlatform.macOS || TargetPlatform.windows || TargetPlatform.linux => 3,
+  TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => 1,
+};
 
 /// Whether the covers grid splits into reading-status sections. Only while
 /// browsing the whole library: under a status filter, a search or a shelf
@@ -163,7 +169,8 @@ class BookCoverGrid extends StatelessWidget {
     // only of fresh books must keep its bands.
     final newBadge = showNewBadge ?? newBadgeIsInformative(books);
     final cacheExtent =
-        coverGridPrefetchScreens * MediaQuery.sizeOf(context).height;
+        coverGridPrefetchScreens(defaultTargetPlatform) *
+        MediaQuery.sizeOf(context).height;
 
     if (!groupByReadingStatus) {
       return GridView.builder(
