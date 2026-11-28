@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -57,9 +59,29 @@ class _BookBrowserScreenState extends State<BookBrowserScreen> {
   double _dragDistance = 0;
 
   @override
+  void initState() {
+    super.initState();
+    // The context reads the screen size, which initState may not.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _precacheNeighbours();
+    });
+  }
+
+  @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
+  }
+
+  /// Decodes the covers of the books one step away, so that a step shows the
+  /// next page with its cover instead of fading it in.
+  void _precacheNeighbours() {
+    if (widget.pageBuilder != null) return;
+    for (final book in [_sequence.previous, _sequence.next]) {
+      if (book != null) {
+        unawaited(BookDetailsScreen.precacheCovers(context, book));
+      }
+    }
   }
 
   void _step(int delta) {
@@ -70,6 +92,7 @@ class _BookBrowserScreenState extends State<BookBrowserScreen> {
       _sequence = _sequence.step(delta);
       _stepCount++;
     });
+    _precacheNeighbours();
     // Whatever had focus belonged to the page that is leaving; the arrows
     // must keep reaching this screen.
     _focusNode.requestFocus();

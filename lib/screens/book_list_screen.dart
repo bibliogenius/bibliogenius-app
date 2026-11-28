@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'book_details_screen.dart';
 import '../widgets/wisher_filter_chips.dart';
 import '../widgets/move_shelf_sheet.dart';
 import '../widgets/shelf_actions.dart';
@@ -3436,12 +3437,32 @@ class _BookListScreenState extends State<BookListScreen>
     }
   }
 
+  /// How long opening a book waits for its cover to decode. A cover already
+  /// on disk decodes well within it and shows as soon as the page does; one
+  /// still to download never holds the tap back longer than this.
+  static const Duration _coverPrecacheWait = Duration(milliseconds: 100);
+
+  /// True while a tapped book waits for its cover: a second tap in that
+  /// window would open the page twice.
+  bool _openingBook = false;
+
   Future<void> _onBookTap(Book book) async {
     if (book.id == null) return;
     if (_isSelecting) {
       _toggleSelected(book);
       return;
     }
+    if (_openingBook) return;
+    _openingBook = true;
+    try {
+      await BookDetailsScreen.precacheCovers(
+        context,
+        book,
+      ).timeout(_coverPrecacheWait, onTimeout: () {});
+    } finally {
+      _openingBook = false;
+    }
+    if (!mounted) return;
     final result = await context.push(
       '/books/${book.id}',
       extra: BookSequence.routeExtra(_displayedOrder(), book),

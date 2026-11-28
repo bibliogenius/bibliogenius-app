@@ -341,6 +341,127 @@ class CachedBookCover extends StatelessWidget {
     this.placeholderWhileDecoding = false,
   });
 
+  /// Widest a cover that fills its parent (no [width]) is decoded at, in
+  /// logical pixels: the fixed width every such cover was decoded at before
+  /// the laid-out width was measured. Measuring may only lower the decode.
+  /// A cover drawn wider than this (the blurred backdrop of the book page)
+  /// gains nothing from a sharper decode.
+  static const int maxFillDecodeWidth = 300;
+
+  /// Step, in physical pixels, that a measured decode width is rounded up
+  /// to. Without it, a desktop window being resized would decode every
+  /// visible cover again at each pixel of width, and fill the image cache
+  /// with near-identical copies.
+  static const int fillDecodeWidthStep = 64;
+
+  /// Width, in physical pixels, to decode a cover at that fills its parent
+  /// and is laid out [layoutWidth] logical pixels wide (infinite when the
+  /// parent leaves it unbounded).
+  ///
+  /// The width alone is enough: a book cover is about as tall for its width
+  /// as the tiles it fills (90 % of the covers measured are narrower than
+  /// 0.70, the library tile is 0.65), so `BoxFit.cover` almost never scales
+  /// it by its height, and the round-up absorbs the few percent when it
+  /// does.
+  static int fillDecodeWidth(double layoutWidth, double devicePixelRatio) {
+    final cap = (maxFillDecodeWidth * devicePixelRatio).round();
+    if (!layoutWidth.isFinite) return cap;
+    final physical = (layoutWidth * devicePixelRatio).ceil();
+    final stepped =
+        (physical + fillDecodeWidthStep - 1) ~/
+        fillDecodeWidthStep *
+        fillDecodeWidthStep;
+    return stepped < cap ? stepped : cap;
+  }
+
+  /// Starts decoding the cover at [imageUrl] for a cover that fills a parent
+  /// [layoutWidth] logical pixels wide, under the key that cover looks up
+  /// once built, so that it shows at once instead of fading in over its
+  /// fallback. Completes when the decode is done or has failed, never with
+  /// an error: the cover itself reports a failure when it is built.
+  static Future<void> precacheFill(
+    BuildContext context,
+    String? imageUrl, {
+    required double layoutWidth,
+    bool isPeerCover = false,
+  }) {
+    if (imageUrl == null || imageUrl.isEmpty) return Future.value();
+    final provider = precacheProvider(
+      context,
+      imageUrl,
+      fillDecodeWidth(layoutWidth, MediaQuery.devicePixelRatioOf(context)),
+      isPeerCover: isPeerCover,
+    );
+    return precacheImage(provider, context, onError: (_, _) {});
+  }
+
+  /// The provider [precacheFill] decodes, equal to the one the cover builds
+  /// for [imageUrl] at [decodeWidth].
+  @visibleForTesting
+  static ImageProvider precacheProvider(
+    BuildContext context,
+    String imageUrl,
+    int decodeWidth, {
+    bool isPeerCover = false,
+  }) {
+    if (_isLocalPath(imageUrl)) return _localProvider(imageUrl, decodeWidth);
+    final resolvedUrl = _resolveNetworkUrl(context, imageUrl);
+    // The provider CachedNetworkImage builds for a memCacheWidth. A cover
+    // built while this decode is in flight joins it, so only this listener
+    // hears a failure.
+    return ResizeImage.resizeIfNeeded(
+      decodeWidth,
+      null,
+      CachedNetworkImageProvider(
+        resolvedUrl,
+        cacheManager: _cacheManagerFor(isPeerCover),
+        errorListener: (_) => _onNetworkError(resolvedUrl, isPeerCover),
+      ),
+    );
+  }
+
+  /// Drops the stale cache entry for [resolvedUrl] so a retry (user pulls to
+  /// refresh, navigates away and back, etc.) actually hits the network.
+  /// Bounded to once per URL per session to avoid hammering dead URLs.
+  /// Routed to the matching session set so a broken peer URL never shadows a
+  /// local retry (and vice versa).
+  static void _onNetworkError(String resolvedUrl, bool isPeerCover) {
+    if (isPeerCover) {
+      PeerBookCoverCacheManager.evictOnce(resolvedUrl);
+    } else {
+      BookCoverCacheManager.evictOnce(resolvedUrl);
+    }
+  }
+
+  /// Network URLs start with 'http', relative API paths with '/api'.
+  /// Everything else (including absolute paths like /Users/.../covers/42.jpg)
+  /// is a local file (from the cover upload feature).
+  static bool _isLocalPath(String url) =>
+      !url.startsWith('http') && !url.startsWith('/api');
+
+  /// The decode of the local cover at [path], [decodeWidth] physical pixels
+  /// wide, as [Image.file] keys it.
+  static ImageProvider _localProvider(String path, int decodeWidth) {
+    _localDecodeWidths.add(decodeWidth);
+    return ResizeImage.resizeIfNeeded(decodeWidth, null, FileImage(File(path)));
+  }
+
+  /// [url] made absolute: a relative API path is served by this device's
+  /// own backend.
+  static String _resolveNetworkUrl(BuildContext context, String url) {
+    if (!url.startsWith('/api')) return url;
+    final apiService = Provider.of<ApiService>(context, listen: false);
+    String baseUrl = apiService.localBackendBaseUrl;
+    if (baseUrl.endsWith('/')) {
+      baseUrl = baseUrl.substring(0, baseUrl.length - 1);
+    }
+    return '$baseUrl$url';
+  }
+
+  static CacheManager _cacheManagerFor(bool isPeerCover) => isPeerCover
+      ? PeerBookCoverCacheManager.instance
+      : BookCoverCacheManager.instance;
+
   /// Every width a local cover was decoded at. The image cache keys a resized
   /// decode by its width, so eviction has to know them. Layouts use a handful
   /// of sizes, so this stays small whatever the library holds.
@@ -362,30 +483,29 @@ class CachedBookCover extends StatelessWidget {
       return _wrapSemantics(_buildTappableFallback());
     }
 
-    // Local file path detection (from cover upload feature)
-    // Network URLs start with 'http', relative API paths with '/api'
-    // Everything else (including absolute paths like /Users/.../covers/42.jpg) is a local file
-    final isNetworkUrl = imageUrl!.startsWith('http');
-    final isRelativeApiPath = imageUrl!.startsWith('/api');
+    // Decoded at the drawn size in physical pixels: a full-resolution cover
+    // per thumbnail is what a long list cannot afford (an 800x1200 cover
+    // costs ~3.8 MB decoded, ~250 KB at 150 logical px x 3). Without a width
+    // the caller fills its parent, whose width is measured.
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    if (width != null) return _buildImage(context, (width! * dpr).round());
+    return LayoutBuilder(
+      builder: (context, box) =>
+          _buildImage(context, fillDecodeWidth(box.maxWidth, dpr)),
+    );
+  }
 
-    if (!isNetworkUrl && !isRelativeApiPath) {
+  /// The cover itself, decoded [decodeWidth] physical pixels wide.
+  Widget _buildImage(BuildContext context, int decodeWidth) {
+    if (_isLocalPath(imageUrl!)) {
       // imageUrl is already re-based onto the current covers directory by the
       // model getter (Book.coverUrl / Loan.resolvedCoverUrl via
       // LocalCoverResolver) when it came from a stored book row.
-      // Decoded at the drawn size in physical pixels, like the network
-      // branch: a full-resolution photo per thumbnail is what a long list
-      // cannot afford. Without a width the caller fills its parent, and the
-      // decode stays full size as before.
-      final localDecodeWidth = width == null
-          ? null
-          : (width! * MediaQuery.devicePixelRatioOf(context)).round();
-      if (localDecodeWidth != null) _localDecodeWidths.add(localDecodeWidth);
-      Widget localImage = Image.file(
-        File(imageUrl!),
+      Widget localImage = Image(
+        image: _localProvider(imageUrl!, decodeWidth),
         width: width,
         height: height,
         fit: fit,
-        cacheWidth: localDecodeWidth,
         frameBuilder: placeholderWhileDecoding && placeholder != null
             ? (_, image, frame, synchronous) =>
                   frame == null && !synchronous ? placeholder! : image
@@ -398,47 +518,17 @@ class CachedBookCover extends StatelessWidget {
       return _wrapSemantics(localImage);
     }
 
-    String resolvedUrl = imageUrl!;
-    if (isRelativeApiPath) {
-      final apiService = Provider.of<ApiService>(context, listen: false);
-      String baseUrl = apiService.localBackendBaseUrl;
-      if (baseUrl.endsWith('/')) {
-        baseUrl = baseUrl.substring(0, baseUrl.length - 1);
-      }
-      resolvedUrl = '$baseUrl$resolvedUrl';
-    }
-
-    // Decode at display resolution to keep RAM bounded. A 800x1200 cover
-    // decoded full-res costs ~3.8 MB; at 150 logical px × 3x DPR the same
-    // cover costs ~250 KB. When `width` isn't provided (parent-filling case,
-    // e.g. cover grid), cap at 300 logical px which covers every call site.
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final decodeWidth = ((width ?? 300) * dpr).round();
-
-    final cacheManager = isPeerCover
-        ? PeerBookCoverCacheManager.instance
-        : BookCoverCacheManager.instance;
+    final resolvedUrl = _resolveNetworkUrl(context, imageUrl!);
 
     Widget image = CachedNetworkImage(
       imageUrl: resolvedUrl,
-      cacheManager: cacheManager,
+      cacheManager: _cacheManagerFor(isPeerCover),
       width: width,
       height: height,
       fit: fit,
       memCacheWidth: decodeWidth,
       placeholder: (context, url) => placeholder ?? _buildPlaceholder(),
-      errorListener: (error) {
-        // Drop the stale cache entry for this URL so a retry (user pulls to
-        // refresh, navigates away and back, etc.) actually hits the network.
-        // Bounded to once per URL per session to avoid hammering dead URLs.
-        // Route to the matching session set so a broken peer URL never
-        // shadows a local retry (and vice versa).
-        if (isPeerCover) {
-          PeerBookCoverCacheManager.evictOnce(resolvedUrl);
-        } else {
-          BookCoverCacheManager.evictOnce(resolvedUrl);
-        }
-      },
+      errorListener: (_) => _onNetworkError(resolvedUrl, isPeerCover),
       errorWidget: (context, url, error) {
         return errorWidget ?? _buildTappableFallback();
       },

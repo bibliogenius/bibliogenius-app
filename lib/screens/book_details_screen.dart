@@ -88,6 +88,26 @@ class BookDetailsScreen extends StatefulWidget {
     this.stepper,
   });
 
+  /// Width of the cover in the page header.
+  static const double headerCoverWidth = 200;
+
+  /// Starts decoding [book]'s cover at the sizes this page draws it, so that
+  /// the page shows it at once when it opens instead of fading it in over
+  /// its fallback: the library grid decodes its tiles smaller, under other
+  /// keys. Completes when both decodes are done or have failed.
+  static Future<void> precacheCovers(BuildContext context, Book book) async {
+    final url = book.largeCoverUrl ?? book.coverUrl;
+    await Future.wait([
+      CachedBookCover.precacheFill(context, url, layoutWidth: headerCoverWidth),
+      // The blurred backdrop spans the header, as wide as the page.
+      CachedBookCover.precacheFill(
+        context,
+        url,
+        layoutWidth: MediaQuery.sizeOf(context).width,
+      ),
+    ]);
+  }
+
   @override
   State<BookDetailsScreen> createState() => _BookDetailsScreenState();
 }
@@ -1505,13 +1525,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                         child: Hero(
                           tag: 'book_cover_${book.id}',
                           child: SizedBox(
-                            width: 200,
+                            width: BookDetailsScreen.headerCoverWidth,
                             height: 300,
                             child: Stack(
                               clipBehavior: Clip.none,
                               children: [
                                 Container(
-                                  width: 200,
+                                  width: BookDetailsScreen.headerCoverWidth,
                                   height: 300,
                                   decoration: BoxDecoration(
                                     boxShadow: [

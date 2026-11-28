@@ -151,9 +151,16 @@ class BookCoverGrid extends StatelessWidget {
     // Evaluated once on the whole list, never per section: a section made
     // only of fresh books must keep its bands.
     final newBadge = showNewBadge ?? newBadgeIsInformative(books);
+    // Tiles are built a screen ahead of each edge instead of Flutter's
+    // default 250 px (about a row and a half), so a cover is already read
+    // and decoded when scrolling brings it in, instead of showing up as its
+    // fallback tile with the image fading in over it. Affordable because
+    // covers are decoded at the tile's width (see CachedBookCover).
+    final cacheExtent = MediaQuery.sizeOf(context).height;
 
     if (!groupByReadingStatus) {
       return GridView.builder(
+        cacheExtent: cacheExtent,
         padding: const EdgeInsets.all(coverGridPadding),
         gridDelegate: gridDelegate,
         itemCount: books.length,
@@ -163,6 +170,7 @@ class BookCoverGrid extends StatelessWidget {
 
     final groups = groupBooksByReadingStatus(books);
     return CustomScrollView(
+      cacheExtent: cacheExtent,
       // Keeps pull-to-refresh working when the sections are short.
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
