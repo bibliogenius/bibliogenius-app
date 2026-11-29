@@ -4823,7 +4823,7 @@ msgstr "Сканиране на ISBN"
 
 #. Scan another book
 msgid "scan_another_book"
-msgstr "Сканирай друга книга"
+msgstr "Сканиране на друга книга"
 
 #. Scan a QR Code
 msgid "scan_qr_code"
