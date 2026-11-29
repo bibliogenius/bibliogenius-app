@@ -3,7 +3,7 @@
 #
 # BiblioGenius <bibliogenius@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
-msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-11-29 05:24+0000\nPlural-Forms: nplurals=2; plural=n > 1;\n"
+msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-11-29 05:46+0000\nPlural-Forms: nplurals=2; plural=n > 1;\n"
 
 #. 10 Books Collected
 msgid "achievement_collector_10"
@@ -103,7 +103,7 @@ msgstr "Demander à la bibliothèque"
 
 #. Cancel request
 msgid "action_cancel"
-msgstr "Annuler la demande (test)"
+msgstr "Annuler la demande"
 
 #. Change View
 msgid "action_change_view"
