@@ -94,6 +94,14 @@ sudo apt-get install clang cmake pkg-config libgtk-3-dev
 
 </details>
 
+## 🌍 Translate
+
+Translations are managed on **[Hosted Weblate](https://hosted.weblate.org/engage/bibliogenius/)**, which hosts free software projects for free. No coding is needed: create a Weblate account, pick your language and translate in the browser.
+
+- The app currently ships in English, French, Spanish, German, Italian, Brazilian Portuguese, Turkish and Bulgarian. Corrections to these are welcome.
+- A new language is offered in the app once it is mostly translated and reviewed by a native speaker. Untranslated texts fall back to English, so a partial translation never breaks the app.
+- Please translate on Weblate rather than editing the `.po` files in `assets/i18n/` by hand: Weblate keeps them in sync and avoids conflicting changes.
+
 ## 🔗 Related Repositories
 
 - [**bibliogenius**](https://codeberg.org/bibliogenius/bibliogenius): The embedded Rust backend.
