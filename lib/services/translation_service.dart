@@ -90,7 +90,14 @@ class TranslationService {
     }
   }
 
+  /// Exposes the .po parser to tests. Do NOT use in production code.
+  @visibleForTesting
+  static Map<String, String> parsePoForTest(String content) =>
+      _parsePo(content);
+
   // Parses a .po file content into a map of msgid to msgstr.
+  // Entries flagged `fuzzy` (unreviewed on the translation platform) are
+  // skipped, so the key falls back to English.
   static Map<String, String> _parsePo(String content) {
     final result = <String, String>{};
     final lines = content.split('\n');
@@ -99,17 +106,20 @@ class TranslationService {
     String currentMsgStr = '';
     bool inMsgId = false;
     bool inMsgStr = false;
+    bool isFuzzy = false;
 
     void flush() {
-      if (currentMsgId != null &&
-          currentMsgId!.isNotEmpty &&
-          currentMsgStr.isNotEmpty) {
+      // Comments precede their msgid: keep a pending fuzzy flag until an
+      // entry has actually been read.
+      if (currentMsgId == null) return;
+      if (currentMsgId!.isNotEmpty && currentMsgStr.isNotEmpty && !isFuzzy) {
         result[currentMsgId!] = _unescapePo(currentMsgStr);
       }
       currentMsgId = null;
       currentMsgStr = '';
       inMsgId = false;
       inMsgStr = false;
+      isFuzzy = false;
     }
 
     for (final line in lines) {
@@ -117,9 +127,22 @@ class TranslationService {
 
       if (trimmed.isEmpty) {
         flush();
+        isFuzzy = false;
         continue;
       }
-      if (trimmed.startsWith('#')) continue;
+      if (trimmed.startsWith('#')) {
+        // A comment after an entry starts the next one, even without a
+        // blank line in between.
+        if (inMsgStr) flush();
+        if (trimmed.startsWith('#,') &&
+            trimmed
+                .substring(2)
+                .split(',')
+                .any((flag) => flag.trim() == 'fuzzy')) {
+          isFuzzy = true;
+        }
+        continue;
+      }
 
       if (trimmed.startsWith('msgid ')) {
         flush();
