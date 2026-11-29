@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:bibliogenius/services/api_service.dart';
 import 'package:bibliogenius/widgets/cached_book_cover.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import '../helpers/mock_classes.dart';
 
 /// Covers are decoded at the size they are drawn, in PHYSICAL pixels: a
 /// decode at the logical width blurs every cover on a high-density screen.
@@ -81,11 +85,91 @@ void main() {
     CachedBookCover.evictLocalCover('/covers/a.jpg');
     await tester.pump();
 
-    expect(
-      keys.map((k) => imageCache.statusForKey(k).tracked).toList(),
-      [false, false, false, true],
-    );
+    expect(keys.map((k) => imageCache.statusForKey(k).tracked).toList(), [
+      false,
+      false,
+      false,
+      true,
+    ]);
   });
+
+  // A cover changed behind the same URL (one served by this device's own
+  // /api, or by the hub) must lose every decoded size, as a local cover does:
+  // CachedNetworkImage keys each one under a ResizeImage, never under the
+  // bare provider.
+  for (final (label, drawnUrl, otherUrl) in [
+    ('a remote cover', 'https://c/a.jpg', 'https://c/b.jpg'),
+    (
+      'a cover served by this device',
+      '/api/books/1/cover',
+      '/api/books/2/cover',
+    ),
+  ]) {
+    testWidgets('$label changed behind its URL loses every decoded size, and '
+        'only that cover', (tester) async {
+      final removed = <String>[];
+      BookCoverCacheManager.removeFileImpl = removed.add;
+      addTearDown(() => BookCoverCacheManager.removeFileImpl = (_) {});
+      final api = MockApiService();
+      await _pump(
+        tester,
+        Provider<ApiService>.value(
+          value: api,
+          child: Column(
+            children: [
+              CachedBookCover(
+                imageUrl: drawnUrl,
+                width: 26,
+                semanticLabel: null,
+              ),
+              CachedBookCover(
+                imageUrl: drawnUrl,
+                width: 40,
+                semanticLabel: null,
+              ),
+              SizedBox(
+                width: 100,
+                height: 154,
+                child: CachedBookCover(imageUrl: drawnUrl, semanticLabel: null),
+              ),
+              CachedBookCover(
+                imageUrl: otherUrl,
+                width: 26,
+                semanticLabel: null,
+              ),
+            ],
+          ),
+        ),
+      );
+      final keys = <Object>[
+        for (final image in tester.widgetList<Image>(find.byType(Image)))
+          await image.image.obtainKey(ImageConfiguration.empty),
+      ];
+      for (final key in keys) {
+        imageCache.putIfAbsent(
+          key,
+          () => OneFrameImageStreamCompleter(Completer<ImageInfo>().future),
+        );
+      }
+      expect(keys.toSet(), hasLength(4));
+
+      CachedBookCover.evictCover(
+        drawnUrl,
+        localBackendBaseUrl: api.localBackendBaseUrl,
+      );
+      await tester.pump();
+
+      expect(keys.map((k) => imageCache.statusForKey(k).tracked).toList(), [
+        false,
+        false,
+        false,
+        true,
+      ]);
+      expect(removed, [
+        drawnUrl.startsWith('/api') ? 'http://mock$drawnUrl' : drawnUrl,
+      ]);
+    });
+  }
 
   // Without a width the cover fills its parent, and is decoded at the size
   // it is laid out at, rounded up to a step so that a window being resized

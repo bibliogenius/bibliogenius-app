@@ -97,9 +97,15 @@ class _EditBookScreenState extends State<EditBookScreen> {
   late FocusNode _titleFocusNode;
   late FocusNode _authorFocusNode;
 
+  /// Held from [initState]: a cover picked from the web is evicted even
+  /// after the screen is gone, when the context can no longer look up
+  /// providers.
+  late final ApiService _apiService;
+
   @override
   void initState() {
     super.initState();
+    _apiService = Provider.of<ApiService>(context, listen: false);
     _titleController = TextEditingController(text: widget.book.title);
     _authorController = TextEditingController(text: widget.book.author ?? '');
 
@@ -1501,10 +1507,11 @@ class _EditBookScreenState extends State<EditBookScreen> {
   String? get _displayCoverUrl => _book.copyWithCoverUrl(_coverUrl).coverUrl;
 
   void _evictCoverFromCache(String? coverUrl) {
-    if (coverUrl == null || coverUrl.isEmpty) return;
-    if (!coverUrl.startsWith('http')) {
-      CachedBookCover.evictLocalCover(coverUrl);
-    }
+    if (coverUrl == null) return;
+    CachedBookCover.evictCover(
+      coverUrl,
+      localBackendBaseUrl: _apiService.localBackendBaseUrl,
+    );
   }
 
   Future<void> _takePhoto() async {

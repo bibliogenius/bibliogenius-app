@@ -154,9 +154,14 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   int? _bookLoanDurationDays;
   int _defaultLoanDurationDays = 21;
 
+  /// Held from [initState]: the cover is also evicted from [dispose], where
+  /// the context can no longer look up providers.
+  late final ApiService _apiService;
+
   @override
   void initState() {
     super.initState();
+    _apiService = Provider.of<ApiService>(context, listen: false);
     if (widget.book != null) {
       _book = widget.book;
       // _fetchBookDetails already fetches copies — no need for separate _fetchCopies()
@@ -400,20 +405,11 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
   /// Evict old cover image from Flutter's image cache so it doesn't persist
   void _evictCoverFromCache(String? coverUrl) {
-    if (coverUrl == null || coverUrl.isEmpty) return;
-    if (coverUrl.startsWith('http')) {
-      // Network image: evict from disk cache and in-memory image cache
-      BookCoverCacheManager.instance.removeFile(coverUrl);
-      imageCache.evict(
-        CachedNetworkImageProvider(
-          coverUrl,
-          cacheManager: BookCoverCacheManager.instance,
-        ),
-      );
-    } else {
-      // Local file: evict from Flutter's image cache
-      CachedBookCover.evictLocalCover(coverUrl);
-    }
+    if (coverUrl == null) return;
+    CachedBookCover.evictCover(
+      coverUrl,
+      localBackendBaseUrl: _apiService.localBackendBaseUrl,
+    );
   }
 
   void _showCoverOptions(BuildContext context, Book book) {

@@ -447,6 +447,7 @@ class CachedBookCover extends StatelessWidget {
   }) {
     if (_isLocalPath(imageUrl)) return _localProvider(imageUrl, decode);
     final resolvedUrl = _resolveNetworkUrl(context, imageUrl);
+    _networkDecodeSizes.add(decode);
     // The provider CachedNetworkImage builds for a memCacheWidth or
     // memCacheHeight. A cover built while this decode is in flight joins it,
     // so only this listener hears a failure.
@@ -496,7 +497,12 @@ class CachedBookCover extends StatelessWidget {
   static String _resolveNetworkUrl(BuildContext context, String url) {
     if (!url.startsWith('/api')) return url;
     final apiService = Provider.of<ApiService>(context, listen: false);
-    String baseUrl = apiService.localBackendBaseUrl;
+    return _resolveApiPath(url, apiService.localBackendBaseUrl);
+  }
+
+  /// [url] made absolute against [baseUrl] when it is a relative API path.
+  static String _resolveApiPath(String url, String baseUrl) {
+    if (!url.startsWith('/api')) return url;
     if (baseUrl.endsWith('/')) {
       baseUrl = baseUrl.substring(0, baseUrl.length - 1);
     }
@@ -519,6 +525,35 @@ class CachedBookCover extends StatelessWidget {
     unawaited(file.evict());
     for (final (width, height) in _localDecodeSizes) {
       unawaited(ResizeImage.resizeIfNeeded(width, height, file).evict());
+    }
+  }
+
+  /// Every size a remote cover was decoded at, for the same reason as
+  /// [_localDecodeSizes]: CachedNetworkImage wraps its provider in a
+  /// [ResizeImage] keyed by the decode size.
+  static final Set<(int?, int?)> _networkDecodeSizes = {};
+
+  /// Drops every cached copy of the cover at [url], on disk and decoded in
+  /// memory, so that a cover changed behind the same URL shows its new
+  /// image. A relative API path is resolved against [localBackendBaseUrl],
+  /// as the cover resolves it when drawn. Only the local cover cache is
+  /// touched: a peer cover is never changed from this device.
+  static void evictCover(String url, {required String localBackendBaseUrl}) {
+    if (url.isEmpty) return;
+    if (_isLocalPath(url)) {
+      evictLocalCover(url);
+      return;
+    }
+    final resolvedUrl = _resolveApiPath(url, localBackendBaseUrl);
+    final removed = BookCoverCacheManager.removeFileImpl(resolvedUrl);
+    if (removed is Future) unawaited(removed);
+    final provider = CachedNetworkImageProvider(
+      resolvedUrl,
+      cacheManager: BookCoverCacheManager.instance,
+    );
+    unawaited(provider.evict());
+    for (final (width, height) in _networkDecodeSizes) {
+      unawaited(ResizeImage.resizeIfNeeded(width, height, provider).evict());
     }
   }
 
@@ -579,6 +614,7 @@ class CachedBookCover extends StatelessWidget {
     }
 
     final resolvedUrl = _resolveNetworkUrl(context, imageUrl!);
+    _networkDecodeSizes.add(decode);
 
     Widget image = CachedNetworkImage(
       key: ValueKey(resolvedUrl),
