@@ -720,6 +720,7 @@ void main() {
       final ffi = _ThrowingFfi();
       SharedPreferences.setMockInitialValues({
         'hub_local_location_city_id': 2988507,
+        'hub_share_city': true,
       });
       AuthService.storage = MockSecureStorage();
 
@@ -755,6 +756,7 @@ void main() {
       final ffi = _ThrowingFfi();
       SharedPreferences.setMockInitialValues({
         'hub_local_location_city_id': 2988507,
+        'hub_share_city': true,
       });
       AuthService.storage = MockSecureStorage();
 

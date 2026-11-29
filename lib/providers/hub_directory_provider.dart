@@ -1188,11 +1188,15 @@ class HubDirectoryProvider extends ChangeNotifier {
   /// deleting it from the device. The publication itself is stopped in two
   /// places - the explicit `syncLocationCityId(null)` the caller issues, and
   /// the permanent gate in [_currentLocationForRegister].
+  ///
+  /// The same-city banner follows the toggle: its probe sends the city to the
+  /// hub as a query parameter, so it runs only while sharing is on.
   Future<void> setShareCity(bool value) async {
     _shareCity = value;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kShareCityKey, value);
     notifyListeners();
+    await loadSameCityHighlight();
   }
 
   // ── Locally picked city id (display state) ──────────────────────────────
@@ -1401,6 +1405,8 @@ class HubDirectoryProvider extends ChangeNotifier {
 
   /// Banner visibility rule. Hidden when:
   /// - The user has not picked a city (legacy / fresh install).
+  /// - The city is not shared: [loadSameCityHighlight] then never probes, so
+  ///   the slice stays empty.
   /// - No peer matches the user city (lone library in town).
   /// - The location filter is already targeting that city (the banner
   ///   would just duplicate the active-filter chip).
@@ -1418,14 +1424,17 @@ class HubDirectoryProvider extends ChangeNotifier {
   /// Idempotent and silent: a hub blip clears the slice instead of
   /// surfacing an error, so the banner just disappears until the next
   /// successful refresh.
+  ///
+  /// The probe sends the user's own city to the hub as a query parameter,
+  /// which discloses it just as publishing it does. It therefore runs only
+  /// under the share-city authorisation (ADR-035 section 3); a city kept as a
+  /// local preference gets no banner. The directory's manual city filter is
+  /// not concerned: there the user names a city in an explicit search.
   Future<void> loadSameCityHighlight() async {
     final cityId = _localCityId;
-    if (cityId == null) {
-      if (_sameCityProfiles.isNotEmpty || _sameCityHasMore) {
-        _sameCityProfiles = const [];
-        _sameCityHasMore = false;
-        notifyListeners();
-      }
+    final prefs = await SharedPreferences.getInstance();
+    if (cityId == null || !_cityShareConsented(prefs)) {
+      _clearSameCityHighlight();
       return;
     }
 
@@ -1435,6 +1444,14 @@ class HubDirectoryProvider extends ChangeNotifier {
         offset: 0,
         cityId: cityId,
       );
+      // Sharing was switched off, or the city changed, while the probe was in
+      // flight: the answer no longer matches what the user allows or lives in.
+      if (_localCityId != cityId || !_cityShareConsented(prefs)) {
+        if (_localCityId == null || !_cityShareConsented(prefs)) {
+          _clearSameCityHighlight();
+        }
+        return;
+      }
       final ownNodeId = _config?.nodeId;
       final filtered = batch
           .map(HubProfile.fromFrb)
@@ -1455,6 +1472,13 @@ class HubDirectoryProvider extends ChangeNotifier {
       // and goes through the path above, where it correctly clears.
       debugPrint('HubDirectoryProvider loadSameCityHighlight error: $e');
     }
+  }
+
+  void _clearSameCityHighlight() {
+    if (_sameCityProfiles.isEmpty && !_sameCityHasMore) return;
+    _sameCityProfiles = const [];
+    _sameCityHasMore = false;
+    notifyListeners();
   }
 
   // ── Follow relationships ──────────────────────────────────────────────────

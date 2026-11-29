@@ -76,6 +76,7 @@ Future<HubDirectoryProvider> _provider({
 }) async {
   SharedPreferences.setMockInitialValues({
     if (localCityId != null) 'hub_local_location_city_id': localCityId,
+    'hub_share_city': true,
   });
   AuthService.storage = MockSecureStorage();
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,6 +39,10 @@ class _MockFfiService extends FfiService {
   List<frb.FrbHubProfile> defaultResults = const [];
   List<frb.FrbHubProfile> cityIdResults = const [];
 
+  /// When non-null, `hubDirectoryList` waits for this before answering, so a
+  /// test can change the provider state while the probe is in flight.
+  Completer<void>? gate;
+
   /// When non-null, the next `hubDirectoryList` call throws this. Reset after
   /// firing so a second call returns normally.
   Object? nextError;
@@ -58,6 +64,7 @@ class _MockFfiService extends FfiService {
     int? cityId,
   }) async {
     calls.add((country: country, cityId: cityId, search: search, limit: limit));
+    await gate?.future;
     final err = nextError;
     if (err != null) {
       nextError = null;
@@ -85,10 +92,12 @@ frb.FrbHubProfile _profile({
 
 Future<({HubDirectoryProvider provider, _MockFfiService ffi})> _setup({
   int? localCityId,
+  bool shareCity = true,
   Map<String, Object> extraPrefs = const {},
 }) async {
   SharedPreferences.setMockInitialValues({
     if (localCityId != null) 'hub_local_location_city_id': localCityId,
+    'hub_share_city': shareCity,
     ...extraPrefs,
   });
   AuthService.storage = MockSecureStorage();
@@ -144,6 +153,116 @@ void main() {
         );
       },
     );
+  });
+
+  // The probe carries the user's own city to the hub, so it needs the same
+  // authorisation as publishing it (ADR-035 section 3).
+  group('loadSameCityHighlight - city sharing gate', () {
+    test('does not query the hub when the city is not shared', () async {
+      final (:provider, :ffi) = await _setup(
+        localCityId: 2988507,
+        shareCity: false,
+      );
+      ffi.cityIdResults = [_profile(nodeId: 'peer-1')];
+
+      await provider.loadSameCityHighlight();
+
+      expect(
+        ffi.calls,
+        isEmpty,
+        reason:
+            'A city kept as a local preference must not reach the hub as a '
+            'query parameter either.',
+      );
+      expect(provider.sameCityProfiles, isEmpty);
+      expect(provider.shouldShowSameCityBanner, isFalse);
+    });
+
+    test('does not query the hub when the toggle was never set', () async {
+      SharedPreferences.setMockInitialValues({
+        'hub_local_location_city_id': 2988507,
+      });
+      AuthService.storage = MockSecureStorage();
+      final ffi = _MockFfiService();
+      final provider = HubDirectoryProvider(
+        ffi: ffi,
+        deviceService: _MockDeviceService(),
+      );
+      await provider.loadLocalCityId();
+
+      await provider.loadSameCityHighlight();
+
+      expect(ffi.calls, isEmpty);
+    });
+
+    test(
+      'picking a city does not query the hub while sharing is off',
+      () async {
+        final (:provider, :ffi) = await _setup(shareCity: false);
+
+        await provider.setLocalCityId(2988507, country: 'FR');
+
+        expect(ffi.calls, isEmpty);
+      },
+    );
+
+    test('turning sharing on shows the banner without a reload', () async {
+      final (:provider, :ffi) = await _setup(
+        localCityId: 2988507,
+        shareCity: false,
+      );
+      ffi.cityIdResults = [_profile(nodeId: 'peer-1')];
+      await provider.loadSameCityHighlight();
+      expect(provider.shouldShowSameCityBanner, isFalse);
+
+      await provider.setShareCity(true);
+
+      expect(ffi.calls, hasLength(1));
+      expect(ffi.calls.single.cityId, 2988507);
+      expect(provider.shouldShowSameCityBanner, isTrue);
+    });
+
+    test('turning sharing off hides the banner without a new query', () async {
+      final (:provider, :ffi) = await _setup(localCityId: 2988507);
+      ffi.cityIdResults = [_profile(nodeId: 'peer-1')];
+      await provider.loadSameCityHighlight();
+      expect(provider.shouldShowSameCityBanner, isTrue);
+      final callsBefore = ffi.calls.length;
+
+      await provider.setShareCity(false);
+
+      expect(ffi.calls, hasLength(callsBefore));
+      expect(provider.sameCityProfiles, isEmpty);
+      expect(provider.sameCityHasMore, isFalse);
+      expect(provider.shouldShowSameCityBanner, isFalse);
+    });
+
+    test('drops an answer that lands after sharing was turned off', () async {
+      final (:provider, :ffi) = await _setup(localCityId: 2988507);
+      ffi.cityIdResults = [_profile(nodeId: 'peer-1')];
+      ffi.gate = Completer<void>();
+
+      final probe = provider.loadSameCityHighlight();
+      await provider.setShareCity(false);
+      ffi.gate!.complete();
+      await probe;
+
+      expect(ffi.calls, hasLength(1));
+      expect(provider.sameCityProfiles, isEmpty);
+      expect(provider.shouldShowSameCityBanner, isFalse);
+    });
+
+    test('the manual city filter still works while sharing is off', () async {
+      final (:provider, :ffi) = await _setup(
+        localCityId: 2988507,
+        shareCity: false,
+      );
+
+      await provider.loadDirectory(country: 'FR', cityId: 2996944);
+
+      expect(ffi.calls, hasLength(1));
+      expect(ffi.calls.single.cityId, 2996944);
+    });
   });
 
   group('loadSameCityHighlight - fetch shape', () {
