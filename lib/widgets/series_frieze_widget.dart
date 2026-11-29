@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../data/repositories/collection_repository.dart';
+import '../models/book_sequence.dart';
 import '../models/collection.dart';
 import '../models/collection_book.dart';
 import '../services/translation_service.dart';
@@ -155,6 +156,12 @@ class _SeriesFriezeWidgetState extends State<SeriesFriezeWidget> {
                   index: index,
                   volume: volume,
                   isCurrent: volume.bookId == widget.currentBookId,
+                  // A new page over this one, stepping through the series:
+                  // back returns to the book the timeline belongs to.
+                  onOpen: () => context.push(
+                    '/books/${volume.bookId}',
+                    extra: BookSequence.routeExtraForMembers(volumes, volume),
+                  ),
                   onEditVolume: () => _editVolume(volume),
                 );
               },
@@ -172,6 +179,7 @@ class _VolumeTile extends StatelessWidget {
   final int index;
   final CollectionBook volume;
   final bool isCurrent;
+  final VoidCallback onOpen;
   final VoidCallback onEditVolume;
 
   const _VolumeTile({
@@ -179,6 +187,7 @@ class _VolumeTile extends StatelessWidget {
     required this.index,
     required this.volume,
     required this.isCurrent,
+    required this.onOpen,
     required this.onEditVolume,
   });
 
@@ -218,7 +227,7 @@ class _VolumeTile extends StatelessWidget {
           button: true,
           label: semanticLabel,
           child: InkWell(
-            onTap: () => context.push('/books/${volume.bookId}'),
+            onTap: onOpen,
             borderRadius: BorderRadius.circular(10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,

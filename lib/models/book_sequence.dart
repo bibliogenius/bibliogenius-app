@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'book.dart';
+import 'collection_book.dart';
 
 /// The books a list showed, in its order, with the one the reader opened:
 /// lets the book page step to the previous or next book of that list.
@@ -10,12 +11,22 @@ class BookSequence {
   final List<Book> books;
   final int index;
 
-  const BookSequence._(this.books, this.index);
+  /// Whether [books] are whole books, which the page may show while it
+  /// fetches its own copy. False for summaries (a collection's members): a
+  /// page started from one would hand its edit form the missing fields as
+  /// empty, and saving would erase them.
+  final bool wholeBooks;
+
+  const BookSequence._(this.books, this.index, this.wholeBooks);
 
   /// The sequence around [current] in [books], or null when there is nothing
   /// to step to ([current] absent or alone). Books without an id are left
   /// out, their page cannot open; a book listed twice keeps its first place.
-  static BookSequence? around(Iterable<Book> books, Book current) {
+  static BookSequence? around(
+    Iterable<Book> books,
+    Book current, {
+    bool wholeBooks = true,
+  }) {
     final seen = <String>{};
     final list = List<Book>.unmodifiable([
       for (final book in books)
@@ -23,16 +34,37 @@ class BookSequence {
     ]);
     final index = list.indexWhere((b) => b.id == current.id);
     if (index < 0 || list.length < 2) return null;
-    return BookSequence._(list, index);
+    return BookSequence._(list, index, wholeBooks);
   }
 
   /// What to hand the `/books/:id` route when [book] is opened from a page
   /// showing [shown]: the sequence when there is a neighbour to step to,
-  /// otherwise the book alone, as every other door does.
-  static Object routeExtra(Iterable<Book> shown, Book book) =>
-      around(shown, book) ?? book;
+  /// otherwise the book alone, as every other door does (nothing for a
+  /// summary, see [wholeBooks]).
+  static Object? routeExtra(
+    Iterable<Book> shown,
+    Book book, {
+    bool wholeBooks = true,
+  }) =>
+      around(shown, book, wholeBooks: wholeBooks) ?? (wholeBooks ? book : null);
+
+  /// [routeExtra] for a book opened from a collection showing [shown], in
+  /// that order: a collection screen or a series timeline.
+  static Object? routeExtraForMembers(
+    Iterable<CollectionBook> shown,
+    CollectionBook member,
+  ) => routeExtra(shown.map(_summaryOf), _summaryOf(member), wholeBooks: false);
+
+  /// Just what the stepping needs: the id to open, the title to name it,
+  /// the cover to decode ahead of a step.
+  static Book _summaryOf(CollectionBook member) =>
+      Book(id: member.bookId, title: member.title, coverUrl: member.coverUrl);
 
   Book get current => books[index];
+
+  /// The book the page may show before its own fetch, or null when it must
+  /// wait for it (see [wholeBooks]).
+  Book? get prefill => wholeBooks ? current : null;
 
   Book? get previous => index > 0 ? books[index - 1] : null;
 
@@ -42,7 +74,7 @@ class BookSequence {
   BookSequence step(int delta) {
     final target = index + delta;
     assert(target >= 0 && target < books.length);
-    return BookSequence._(books, target);
+    return BookSequence._(books, target, wholeBooks);
   }
 }
 

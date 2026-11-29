@@ -171,16 +171,21 @@ class _BookBrowserScreenState extends State<BookBrowserScreen> {
     );
   }
 
-  Widget _buildPage(BuildContext context, Book book) {
+  Widget _buildPage(BuildContext context, BookSequence sequence) {
     final stepper = _stepper();
+    final book = sequence.current;
     final builder = widget.pageBuilder;
     if (builder != null) return builder(context, book, stepper);
-    return BookDetailsScreen(bookId: book.id!, book: book, stepper: stepper);
+    return BookDetailsScreen(
+      bookId: book.id!,
+      book: sequence.prefill,
+      stepper: stepper,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final book = _sequence.current;
+    final sequence = _sequence;
     final currentKey = ValueKey(_stepCount);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
@@ -245,7 +250,9 @@ class _BookBrowserScreenState extends State<BookBrowserScreen> {
             },
             child: KeyedSubtree(
               key: currentKey,
-              child: Builder(builder: (context) => _buildPage(context, book)),
+              child: Builder(
+                builder: (context) => _buildPage(context, sequence),
+              ),
             ),
           ),
         ),

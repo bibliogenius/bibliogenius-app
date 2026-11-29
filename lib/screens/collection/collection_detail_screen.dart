@@ -1,3 +1,4 @@
+import '../../models/book_sequence.dart';
 import '../../models/collection.dart';
 import '../../models/collection_book.dart';
 import '../../data/repositories/collection_repository.dart';
@@ -951,9 +952,15 @@ class _CollectionDetailScreenState extends State<CollectionDetailScreen> {
                                 child: Semantics(
                                   button: true,
                                   child: InkWell(
-                                    // ... existing inkwell ...
-                                    onTap: () =>
-                                        context.push('/books/${book.bookId}'),
+                                    // Steps through the collection in
+                                    // the order shown.
+                                    onTap: () => context.push(
+                                      '/books/${book.bookId}',
+                                      extra: BookSequence.routeExtraForMembers(
+                                        books,
+                                        book,
+                                      ),
+                                    ),
                                     borderRadius: BorderRadius.circular(16),
                                     child: Padding(
                                       padding: const EdgeInsets.all(12),

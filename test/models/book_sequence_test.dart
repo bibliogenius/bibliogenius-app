@@ -2,8 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bibliogenius/models/book.dart';
 import 'package:bibliogenius/models/book_sequence.dart';
+import 'package:bibliogenius/models/collection_book.dart';
 
 Book _book(String? id) => Book(id: id, title: 'Book $id');
+
+CollectionBook _member(String id) => CollectionBook(
+  bookId: id,
+  title: 'Volume $id',
+  coverUrl: 'https://covers.example/$id.jpg',
+  isOwned: true,
+);
 
 void main() {
   group('BookSequence.around', () {
@@ -83,6 +91,59 @@ void main() {
       expect(sequence.step(1).current.id, 'b');
       expect(sequence.step(1).step(1).current.id, 'c');
       expect(sequence.step(1).step(-1).current.id, 'a');
+    });
+  });
+
+  group('whole books and summaries', () {
+    test('a sequence of whole books lets the page show the book at once', () {
+      final books = [_book('a'), _book('b')];
+      final sequence = BookSequence.around(books, books.first)!;
+
+      expect(sequence.prefill, same(books.first));
+      expect(sequence.step(1).prefill, same(books.last));
+    });
+
+    test('a sequence of summaries never hands the page a book to show', () {
+      final books = [_book('a'), _book('b')];
+      final sequence = BookSequence.around(
+        books,
+        books.first,
+        wholeBooks: false,
+      )!;
+
+      expect(sequence.prefill, isNull);
+      expect(sequence.step(1).prefill, isNull);
+      // The neighbours still name the books for the stepping buttons.
+      expect(sequence.next?.title, 'Book b');
+    });
+
+    test('a summary alone gives the route nothing, as before', () {
+      final alone = _book('a');
+      expect(
+        BookSequence.routeExtra([alone], alone, wholeBooks: false),
+        isNull,
+      );
+    });
+  });
+
+  group('BookSequence.routeExtraForMembers', () {
+    test('steps through the members in the order shown', () {
+      final members = [_member('v1'), _member('v2'), _member('v3')];
+      final extra = BookSequence.routeExtraForMembers(members, members[1]);
+
+      expect(extra, isA<BookSequence>());
+      final sequence = extra as BookSequence;
+      expect(sequence.current.id, 'v2');
+      expect(sequence.previous?.title, 'Volume v1');
+      expect(sequence.next?.id, 'v3');
+      expect(sequence.prefill, isNull);
+      // The neighbours' covers can still be decoded ahead of a step.
+      expect(sequence.next?.coverUrl, 'https://covers.example/v3.jpg');
+    });
+
+    test('a member alone opens its page as before, with no extra', () {
+      final alone = _member('v1');
+      expect(BookSequence.routeExtraForMembers([alone], alone), isNull);
     });
   });
 }
