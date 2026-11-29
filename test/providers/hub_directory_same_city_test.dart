@@ -252,6 +252,51 @@ void main() {
       expect(provider.shouldShowSameCityBanner, isFalse);
     });
 
+    test('turning sharing off drops a filter set on the own city', () async {
+      final (:provider, :ffi) = await _setup(localCityId: 2988507);
+      // What the banner's "View" action does.
+      await provider.loadDirectory(country: 'FR', cityId: 2988507);
+      expect(provider.filterCityId, 2988507);
+
+      await provider.setShareCity(false);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(provider.filterCityId, isNull);
+      expect(provider.filterCountry, isNull);
+      expect(
+        ffi.calls.last.cityId,
+        isNull,
+        reason: 'the list reloads without the city, as when the chip is cleared',
+      );
+
+      await provider.loadDirectory(search: 'x');
+      expect(ffi.calls.last.cityId, isNull);
+    });
+
+    test('removing a shared city drops a filter set on it', () async {
+      final (:provider, :ffi) = await _setup(localCityId: 2988507);
+      await provider.setShareCity(true);
+      await provider.loadDirectory(country: 'FR', cityId: 2988507);
+
+      await provider.clearCity();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(provider.filterCityId, isNull);
+      expect(ffi.calls.last.cityId, isNull);
+    });
+
+    test('turning sharing off keeps a filter set on another city', () async {
+      final (:provider, :ffi) = await _setup(localCityId: 2988507);
+      await provider.loadDirectory(country: 'FR', cityId: 2996944);
+      final callsBefore = ffi.calls.length;
+
+      await provider.setShareCity(false);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(provider.filterCityId, 2996944);
+      expect(ffi.calls, hasLength(callsBefore));
+    });
+
     test('the manual city filter still works while sharing is off', () async {
       final (:provider, :ffi) = await _setup(
         localCityId: 2988507,

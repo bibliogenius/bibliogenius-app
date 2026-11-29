@@ -1196,7 +1196,18 @@ class HubDirectoryProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kShareCityKey, value);
     notifyListeners();
+    if (!value) _dropDirectoryFilterOn(_localCityId);
     await loadSameCityHighlight();
+  }
+
+  /// Clear the directory filter when it targets [cityId], the user's own
+  /// city. The banner's "View" action sets that filter, and it would keep
+  /// sending the city on every refresh after sharing was withdrawn. The list
+  /// reloads unfiltered without being awaited, so the withdrawal that follows
+  /// in the caller is not held up by the network.
+  void _dropDirectoryFilterOn(int? cityId) {
+    if (cityId == null || _filterCityId != cityId) return;
+    unawaited(loadDirectory(search: _searchQuery, clearLocationFilter: true));
   }
 
   // ── Locally picked city id (display state) ──────────────────────────────
@@ -2226,8 +2237,10 @@ class HubDirectoryProvider extends ChangeNotifier {
   /// silently resume a disclosure the user interrupted.
   Future<void> clearCity() async {
     final wasShared = _shareCity;
+    final clearedCityId = _localCityId;
     await setLocalCityId(null);
     if (!wasShared) return;
+    _dropDirectoryFilterOn(clearedCityId);
     await setShareCity(false);
     try {
       await syncLocationCityId(null);
