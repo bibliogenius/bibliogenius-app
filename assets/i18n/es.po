@@ -5963,11 +5963,11 @@ msgstr "Precios sincronizados"
 
 #. Synced %d days ago
 msgid "synced_days_ago"
-msgstr "Sincronizado hace {count} días"
+msgstr "Sincronizado hace %d días"
 
 #. Synced %dh ago
 msgid "synced_hours_ago"
-msgstr "Sincronizado hace {count} horas"
+msgstr "Sincronizado hace %d horas"
 
 #. Synced just now
 msgid "synced_just_now"
@@ -5975,7 +5975,7 @@ msgstr "Sincronizado ahora"
 
 #. Synced %d min ago
 msgid "synced_minutes_ago"
-msgstr "Sincronizado hace {count} minutos"
+msgstr "Sincronizado hace %d minutos"
 
 #. Borrowed
 msgid "tab_borrowed"
