@@ -38,6 +38,19 @@ class BookBrowserScreen extends StatefulWidget {
 
   @override
   State<BookBrowserScreen> createState() => _BookBrowserScreenState();
+
+  /// The real page of the current book of [sequence]. It gets a book to show
+  /// at once only from whole books: one started from a summary would hand
+  /// its edit form the missing fields as empty (see [BookSequence.prefill]).
+  @visibleForTesting
+  static BookDetailsScreen detailsPage(
+    BookSequence sequence,
+    BookStepper stepper,
+  ) => BookDetailsScreen(
+    bookId: sequence.current.id!,
+    book: sequence.prefill,
+    stepper: stepper,
+  );
 }
 
 class _BookBrowserScreenState extends State<BookBrowserScreen> {
@@ -176,11 +189,7 @@ class _BookBrowserScreenState extends State<BookBrowserScreen> {
     final book = sequence.current;
     final builder = widget.pageBuilder;
     if (builder != null) return builder(context, book, stepper);
-    return BookDetailsScreen(
-      bookId: book.id!,
-      book: sequence.prefill,
-      stepper: stepper,
-    );
+    return BookBrowserScreen.detailsPage(sequence, stepper);
   }
 
   @override

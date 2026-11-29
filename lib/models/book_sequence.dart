@@ -56,9 +56,14 @@ class BookSequence {
   ) => routeExtra(shown.map(_summaryOf), _summaryOf(member), wholeBooks: false);
 
   /// Just what the stepping needs: the id to open, the title to name it,
-  /// the cover to decode ahead of a step.
-  static Book _summaryOf(CollectionBook member) =>
-      Book(id: member.bookId, title: member.title, coverUrl: member.coverUrl);
+  /// the cover to decode ahead of a step (the ISBN resolves it when none is
+  /// stored, as on the page).
+  static Book _summaryOf(CollectionBook member) => Book(
+    id: member.bookId,
+    title: member.title,
+    isbn: member.isbn,
+    coverUrl: member.coverUrl,
+  );
 
   Book get current => books[index];
 

@@ -341,4 +341,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(unhandled, [LogicalKeyboardKey.arrowLeft]);
   });
+
+  group('the real book page', () {
+    final stepper = BookStepper(carriedChanges: false, onChanged: () {});
+
+    test('is handed the book of a list of whole books at once', () {
+      final sequence = BookSequence.around(_books, _books[1])!;
+      final page = BookBrowserScreen.detailsPage(sequence, stepper);
+
+      expect(page.bookId, 'b');
+      expect(page.book, same(_books[1]));
+    });
+
+    test('is never handed a summary: it fetches the whole book first', () {
+      final sequence = BookSequence.around(
+        _books,
+        _books[1],
+        wholeBooks: false,
+      )!;
+      final page = BookBrowserScreen.detailsPage(sequence, stepper);
+
+      expect(page.bookId, 'b');
+      expect(page.book, isNull);
+    });
+  });
 }

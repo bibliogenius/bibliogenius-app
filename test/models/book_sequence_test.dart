@@ -141,6 +141,25 @@ void main() {
       expect(sequence.next?.coverUrl, 'https://covers.example/v3.jpg');
     });
 
+    test('a member without a stored cover still has one to decode ahead', () {
+      final members = [
+        _member('v1'),
+        CollectionBook(
+          bookId: 'v2',
+          title: 'Volume v2',
+          isbn: '9782070360024',
+          isOwned: true,
+        ),
+      ];
+      final sequence =
+          BookSequence.routeExtraForMembers(members, members.first)
+              as BookSequence;
+
+      final page = Book(id: 'v2', title: 'Volume v2', isbn: '9782070360024');
+      expect(sequence.next?.largeCoverUrl, isNotNull);
+      expect(sequence.next?.largeCoverUrl, page.largeCoverUrl);
+    });
+
     test('a member alone opens its page as before, with no extra', () {
       final alone = _member('v1');
       expect(BookSequence.routeExtraForMembers([alone], alone), isNull);
