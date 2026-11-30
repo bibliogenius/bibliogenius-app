@@ -12,6 +12,7 @@ import 'cached_book_cover.dart';
 import 'favorite_ribbon.dart';
 import 'new_corner_band.dart';
 import 'not_owned_treatment.dart';
+import 'status_icon_pill.dart';
 import 'wishlist_availability_badge.dart';
 
 class BookCoverCard extends StatelessWidget {
@@ -188,7 +189,6 @@ class BookCoverCard extends StatelessWidget {
                           book.readingStatus!,
                           useInventoryStatuses,
                         );
-                        final badgeColors = statusBadgeColors(statusInfo);
                         final label = TranslationService.translate(
                           context,
                           'reading_status_${book.readingStatus}',
@@ -207,72 +207,11 @@ class BookCoverCard extends StatelessWidget {
                               }
                             : null;
 
-                        if (box.maxWidth < 120) {
-                          // Icon-only: the label must still reach the screen
-                          // reader (Rule A1); the tooltip serves pointer users.
-                          return Semantics(
-                            label: label,
-                            button: onBadgeTap != null,
-                            child: Tooltip(
-                              message: label,
-                              excludeFromSemantics: true,
-                              child: GestureDetector(
-                                onTap: onBadgeTap,
-                                child: Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    color: badgeColors.background,
-                                    shape: BoxShape.circle,
-                                    border: statusPillCoverBorder,
-                                  ),
-                                  child: Icon(
-                                    statusInfo?.icon ?? Icons.menu_book,
-                                    size: 12,
-                                    color: badgeColors.foreground,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-
-                        // The pill prints the status in capitals; the reader
-                        // hears the label in its own case, as a button when it
-                        // opens the status picker.
-                        return Semantics(
+                        return StatusIconPill(
+                          status: statusInfo,
                           label: label,
-                          button: onBadgeTap != null,
                           onTap: onBadgeTap,
-                          excludeSemantics: true,
-                          child: GestureDetector(
-                            onTap: onBadgeTap,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: box.maxWidth - 8 - _statusRight,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: badgeColors.background,
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: statusPillCoverBorder,
-                                ),
-                                child: Text(
-                                  label.toUpperCase(),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: badgeColors.foreground,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                          roomy: box.maxWidth >= 120,
                         );
                       },
                     ),

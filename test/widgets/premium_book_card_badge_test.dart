@@ -118,7 +118,7 @@ void main() {
       await pump(tester, book(owned: false, status: 'wanting'), isHero: false);
       expect(desaturation(), findsOneWidget);
       expect(find.byType(OwnershipBadge), findsNothing);
-      expect(find.text('WANT TO READ'), findsOneWidget);
+      expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     });
 
     // Rule A1: the state must reach the screen reader, in natural casing.

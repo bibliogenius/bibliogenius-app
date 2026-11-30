@@ -10,9 +10,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 // The reported bug: on narrow covers (the /books activity carousel is ~80px
 // wide) the status pill is anchored right with an intrinsic width and no
 // overflow handling, so a long label like "ENVIE DE LIRE" bleeds past the
-// cover's left edge and gets clipped to "IVIE DE LIRE". Below a width
-// threshold the badge collapses to the status icon alone; above it the pill
-// keeps an ellipsis as a safety net.
+// cover's left edge and gets clipped to "IVIE DE LIRE". The badge first
+// collapsed to the status icon alone below a width threshold; it now does so
+// at every width, the printed label hiding the artwork for what it told. The
+// label stays in the tooltip and for the screen reader.
 void main() {
   late ThemeProvider provider;
 
@@ -81,10 +82,27 @@ void main() {
     expect(find.byIcon(Icons.favorite), findsNothing);
   });
 
-  testWidgets('a wide cover keeps the text pill', (tester) async {
+  testWidgets('a wide cover shows the status icon alone too', (tester) async {
     await pump(tester, width: 200);
 
-    expect(find.text('ENVIE DE LIRE'), findsOneWidget);
+    expect(find.text('ENVIE DE LIRE'), findsNothing);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+    // The label is one hover away for pointer users, and announced.
+    expect(find.byTooltip('Envie de lire'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Envie de lire')), findsOneWidget);
+  });
+
+  // With more room around it, the icon grows a little so it stays easy to
+  // spot and to press.
+  testWidgets('the icon is larger on a wide cover than on a narrow one', (
+    tester,
+  ) async {
+    await pump(tester, width: 80);
+    final narrow = tester.getSize(find.byIcon(Icons.favorite_border));
+    await pump(tester, width: 200);
+    final wide = tester.getSize(find.byIcon(Icons.favorite_border));
+
+    expect(wide.width, greaterThan(narrow.width));
   });
 
   // A reader who cleared the reading status carries an empty string, not
@@ -98,16 +116,5 @@ void main() {
 
     expect(find.text('READING_STATUS_'), findsNothing);
     expect(find.byIcon(Icons.remove_circle_outline), findsNothing);
-  });
-
-  testWidgets('the text pill can never overflow the cover again', (
-    tester,
-  ) async {
-    // Just above the icon threshold: the pill must ellipsize, not clip.
-    await pump(tester, width: 130);
-
-    final text = tester.widget<Text>(find.text('ENVIE DE LIRE'));
-    expect(text.maxLines, 1);
-    expect(text.overflow, TextOverflow.ellipsis);
   });
 }

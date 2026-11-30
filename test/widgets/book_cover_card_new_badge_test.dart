@@ -75,7 +75,7 @@ void main() {
   testWidgets('the new band coexists with a status badge', (tester) async {
     await pump(tester, book(status: 'reading'), showNewBadge: true);
     expect(find.text('NOUVEAU'), findsOneWidget);
-    expect(find.text('EN COURS'), findsOneWidget);
+    expect(find.byIcon(Icons.auto_stories), findsOneWidget);
   });
 
   testWidgets('a not-owned recent book still shows the new band', (

@@ -8,6 +8,7 @@ import '../utils/ownership_mark.dart';
 import 'cached_book_cover.dart';
 import 'favorite_ribbon.dart';
 import 'not_owned_treatment.dart';
+import 'status_icon_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -778,61 +779,29 @@ class _PremiumBookCardState extends State<PremiumBookCard>
                                 widget.book.readingStatus!,
                                 useInventoryStatuses,
                               );
-                              final badgeColors = statusBadgeColors(
-                                statusInfo,
-                              );
-                              // The pill prints the status in capitals; the
-                              // reader hears it in its own case, as a button
-                              // when it opens the status picker.
-                              return Semantics(
+                              return StatusIconPill(
+                                status: statusInfo,
                                 label: TranslationService.translate(
                                   context,
                                   'reading_status_${widget.book.readingStatus}',
                                 ),
-                                button: widget.onStatusChanged != null,
-                                child: GestureDetector(
-                                  onTap: widget.onStatusChanged != null
-                                      ? () async {
-                                          final picked =
-                                              await showReadingStatusPicker(
-                                                context,
-                                                currentStatus:
-                                                    widget.book.readingStatus,
-                                                useInventoryStatuses:
-                                                    useInventoryStatuses,
-                                              );
-                                          if (picked != null &&
-                                              picked !=
-                                                  widget.book.readingStatus) {
-                                            widget.onStatusChanged!(picked);
-                                          }
+                                onTap: widget.onStatusChanged != null
+                                    ? () async {
+                                        final picked =
+                                            await showReadingStatusPicker(
+                                              context,
+                                              currentStatus:
+                                                  widget.book.readingStatus,
+                                              useInventoryStatuses:
+                                                  useInventoryStatuses,
+                                            );
+                                        if (picked != null &&
+                                            picked !=
+                                                widget.book.readingStatus) {
+                                          widget.onStatusChanged!(picked);
                                         }
-                                      : null,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: badgeColors.background,
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: statusPillCoverBorder,
-                                    ),
-                                    child: ExcludeSemantics(
-                                      child: Text(
-                                        TranslationService.translate(
-                                          context,
-                                          'reading_status_${widget.book.readingStatus}',
-                                        ).toUpperCase(),
-                                        style: TextStyle(
-                                          color: badgeColors.foreground,
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                      }
+                                    : null,
                               );
                             },
                           ),

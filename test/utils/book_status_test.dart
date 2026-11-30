@@ -142,9 +142,9 @@ void main() {
     });
   });
 
-  // A status pill is white or black text in 10 px bold, which WCAG 2.1 AA
-  // (RGAA 3.2) holds to 4.5:1. The grid, the list and the dashboard all draw
-  // their pill from this one rule, so it is checked here once for every status.
+  // A status pill carries 10 px bold text, which WCAG 2.1 AA (RGAA 3.2) holds
+  // to 4.5:1. The grid, the list and the dashboard all draw their pill from
+  // this one rule, so it is checked here once for every status.
   group('statusBadgeColors', () {
     for (final status in [...individualStatuses, ...librarianStatuses]) {
       test('the ${status.value} pill text reaches 4.5:1', () {
@@ -161,52 +161,50 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
       });
-    }
 
-    // The pill keeps the bright status colour, the one the grid always wore,
-    // so it stands out on a cover. Contrast is luminance alone and white on
-    // bright blue stops at 3.1:1, so the text turns dark rather than the fill:
-    // a dark shade of the pill's own hue, softer than black, with a margin
-    // above the floor.
-    for (final (value, hue) in [
-      ('reading', Colors.blue),
-      ('to_read', Colors.orange),
-      ('read', Colors.green),
-    ]) {
-      test('the $value pill stays bright, with dark text of its hue', () {
-        final colors = statusBadgeColors(
-          individualStatuses.firstWhere((s) => s.value == value),
+      // The saturated status colour, laid flat over a cover, drew the eye
+      // before the artwork did. The pill keeps the hue, which is the code the
+      // status picker teaches, on a softer ground, and writes on it in a dark
+      // shade of that same hue, well above the floor.
+      test('the ${status.value} pill is a soft ground under dark text, '
+          'both of the status hue', () {
+        final colors = statusBadgeColors(status);
+        final hue = HSLColor.fromColor(status.color).hue;
+        expect(
+          colors.background.computeLuminance(),
+          greaterThan(status.color.computeLuminance()),
         );
-        expect(colors.background.toARGB32(), hue.toARGB32());
+        // Rounding to 8-bit channels shifts the hue of a pale or greyish
+        // colour by a few degrees.
+        expect(HSLColor.fromColor(colors.background).hue, closeTo(hue, 4));
+        expect(HSLColor.fromColor(colors.foreground).hue, closeTo(hue, 4));
         expect(colors.foreground, isNot(Colors.black));
         expect(
-          HSLColor.fromColor(colors.foreground).hue,
-          closeTo(HSLColor.fromColor(hue).hue, 1),
-        );
-        expect(
           textContrastRatio(colors.foreground, colors.background),
-          greaterThanOrEqualTo(5.0),
+          greaterThanOrEqualTo(6.0),
         );
       });
     }
 
-    // A deep hue keeps the white text it reads best in.
-    test('the brown abandoned pill keeps white text', () {
-      final colors = statusBadgeColors(
-        individualStatuses.firstWhere((s) => s.value == 'abandoned'),
+    // A value outside the active vocabulary (a reading status while the
+    // cataloguing statuses are on) wears the pill of "no status".
+    test('an unknown status falls back on the neutral pill', () {
+      final neutral = statusBadgeColors(
+        individualStatuses.firstWhere((s) => s.value == noReadingStatus),
       );
-      expect(colors.background.toARGB32(), Colors.brown.toARGB32());
-      expect(colors.foreground, Colors.white);
+      expect(statusBadgeColors(null), neutral);
     });
 
-    // A value outside the active vocabulary (a reading status while the
-    // cataloguing statuses are on) still gets a compliant, neutral pill.
-    test('an unknown status falls back on a neutral pill', () {
-      final colors = statusBadgeColors(null);
-      expect(colors.background.toARGB32(), Colors.blueGrey.toARGB32());
+    // Over a cover, a thin line of the text colour marks the edge of the pill
+    // where the artwork is as light as its ground.
+    test('the cover outline is a faint line of the text colour', () {
+      final colors = statusBadgeColors(individualStatuses.first);
+      final side = statusPillCoverBorder(colors.foreground).top;
+      expect(side.width, 1);
+      expect(side.color.a, lessThan(0.5));
       expect(
-        textContrastRatio(colors.foreground, colors.background),
-        greaterThanOrEqualTo(4.5),
+        side.color.withValues(alpha: 1).toARGB32(),
+        colors.foreground.toARGB32(),
       );
     });
   });

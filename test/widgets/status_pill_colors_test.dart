@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // list wore the theme gradient whatever the status, and the two others a
 // translucent Material colour too light for their white text. All three now
 // take their colours from `statusBadgeColors`, which these tests hold them to,
-// and the two drawn over a cover add the white `statusPillCoverBorder`.
+// and the two drawn over a cover add the faint `statusPillCoverBorder`.
 void main() {
   late ThemeProvider provider;
 
@@ -87,67 +87,62 @@ void main() {
           border: null,
         ));
       });
-
-      testWidgets('on the dashboard', (tester) async {
-        await pump(
-          tester,
-          SizedBox(width: 160, height: 240, child: PremiumBookCard(book: book)),
-        );
-        expect(pillColors(tester, label), (
-          background: expected.background,
-          foreground: expected.foreground,
-          border: statusPillCoverBorder,
-        ));
-      });
-
-      testWidgets('on the library grid', (tester) async {
-        await pump(
-          tester,
-          SizedBox(
-            width: 160,
-            height: 240,
-            child: BookCoverCard(book: book, onTap: () {}),
-          ),
-        );
-        expect(pillColors(tester, label), (
-          background: expected.background,
-          foreground: expected.foreground,
-          border: statusPillCoverBorder,
-        ));
-      });
     });
   }
 
-  // Below 120 px the grid pill folds to the status icon alone, on the same
-  // fill: the icon takes the text colour so it stays readable too.
-  testWidgets('the folded grid pill draws its icon in the text colour', (
-    tester,
-  ) async {
-    final expected = statusBadgeColors(
-      individualStatuses.firstWhere((s) => s.value == 'to_read'),
-    );
-    await pump(
-      tester,
-      SizedBox(
+  // Over a cover (library grid, dashboard) the pill is the status icon alone,
+  // at any width, on the same fill: the icon takes the text colour so it stays
+  // readable too.
+  for (final (surface, card) in <(String, Widget Function(Book))>[
+    (
+      'a narrow grid cover',
+      (book) => SizedBox(
         width: 80,
         height: 130,
-        child: BookCoverCard(
-          book: Book(title: 'Le Livre', owned: true, readingStatus: 'to_read'),
-          onTap: () {},
-        ),
+        child: BookCoverCard(book: book, onTap: () {}),
       ),
-    );
-    final icon = tester.widget<Icon>(find.byIcon(Icons.bookmark_border));
-    expect(icon.color, expected.foreground);
-    final box = tester.widget<Container>(
-      find
-          .ancestor(
-            of: find.byIcon(Icons.bookmark_border),
-            matching: find.byType(Container),
-          )
-          .first,
-    );
-    expect((box.decoration as BoxDecoration).color, expected.background);
-    expect((box.decoration as BoxDecoration).border, statusPillCoverBorder);
-  });
+    ),
+    (
+      'a wide grid cover',
+      (book) => SizedBox(
+        width: 160,
+        height: 240,
+        child: BookCoverCard(book: book, onTap: () {}),
+      ),
+    ),
+    (
+      'the dashboard',
+      (book) =>
+          SizedBox(width: 160, height: 240, child: PremiumBookCard(book: book)),
+    ),
+  ]) {
+    testWidgets('the pill on $surface draws its icon in the text colour', (
+      tester,
+    ) async {
+      final expected = statusBadgeColors(
+        individualStatuses.firstWhere((s) => s.value == 'to_read'),
+      );
+      await pump(
+        tester,
+        card(Book(title: 'Le Livre', owned: true, readingStatus: 'to_read')),
+      );
+      expect(find.text('TO READ'), findsNothing);
+      final icon = tester.widget<Icon>(find.byIcon(Icons.bookmark_border));
+      expect(icon.color, expected.foreground);
+      final box = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.byIcon(Icons.bookmark_border),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect((box.decoration as BoxDecoration).color, expected.background);
+      expect(
+        (box.decoration as BoxDecoration).border,
+        statusPillCoverBorder(expected.foreground),
+      );
+      expect(find.byTooltip('To read'), findsOneWidget);
+    });
+  }
 }

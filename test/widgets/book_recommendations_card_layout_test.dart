@@ -162,7 +162,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final badge = tester.getRect(find.text('TO READ').first);
+    final badge = tester.getRect(find.byIcon(Icons.bookmark_border).first);
     final dismiss = tester.getRect(find.byTooltip('Not interested').first);
 
     expect(
