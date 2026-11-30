@@ -139,7 +139,9 @@ class CollectionImportService {
           // 500ms between books in its cover enrichment loop.
           final lookup = isSelfSufficient(book)
               ? null
-              : await _apiService.lookupBook(isbn);
+              // Nobody waits on this one book, and what comes back is saved
+              // as is: take the fields a slow source adds over the speed.
+              : await _apiService.lookupBook(isbn, waitForEverySource: true);
 
           // Prepare book data: lookup results enriched with YAML overrides
           // Prefer lookup title over note (note may contain "Title - Author (Year)")

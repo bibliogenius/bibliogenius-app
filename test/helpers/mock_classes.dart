@@ -26,6 +26,7 @@ class MockApiService extends ApiService {
 
   // Track calls
   final List<String> lookups = [];
+  final List<String> unhurriedLookups = [];
   final List<Map<String, dynamic>> createdBooks = [];
   final List<Map<String, dynamic>> createdCopies = [];
 
@@ -45,8 +46,10 @@ class MockApiService extends ApiService {
     String isbn, {
     Locale? locale,
     List<String>? languages,
+    bool waitForEverySource = false,
   }) async {
     lookups.add('lookupBook:$isbn');
+    if (waitForEverySource) unhurriedLookups.add(isbn);
     return lookupResult;
   }
 

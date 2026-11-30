@@ -3,9 +3,29 @@
 // claim: the guard fires on the fully described lists, and it can never fire
 // on the ones written before it.
 
+import 'package:bibliogenius/models/collection.dart';
+import 'package:bibliogenius/services/api_service.dart';
 import 'package:bibliogenius/services/collection_import_service.dart';
 import 'package:bibliogenius/services/curated_lists_service.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/mock_classes.dart';
+
+class _ImportApi extends MockApiService {
+  @override
+  Future<Collection> createCollection(
+    String name, {
+    String? description,
+    String source = 'manual',
+  }) async => Collection(
+    id: 'c1',
+    name: name,
+    description: description,
+    source: source,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -123,6 +143,41 @@ void main() {
             'goncourt entries carry only isbn and note, so the guard must '
             'never fire for them and their import behaviour is unchanged',
       );
+    });
+  });
+
+  // The import saves what the lookup returns with nobody waiting on that one
+  // book: a lookup that stops waiting for a slow source would lose its fields
+  // without a trace.
+  group('the lookup the import does make', () {
+    test('waits for every source', () async {
+      final api = _ImportApi()..lookupResult = {'title': 'Yvain'};
+      await CollectionImportService(api).importList(
+        list: CuratedList(
+          id: 'sample',
+          version: 1,
+          title: const {'fr': 'Sélection'},
+          description: const {'fr': ''},
+          tags: const [],
+          books: [full(publisher: null)],
+          contentLanguages: const ['fr'],
+        ),
+        langCode: 'fr',
+        readingStatus: 'to_read',
+        shouldMarkAsOwned: true,
+      );
+
+      expect(api.unhurriedLookups, ['9782070793693']);
+    });
+
+    test('is asked for on the wire only by a caller that wants it', () {
+      expect(
+        ApiService.lookupQuery(lang: 'fr', waitForEverySource: true),
+        {'lang': 'fr', 'unhurried': 'true'},
+      );
+      expect(ApiService.lookupQuery(lang: 'fr', waitForEverySource: false), {
+        'lang': 'fr',
+      });
     });
   });
 }

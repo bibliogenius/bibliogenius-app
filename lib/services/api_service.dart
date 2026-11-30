@@ -4912,10 +4912,23 @@ class ApiService {
     }
   }
 
+  /// The query of `/api/lookup/{isbn}`.
+  @visibleForTesting
+  static Map<String, String> lookupQuery({
+    required String lang,
+    required bool waitForEverySource,
+  }) => {'lang': lang, if (waitForEverySource) 'unhurried': 'true'};
+
+  /// [waitForEverySource] is for a caller that saves the answer with nobody
+  /// waiting on this one book (a list import behind a progress bar). A screen
+  /// the reader waits on leaves it off: the backend then stops waiting for a
+  /// slow OpenLibrary once another source has the book, and the fields it
+  /// would have added are missed.
   Future<Map<String, dynamic>?> lookupBook(
     String isbn, {
     Locale? locale,
     List<String>? languages,
+    bool waitForEverySource = false,
   }) async {
     // Use backend API for lookup to respect enabled sources (OpenLibrary, Inventaire, etc.)
     // In FFI mode, use the local HTTP server directly.
@@ -4948,7 +4961,10 @@ class ApiService {
       );
       final response = await lookupDio.get(
         '/api/lookup/$isbn',
-        queryParameters: {'lang': currentLang},
+        queryParameters: lookupQuery(
+          lang: currentLang,
+          waitForEverySource: waitForEverySource,
+        ),
       );
 
       if (response.statusCode == 200 && response.data != null) {
