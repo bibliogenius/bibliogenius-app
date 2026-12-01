@@ -2,6 +2,7 @@ import 'package:bibliogenius/models/book.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/widgets/book_cover_card.dart';
+import 'package:bibliogenius/widgets/status_icon_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +35,7 @@ void main() {
     WidgetTester tester, {
     required double width,
     String status = 'wanting',
+    ValueChanged<String>? onStatusChanged,
   }) {
     return tester.pumpWidget(
       ChangeNotifierProvider<ThemeProvider>.value(
@@ -51,6 +53,7 @@ void main() {
                     readingStatus: status,
                   ),
                   onTap: () {},
+                  onStatusChanged: onStatusChanged,
                 ),
               ),
             ),
@@ -104,6 +107,27 @@ void main() {
 
     expect(wide.width, greaterThan(narrow.width));
   });
+
+  // The pill opens the status picker: a screen reader must reach it as its own
+  // button with a tap action, not as words folded into the card that opens
+  // the book.
+  for (final width in [80.0, 200.0]) {
+    testWidgets('an editable status pill is a button the screen reader can '
+        'activate (width $width)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, width: width, onStatusChanged: (_) {});
+
+      expect(
+        tester.getSemantics(find.byType(StatusIconPill)),
+        containsSemantics(
+          label: 'Envie de lire',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+  }
 
   // A reader who cleared the reading status carries an empty string, not
   // null: the value is storable since the "no status" option became real.
