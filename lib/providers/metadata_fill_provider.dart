@@ -463,25 +463,29 @@ class MetadataFillProvider extends ChangeNotifier {
     return reverted;
   }
 
-  /// Undo a single filled field. Returns the outcome:
-  /// `reverted` | `superseded` | `not_found`.
-  /// The batch every entry of the newest completion belongs to, with how many
-  /// books it touched, or null when nothing is undoable.
+  /// The newest batch that completed more than one book, with how many books
+  /// it touched, or null when nothing of the kind is undoable.
   ///
   /// The recently-completed list is grouped by book and ordered newest first,
-  /// so the first entry names the last campaign that ran. A whole campaign has
-  /// to stay reversible from a durable screen: the reimport's own summary sheet
-  /// offers it, but that sheet closes, and undoing five hundred books one by
-  /// one is not an option.
+  /// so the first batch found names the last campaign that ran. A whole
+  /// campaign has to stay reversible from a durable screen: the reimport's own
+  /// summary sheet offers it, but that sheet closes, and undoing five hundred
+  /// books one by one is not an option.
+  ///
+  /// A batch of a single book is skipped: a book completed on its own right
+  /// after it was saved has one (ADR-040), and letting it through would hand
+  /// the bar to that book and hide the campaign behind it. Nothing is lost,
+  /// since its card in the list carries the same undo.
   ({String batchId, int books})? get lastBatch {
+    final seen = <String>{};
     for (final book in _recent) {
-      if (book.fields.isNotEmpty) {
-        final id = book.fields.first.batchId;
-        final books = _recent
-            .where((b) => b.fields.any((f) => f.batchId == id))
-            .length;
-        return (batchId: id, books: books);
-      }
+      if (book.fields.isEmpty) continue;
+      final id = book.fields.first.batchId;
+      if (!seen.add(id)) continue;
+      final books = _recent
+          .where((b) => b.fields.any((f) => f.batchId == id))
+          .length;
+      if (books > 1) return (batchId: id, books: books);
     }
     return null;
   }
@@ -502,6 +506,8 @@ class MetadataFillProvider extends ChangeNotifier {
     return reverted;
   }
 
+  /// Undo a single filled field. Returns the outcome:
+  /// `reverted` | `superseded` | `not_found`.
   Future<String> undoField(int journalId) async {
     String outcome = 'not_found';
     try {
