@@ -113,9 +113,10 @@ void main() {
       ),
     );
 
-    expect(
-      bookRepo.lastUpdate!['cover_url'],
-      'https://inventaire.io/img/entities/abc',
-    );
+    // An untouched cover is left out of the update, which keeps the stored
+    // one: the engine may have added a cover since the form was loaded
+    // (ADR-040), and sending the loaded value back would overwrite it.
+    expect(bookRepo.lastUpdate, isNotNull);
+    expect(bookRepo.lastUpdate!.containsKey('cover_url'), isFalse);
   });
 }

@@ -137,6 +137,7 @@ class _EditBookScreenState extends State<EditBookScreen> {
     _pageCountController = TextEditingController(
       text: widget.book.pageCount?.toString() ?? '',
     );
+    _rememberLateFields();
     _tagsController =
         TextEditingController(); // Initialize tags input controller
     _startedDateController = TextEditingController(
@@ -151,6 +152,7 @@ class _EditBookScreenState extends State<EditBookScreen> {
     // `Book.coverUrl` is a display getter that invents an OpenLibrary URL from
     // the ISBN, and writing that back gives a coverless book a URL that 404s.
     _coverUrl = widget.book.rawCoverUrl;
+    _coverUrlAsLoaded = _coverUrl;
 
     // Initialize tags
     _selectedTags = widget.book.subjects != null
@@ -500,6 +502,27 @@ class _EditBookScreenState extends State<EditBookScreen> {
     );
   }
 
+  /// The fields the engine can fill on its own after a book was saved
+  /// (ADR-040), possibly while this form is open on values loaded before.
+  Map<String, TextEditingController> get _lateFieldControllers => {
+    'summary': _summaryController,
+    'publisher': _publisherController,
+    'publication_year': _yearController,
+    'page_count': _pageCountController,
+  };
+
+  /// Their text as the form last loaded it from the stored book.
+  final Map<String, String> _lateFieldsAsLoaded = {};
+
+  /// The cover as the form last loaded it; the engine can add one too.
+  String? _coverUrlAsLoaded;
+
+  void _rememberLateFields() {
+    _lateFieldControllers.forEach(
+      (field, controller) => _lateFieldsAsLoaded[field] = controller.text,
+    );
+  }
+
   Future<void> _saveBook() async {
     // Force the IME to commit any pending composition before we read the
     // text controllers. Without this, on iOS/Android the user can tap
@@ -556,6 +579,14 @@ class _EditBookScreenState extends State<EditBookScreen> {
           : null, // Price for Bookseller profile
       'digital_formats': _selectedDigitalFormats,
     };
+    // A field left as the form loaded it is not sent: the stored value is
+    // kept, so what the engine added meanwhile is not overwritten.
+    _lateFieldControllers.forEach((field, controller) {
+      if (controller.text == _lateFieldsAsLoaded[field]) bookData.remove(field);
+    });
+    // Same for the cover. One picked in this form was already stored when
+    // it was picked, so leaving it out here loses nothing.
+    if (_coverUrl == _coverUrlAsLoaded) bookData.remove('cover_url');
 
     try {
       if (widget.book.id == null) {
@@ -634,8 +665,10 @@ class _EditBookScreenState extends State<EditBookScreen> {
                 updatedBook.publicationYear?.toString() ?? '';
             _summaryController.text = updatedBook.summary ?? '';
             _pageCountController.text = updatedBook.pageCount?.toString() ?? '';
+            _rememberLateFields();
             _readingStatus = updatedBook.readingStatus ?? 'to_read';
             _coverUrl = updatedBook.rawCoverUrl;
+            _coverUrlAsLoaded = _coverUrl;
             _selectedTags = updatedBook.subjects ?? [];
             _owned = updatedBook.owned;
             _priceController.text =
@@ -1068,6 +1101,7 @@ class _EditBookScreenState extends State<EditBookScreen> {
                 icon: Icons.notes,
               ),
               TextFormField(
+                key: const Key('summaryField'),
                 controller: _summaryController,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: _buildInputDecoration(
