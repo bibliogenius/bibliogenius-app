@@ -196,6 +196,98 @@ void main() {
     expect(link.top, greaterThanOrEqualTo(title.bottom));
   });
 
+  testWidgets('covers of a status section drop the pill their header wears', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(800, 4000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: ThemeProvider(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: BookCoverGrid(
+              books: [
+                book('r1', 'reading'),
+                book('r2', 'reading'),
+                book('x', 'abandoned'),
+              ],
+              onBookTap: (_) {},
+              onStatusChanged: (_, _) {},
+              groupByReadingStatus: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    Finder coverPill(String title) => find.descendant(
+      of: find.ancestor(
+        of: find.text(title),
+        matching: find.byType(BookCoverCard),
+      ),
+      matching: find.byType(StatusIconPill),
+    );
+
+    // The section says "Reading" once; "other" mixes statuses, its covers
+    // keep telling them apart.
+    expect(coverPill('Book r1'), findsNothing);
+    expect(coverPill('Book r2'), findsNothing);
+    expect(coverPill('Book x'), findsOneWidget);
+  });
+
+  testWidgets('the flat grid keeps the pill on every cover', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: ThemeProvider(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: BookCoverGrid(
+              books: [book('r1', 'reading')],
+              onBookTap: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(StatusIconPill), findsOneWidget);
+  });
+
+  testWidgets('a header without "See all" stands as tall as one with it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(1200, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: ThemeProvider(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: BookCoverGrid(
+              books: [book('r', 'reading'), book('o', null)],
+              onBookTap: (_) {},
+              groupByReadingStatus: true,
+              onSeeAllStatus: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // "Other" has no link: without the same height, its covers would sit
+    // closer to their title than the covers of a status section.
+    Size header(String key) =>
+        tester.getSize(find.byKey(ValueKey('statusSectionHeader:$key')));
+    expect(header('reading').height, greaterThanOrEqualTo(44));
+    expect(header('').height, header('reading').height);
+  });
+
   testWidgets('"See all" is the shared section link, named for its section', (
     tester,
   ) async {

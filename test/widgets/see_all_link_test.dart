@@ -66,6 +66,33 @@ void main() {
     });
   }
 
+  // A slim pill beside a section title, inside a 44 px tap target.
+  testWidgets('a slim pill inside a 44 px tap target', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SeeAllLink(label: 'See all', onTap: () => taps++),
+          ),
+        ),
+      ),
+    );
+
+    final link = tester.getRect(find.byType(SeeAllLink));
+    final pill = tester.getRect(
+      find
+          .ancestor(of: find.text('See all'), matching: find.byType(Container))
+          .first,
+    );
+    expect(link.height, greaterThanOrEqualTo(44));
+    expect(pill.height, lessThanOrEqualTo(34));
+
+    // Just above the visible pill, still inside the target.
+    await tester.tapAt(Offset(pill.center.dx, (link.top + pill.top) / 2));
+    expect(taps, 1);
+  });
+
   testWidgets('a section context reaches the screen reader', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(

@@ -133,32 +133,58 @@ class SeeAllLink extends StatelessWidget {
       child: ExcludeSemantics(
         child: ScaleOnTap(
           onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: tint,
-              borderRadius: BorderRadius.circular(AppDesign.radiusRound),
-              border: Border.all(color: primary.withValues(alpha: 0.15)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Wraps rather than overflows at a large text size.
-                Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: ink,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      letterSpacing: 0.2,
+          // A slim pill, light enough to sit beside a section title, in a
+          // tap target of the 44 px both platforms ask for. The transparent
+          // box makes the margin around the pill tappable too.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: ColoredBox(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: tint,
+                      borderRadius: BorderRadius.circular(
+                        AppDesign.radiusRound,
+                      ),
+                      border: Border.all(
+                        color: primary.withValues(alpha: 0.15),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Wraps rather than overflows at a large text size.
+                        Flexible(
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              color: ink,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 16,
+                          color: ink,
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
-              ],
+                ],
+              ),
             ),
           ),
         ),

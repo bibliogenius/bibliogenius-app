@@ -44,6 +44,11 @@ class BookCoverCard extends StatelessWidget {
   /// by decision (their item height is exactly the cover height).
   final bool isFavorite;
 
+  /// Whether the cover wears its reading-status pill. Off where the context
+  /// already names the status, such as a section of the grid grouped by
+  /// status, whose header wears the same pill.
+  final bool showStatusPill;
+
   const BookCoverCard({
     super.key,
     required this.book,
@@ -53,6 +58,7 @@ class BookCoverCard extends StatelessWidget {
     this.availabilityLabel,
     this.showNewBadge = false,
     this.isFavorite = false,
+    this.showStatusPill = true,
   });
 
   /// Ribbon body width at cover scale (the collection card uses 14).
@@ -167,7 +173,7 @@ class BookCoverCard extends StatelessWidget {
                 // threshold the badge is the status icon alone (tooltip and
                 // semantics carry the label); above it the pill is width-capped
                 // with an ellipsis so it can never overflow the cover.
-                if (hasReadingStatus(book.readingStatus))
+                if (showStatusPill && hasReadingStatus(book.readingStatus))
                   Positioned(
                     // Tiny: under the ownership badge (19 px) when there is
                     // one, left of the ribbon's corner in any case.

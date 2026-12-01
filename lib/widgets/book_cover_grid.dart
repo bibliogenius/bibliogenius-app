@@ -195,12 +195,13 @@ class BookCoverGrid extends StatelessWidget {
         for (final group in groups) ...[
           SliverPadding(
             // Aligned on the covers' edges, a wider gap above than below so a
-            // header reads with the section it opens.
+            // header reads with the section it opens. The "See all" tap
+            // target already adds a few pixels under its pill.
             padding: const EdgeInsets.fromLTRB(
               coverGridPadding,
               AppDesign.spacingLg,
               coverGridPadding,
-              AppDesign.spacingSm,
+              AppDesign.spacingXs,
             ),
             sliver: SliverToBoxAdapter(
               child: _buildSectionHeader(context, group.key, group.value),
@@ -229,8 +230,13 @@ class BookCoverGrid extends StatelessWidget {
                 return SliverGrid.builder(
                   gridDelegate: gridDelegate,
                   itemCount: shown.length,
-                  itemBuilder: (context, index) =>
-                      _buildTile(shown[index], newBadge),
+                  // A status section's header names the status: its covers
+                  // go without the pill. "Other" mixes statuses and keeps it.
+                  itemBuilder: (context, index) => _buildTile(
+                    shown[index],
+                    newBadge,
+                    showStatusPill: group.key == null,
+                  ),
                 );
               },
             ),
@@ -260,53 +266,63 @@ class BookCoverGrid extends StatelessWidget {
     final linkLabel = linkCount != null && linkCount != books.length
         ? '$seeAll ($linkCount)'
         : seeAll;
-    return Wrap(
-      key: ValueKey('statusSectionHeader:${status ?? ''}'),
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppDesign.spacingSm,
-      runSpacing: AppDesign.spacingSm,
-      children: [
-        // The middle dot is for the eye; a screen reader hears
-        // "Reading, 12 books", once.
-        Semantics(
-          header: true,
-          label: '$title, $booksCount',
-          excludeSemantics: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              StatusIconPill(
-                status: status == null
-                    ? null
-                    : getStatusFromValue(context, status, false),
-                label: title,
-              ),
-              const SizedBox(width: AppDesign.spacingSm),
-              Flexible(
-                child: Text(
-                  '$title · ${books.length}',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+    // Every header stands as tall as the "See all" tap target, so covers sit
+    // as far from a title without the link ("other") as from one with it.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 44),
+      child: Wrap(
+        key: ValueKey('statusSectionHeader:${status ?? ''}'),
+        alignment: WrapAlignment.spaceBetween,
+        runAlignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppDesign.spacingSm,
+        runSpacing: AppDesign.spacingSm,
+        children: [
+          // The middle dot is for the eye; a screen reader hears
+          // "Reading, 12 books", once.
+          Semantics(
+            header: true,
+            label: '$title, $booksCount',
+            excludeSemantics: true,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                StatusIconPill(
+                  status: status == null
+                      ? null
+                      : getStatusFromValue(context, status, false),
+                  label: title,
+                ),
+                const SizedBox(width: AppDesign.spacingSm),
+                Flexible(
+                  child: Text(
+                    '$title · ${books.length}',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        if (status != null && onSeeAllStatus != null)
-          SeeAllLink(
-            label: linkLabel,
-            // The visible label is short; a screen reader hears which
-            // section it opens.
-            semanticsLabel: '$linkLabel, $title',
-            onTap: () => onSeeAllStatus!(status),
-          ),
-      ],
+          if (status != null && onSeeAllStatus != null)
+            SeeAllLink(
+              label: linkLabel,
+              // The visible label is short; a screen reader hears which
+              // section it opens.
+              semanticsLabel: '$linkLabel, $title',
+              onTap: () => onSeeAllStatus!(status),
+            ),
+        ],
+      ),
     );
   }
 
-  Widget _buildTile(Book book, bool newBadge) {
+  Widget _buildTile(
+    Book book,
+    bool newBadge, {
+    bool showStatusPill = true,
+  }) {
     return SelectableBookTile(
       selected: selectedIds?.contains(book.id),
       semanticLabel: [
@@ -327,6 +343,7 @@ class BookCoverGrid extends StatelessWidget {
         availabilityLabel: availabilityLabels?[book.isbn],
         showNewBadge: newBadge,
         isFavorite: favoriteIds?.contains(book.id) ?? false,
+        showStatusPill: showStatusPill,
       ),
     );
   }
