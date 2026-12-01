@@ -309,6 +309,15 @@ class ThemeProvider with ChangeNotifier {
   bool _booksSlotShowsDiscovery = false;
   bool get booksSlotShowsDiscovery => _booksSlotShowsDiscovery;
 
+  // Whether the Activity segment of the library top slot is turned off
+  // (ADR-062 section 2, amended 2026-12-01). Independent of the whole-slot
+  // hide above: with Activity off, the discovery segment still shows alone.
+  // Off by default on a new install; loadSettings keeps it on for an
+  // install that predates the setting. The field default stays false so a
+  // provider that never loaded settings renders the slot as it always did.
+  bool _booksSlotActivityHidden = false;
+  bool get booksSlotActivityHidden => _booksSlotActivityHidden;
+
   // Show View Count: display library view counter on profile
   // Enabled by default (visible on own profile only)
   bool _showViewCount = true;
@@ -519,6 +528,19 @@ class ThemeProvider with ChangeNotifier {
     _shareGamificationStats = prefs.getBool('shareGamificationStats') ?? false;
     _carouselHiddenOwnLib = prefs.getBool('carousel_hidden_own_lib') ?? false;
     _carouselHiddenPeerLib = prefs.getBool('carousel_hidden_peer_lib') ?? false;
+    final storedActivityHidden = prefs.getBool('books_slot_activity_hidden');
+    if (storedActivityHidden != null) {
+      _booksSlotActivityHidden = storedActivityHidden;
+    } else {
+      // First load since the setting exists: a completed setup means an
+      // install that already showed Activity, which keeps it. The value is
+      // stored either way, so finishing setup later cannot flip it.
+      _booksSlotActivityHidden = !(prefs.getBool('isSetupComplete') ?? false);
+      await prefs.setBool(
+        'books_slot_activity_hidden',
+        _booksSlotActivityHidden,
+      );
+    }
     _homeCoverExtent = nearestHomeCoverStep(
       prefs.getDouble('homeCoverExtent') ?? homeCoverExtentDefault,
     );
@@ -1345,6 +1367,13 @@ class ThemeProvider with ChangeNotifier {
     _carouselHiddenPeerLib = hidden;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('carousel_hidden_peer_lib', hidden);
+    notifyListeners();
+  }
+
+  Future<void> setBooksSlotActivityHidden(bool hidden) async {
+    _booksSlotActivityHidden = hidden;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('books_slot_activity_hidden', hidden);
     notifyListeners();
   }
 

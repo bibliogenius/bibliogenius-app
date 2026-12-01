@@ -9547,6 +9547,13 @@ msgstr "Горна лента на библиотеката ми"
 msgid "carousel_own_lib_desc"
 msgstr "Показва в горната част на библиотеката ми текущите четива, последните добавяния и предложенията за четене."
 
+#. Settings switch for the Activity segment of the library top slot (ADR-062)
+msgid "books_slot_activity_title"
+msgstr "Активност в горната лента"
+
+msgid "books_slot_activity_desc"
+msgstr "Показва в горната лента на библиотеката ми текущите четива и последните добавяния, до предложенията за четене."
+
 msgid "carousel_peer_lib_title"
 msgstr "Активност: партньори"
 

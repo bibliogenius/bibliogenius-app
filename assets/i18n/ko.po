@@ -9625,6 +9625,13 @@ msgstr "내 서재 상단 영역"
 msgid "carousel_own_lib_desc"
 msgstr "읽는 중인 책, 최근 추가한 책, 독서 추천을 서재 상단에 표시합니다."
 
+#. Settings switch for the Activity segment of the library top slot (ADR-062)
+msgid "books_slot_activity_title"
+msgstr "상단 영역에 활동 표시"
+
+msgid "books_slot_activity_desc"
+msgstr "읽는 중인 책과 최근 추가한 책을 독서 추천과 함께 서재 상단 영역에 표시합니다."
+
 msgid "carousel_peer_lib_title"
 msgstr "활동: 네트워크 서재"
 

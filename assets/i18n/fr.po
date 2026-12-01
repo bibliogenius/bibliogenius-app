@@ -9592,6 +9592,13 @@ msgstr "Bandeau en haut de ma bibliothèque"
 msgid "carousel_own_lib_desc"
 msgstr "Affiche en haut de ma bibliothèque mes lectures en cours, mes derniers ajouts et mes suggestions de lecture."
 
+#. Settings switch for the Activity segment of the library top slot (ADR-062)
+msgid "books_slot_activity_title"
+msgstr "Activité dans le bandeau"
+
+msgid "books_slot_activity_desc"
+msgstr "Affiche dans le bandeau mes lectures en cours et mes derniers ajouts, à côté des suggestions de lecture."
+
 msgid "carousel_peer_lib_title"
 msgstr "Activité : peers"
 

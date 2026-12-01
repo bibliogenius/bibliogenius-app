@@ -29,6 +29,8 @@ class ThemeSettingsSection extends StatelessWidget {
       'home_page_display',
       'carousel_own_lib_title',
       'carousel_own_lib_desc',
+      'books_slot_activity_title',
+      'books_slot_activity_desc',
       'carousel_peer_lib_title',
       'carousel_peer_lib_desc',
       'settings_show_not_owned_books',
@@ -400,6 +402,23 @@ class ThemeSettingsSection extends StatelessWidget {
           ),
           value: !themeProvider.carouselHiddenOwnLib,
           onChanged: (value) => themeProvider.setCarouselHiddenOwnLib(!value),
+        ),
+        // Activity alone, inside the slot the switch above governs as a
+        // whole (ADR-062 section 2, amended 2026-12-01). Greyed out while
+        // the whole slot is hidden, since it then changes nothing visible.
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.history),
+          title: Text(
+            TranslationService.translate(context, 'books_slot_activity_title'),
+          ),
+          subtitle: Text(
+            TranslationService.translate(context, 'books_slot_activity_desc'),
+          ),
+          value: !themeProvider.booksSlotActivityHidden,
+          onChanged: themeProvider.carouselHiddenOwnLib
+              ? null
+              : (value) => themeProvider.setBooksSlotActivityHidden(!value),
         ),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,

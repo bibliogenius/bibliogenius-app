@@ -36,9 +36,13 @@ class BooksTopSlot extends StatelessWidget {
     final theme = context.watch<ThemeProvider>();
     final recommendations = context.watch<RecommendationProvider>();
 
-    final hasActivity = RecentlyAddedCarousel.activitySelection(
-      books,
-    ).isNotEmpty;
+    // Activity turned off in Settings reads exactly like an empty Activity
+    // segment, a case the slot already handles (ADR-062 section 2, amended
+    // 2026-12-01): discovery stands alone, or the slot renders nothing.
+    final activityOff = theme.booksSlotActivityHidden;
+    final hasActivity =
+        !activityOff &&
+        RecentlyAddedCarousel.activitySelection(books).isNotEmpty;
     final suggestions = recommendations.hasVisibleSuggestions
         ? recommendations.blendedDigest(
             maxDisplayed: RecommendationProvider.slotMaxDisplayed,
@@ -62,6 +66,7 @@ class BooksTopSlot extends StatelessWidget {
     // always has, header and all. This is the common case and the strongest
     // guarantee that the slot did not regress it.
     if (!hasDiscovery) {
+      if (activityOff) return const SizedBox.shrink();
       return RecentlyAddedCarousel(
         books: books,
         scope: RecentlyAddedCarouselScope.ownLib,

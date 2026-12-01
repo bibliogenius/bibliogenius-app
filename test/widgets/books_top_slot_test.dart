@@ -13,6 +13,7 @@ import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/widgets/books_top_slot.dart';
 import 'package:bibliogenius/widgets/compact_suggestion_card.dart';
+import 'package:bibliogenius/widgets/recently_added_carousel.dart';
 
 /// ADR-062 R3: one shared slot at the top of /books, with a lightweight
 /// segmented header. Activity by default, nothing ever auto-switches, and
@@ -233,6 +234,31 @@ void main() {
       findsNothing,
       reason: 'a segmented control with one dead half is noise',
     );
+  });
+
+  testWidgets('with Activity turned off, discovery stands alone', (
+    tester,
+  ) async {
+    await theme.setBooksSlotActivityHidden(true);
+
+    await pumpSlot(
+      tester,
+      books: _activeLibrary(),
+      suggestions: [_suggestion('s1', 'Suggested One'), _suggestion('s2', 'Suggested Two')],
+    );
+
+    expect(find.byType(CompactSuggestionCard), findsWidgets);
+    expect(find.textContaining('Activity'), findsNothing);
+  });
+
+  testWidgets('with Activity turned off and no discovery, no slot at all', (
+    tester,
+  ) async {
+    await theme.setBooksSlotActivityHidden(true);
+
+    await pumpSlot(tester, books: _activeLibrary());
+
+    expect(find.byType(RecentlyAddedCarousel), findsNothing);
   });
 
   testWidgets('hiding the slot hides both segments', (tester) async {

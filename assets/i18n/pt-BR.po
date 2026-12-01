@@ -4176,6 +4176,13 @@ msgstr "Topo da minha biblioteca"
 msgid "carousel_own_lib_desc"
 msgstr "Mostra no topo da minha biblioteca as leituras em andamento, as últimas adições e as sugestões de leitura."
 
+#. Settings switch for the Activity segment of the library top slot (ADR-062)
+msgid "books_slot_activity_title"
+msgstr "Atividade no topo"
+
+msgid "books_slot_activity_desc"
+msgstr "Mostra no topo da minha biblioteca as leituras em andamento e as últimas adições, ao lado das sugestões de leitura."
+
 msgid "carousel_peer_lib_title"
 msgstr "Atividade: peers"
 

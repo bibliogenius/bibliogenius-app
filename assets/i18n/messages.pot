@@ -10348,6 +10348,13 @@ msgstr ""
 msgid "carousel_own_lib_desc"
 msgstr ""
 
+#. Settings switch for the Activity segment of the library top slot (ADR-062)
+msgid "books_slot_activity_title"
+msgstr ""
+
+msgid "books_slot_activity_desc"
+msgstr ""
+
 msgid "carousel_peer_lib_title"
 msgstr ""
 

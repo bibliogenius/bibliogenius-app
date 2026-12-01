@@ -9027,6 +9027,13 @@ msgstr "Kopfbereich meiner Bibliothek"
 msgid "carousel_own_lib_desc"
 msgstr "Zeigt oben in meiner Bibliothek aktuelle Lektüren, letzte Neuzugänge und Lesevorschläge."
 
+#. Settings switch for the Activity segment of the library top slot (ADR-062)
+msgid "books_slot_activity_title"
+msgstr "Aktivität im Kopfbereich"
+
+msgid "books_slot_activity_desc"
+msgstr "Zeigt im Kopfbereich meiner Bibliothek aktuelle Lektüren und letzte Neuzugänge, neben den Lesevorschlägen."
+
 msgid "carousel_peer_lib_title"
 msgstr "Aktivität: Peers"
 
