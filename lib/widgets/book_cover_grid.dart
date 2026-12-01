@@ -154,7 +154,7 @@ class BookCoverGrid extends StatelessWidget {
             const Icon(Icons.library_books, size: 64, color: Colors.grey),
             const SizedBox(height: 16),
             Text(
-              'No books found',
+              TranslationService.translate(context, 'no_books_found'),
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(color: Colors.grey),
