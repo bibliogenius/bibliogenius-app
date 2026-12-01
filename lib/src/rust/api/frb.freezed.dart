@@ -967,6 +967,266 @@ as List<String>?,
 }
 
 /// @nodoc
+mixin _$FrbBookFill {
+
+ String get batchId; List<String> get fields;
+/// Create a copy of FrbBookFill
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FrbBookFillCopyWith<FrbBookFill> get copyWith => _$FrbBookFillCopyWithImpl<FrbBookFill>(this as FrbBookFill, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FrbBookFill&&(identical(other.batchId, batchId) || other.batchId == batchId)&&const DeepCollectionEquality().equals(other.fields, fields));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,batchId,const DeepCollectionEquality().hash(fields));
+
+@override
+String toString() {
+  return 'FrbBookFill(batchId: $batchId, fields: $fields)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FrbBookFillCopyWith<$Res>  {
+  factory $FrbBookFillCopyWith(FrbBookFill value, $Res Function(FrbBookFill) _then) = _$FrbBookFillCopyWithImpl;
+@useResult
+$Res call({
+ String batchId, List<String> fields
+});
+
+
+
+
+}
+/// @nodoc
+class _$FrbBookFillCopyWithImpl<$Res>
+    implements $FrbBookFillCopyWith<$Res> {
+  _$FrbBookFillCopyWithImpl(this._self, this._then);
+
+  final FrbBookFill _self;
+  final $Res Function(FrbBookFill) _then;
+
+/// Create a copy of FrbBookFill
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? batchId = null,Object? fields = null,}) {
+  return _then(_self.copyWith(
+batchId: null == batchId ? _self.batchId : batchId // ignore: cast_nullable_to_non_nullable
+as String,fields: null == fields ? _self.fields : fields // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [FrbBookFill].
+extension FrbBookFillPatterns on FrbBookFill {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _FrbBookFill value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _FrbBookFill() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _FrbBookFill value)  $default,){
+final _that = this;
+switch (_that) {
+case _FrbBookFill():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _FrbBookFill value)?  $default,){
+final _that = this;
+switch (_that) {
+case _FrbBookFill() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String batchId,  List<String> fields)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _FrbBookFill() when $default != null:
+return $default(_that.batchId,_that.fields);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String batchId,  List<String> fields)  $default,) {final _that = this;
+switch (_that) {
+case _FrbBookFill():
+return $default(_that.batchId,_that.fields);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String batchId,  List<String> fields)?  $default,) {final _that = this;
+switch (_that) {
+case _FrbBookFill() when $default != null:
+return $default(_that.batchId,_that.fields);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _FrbBookFill implements FrbBookFill {
+  const _FrbBookFill({required this.batchId, required final  List<String> fields}): _fields = fields;
+  
+
+@override final  String batchId;
+ final  List<String> _fields;
+@override List<String> get fields {
+  if (_fields is EqualUnmodifiableListView) return _fields;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_fields);
+}
+
+
+/// Create a copy of FrbBookFill
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FrbBookFillCopyWith<_FrbBookFill> get copyWith => __$FrbBookFillCopyWithImpl<_FrbBookFill>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FrbBookFill&&(identical(other.batchId, batchId) || other.batchId == batchId)&&const DeepCollectionEquality().equals(other._fields, _fields));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,batchId,const DeepCollectionEquality().hash(_fields));
+
+@override
+String toString() {
+  return 'FrbBookFill(batchId: $batchId, fields: $fields)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$FrbBookFillCopyWith<$Res> implements $FrbBookFillCopyWith<$Res> {
+  factory _$FrbBookFillCopyWith(_FrbBookFill value, $Res Function(_FrbBookFill) _then) = __$FrbBookFillCopyWithImpl;
+@override @useResult
+$Res call({
+ String batchId, List<String> fields
+});
+
+
+
+
+}
+/// @nodoc
+class __$FrbBookFillCopyWithImpl<$Res>
+    implements _$FrbBookFillCopyWith<$Res> {
+  __$FrbBookFillCopyWithImpl(this._self, this._then);
+
+  final _FrbBookFill _self;
+  final $Res Function(_FrbBookFill) _then;
+
+/// Create a copy of FrbBookFill
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? batchId = null,Object? fields = null,}) {
+  return _then(_FrbBookFill(
+batchId: null == batchId ? _self.batchId : batchId // ignore: cast_nullable_to_non_nullable
+as String,fields: null == fields ? _self._fields : fields // ignore: cast_nullable_to_non_nullable
+as List<String>,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$FrbBookMetadata {
 
  String? get title; String? get author; String? get publisher; String? get publicationYear; String? get coverUrl; String? get summary; int? get pageCount;

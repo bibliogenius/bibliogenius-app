@@ -126,6 +126,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FrbBook dco_decode_frb_book(dynamic raw);
 
   @protected
+  FrbBookFill dco_decode_frb_book_fill(dynamic raw);
+
+  @protected
   FrbBookMetadata dco_decode_frb_book_metadata(dynamic raw);
 
   @protected
@@ -760,6 +763,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FrbBook sse_decode_frb_book(SseDeserializer deserializer);
+
+  @protected
+  FrbBookFill sse_decode_frb_book_fill(SseDeserializer deserializer);
 
   @protected
   FrbBookMetadata sse_decode_frb_book_metadata(SseDeserializer deserializer);
@@ -1566,6 +1572,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_frb_book(FrbBook self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_frb_book_fill(FrbBookFill self, SseSerializer serializer);
 
   @protected
   void sse_encode_frb_book_metadata(
