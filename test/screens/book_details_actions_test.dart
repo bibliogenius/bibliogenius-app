@@ -409,6 +409,31 @@ void main() {
     expect(find.text('Update'), findsOneWidget);
   });
 
+  testWidgets('edit stays on the page and is also in the bar menu', (
+    tester,
+  ) async {
+    // The bar is pinned and the edit button is not: further down the page
+    // (summary, notes, loans), the menu is the way to edit without scrolling
+    // back up.
+    copies.mockCopies = [_copy('c1', 'available')];
+    await tester.pumpWidget(harness(book(readingStatus: 'to_read')));
+    await settle(tester);
+
+    expect(find.byKey(const Key('editBookButton')), findsOneWidget);
+    expect(find.byKey(const Key('editBookMenuItem')), findsNothing);
+
+    await tester.tap(find.byTooltip('More'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final item = find.byKey(const Key('editBookMenuItem'));
+    expect(item, findsOneWidget);
+    expect(
+      find.descendant(of: item, matching: find.text('Edit')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a page opened alone offers no stepping', (tester) async {
     copies.mockCopies = [_copy('c1', 'available')];
     await tester.pumpWidget(harness(book(readingStatus: 'to_read')));

@@ -2216,8 +2216,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   /// them shares. The primary button keeps its full sentence, where the width
   /// is there and the phrasing carries the moment.
   ///
-  /// Actions only: edit, lend, return, borrow, sell. Managing copies is not an
-  /// action on this book, it is a place to go, so it sits with the other
+  /// Actions only: edit, lend, return, borrow, sell. Edit is also in the bar
+  /// menu, which stays reachable once this row has scrolled away. Managing
+  /// copies is not an action on this book, it is a place to go, so it sits with the other
   /// navigation in the bar menu and, when there is more than one copy, on its
   /// own quiet line below.
   ///
@@ -2478,6 +2479,8 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       ),
       onSelected: (value) {
         switch (value) {
+          case 'edit':
+            _openEditScreen();
           case 'copies':
             _openCopiesScreen();
           case 'refresh':
@@ -2498,6 +2501,18 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
         }
       },
       itemBuilder: (context) => [
+        // A second door to the edit button in the page body: the bar is
+        // pinned and the button is not, so from the summary or the loans the
+        // menu edits without scrolling back up.
+        PopupMenuItem<String>(
+          key: const Key('editBookMenuItem'),
+          value: 'edit',
+          child: _menuRow(
+            context,
+            Icons.edit_outlined,
+            TranslationService.translate(context, 'menu_edit') ?? 'Edit',
+          ),
+        ),
         PopupMenuItem<String>(
           value: 'copies',
           child: _menuRow(
