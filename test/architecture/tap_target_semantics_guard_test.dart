@@ -71,6 +71,7 @@ import 'package:bibliogenius/models/discovery.dart';
 import 'package:bibliogenius/models/loan.dart';
 import 'package:bibliogenius/models/recommendation.dart';
 import 'package:bibliogenius/models/tag.dart';
+import 'package:bibliogenius/providers/book_completion_provider.dart';
 import 'package:bibliogenius/providers/book_note_provider.dart';
 import 'package:bibliogenius/providers/book_refresh_notifier.dart';
 import 'package:bibliogenius/providers/favorites_provider.dart';
@@ -120,6 +121,7 @@ import 'package:bibliogenius/widgets/shelf_card.dart';
 import 'package:bibliogenius/widgets/shelf_place_header.dart';
 import 'package:bibliogenius/widgets/shelf_thumbnail.dart';
 
+import '../helpers/book_completion.dart';
 import '../helpers/mock_classes.dart';
 import '../helpers/mock_repositories.dart';
 
@@ -712,6 +714,10 @@ class _Harness {
         ),
         ChangeNotifierProvider<BookNoteProvider>(
           create: (_) => BookNoteProvider(),
+        ),
+        // The page listens for a completion of its book; none is asked here.
+        ChangeNotifierProvider<BookCompletionProvider>(
+          create: (_) => testBookCompletionProvider(FakeBookFillFfi()),
         ),
         ChangeNotifierProvider<FlashMessageProvider>(
           create: (_) => FlashMessageProvider(),

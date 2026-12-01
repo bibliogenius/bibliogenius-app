@@ -18,6 +18,7 @@ import 'package:bibliogenius/models/copy.dart';
 import 'package:bibliogenius/models/discovery.dart';
 import 'package:bibliogenius/models/loan.dart';
 import 'package:bibliogenius/models/recommendation.dart';
+import 'package:bibliogenius/providers/book_completion_provider.dart';
 import 'package:bibliogenius/providers/book_note_provider.dart';
 import 'package:bibliogenius/providers/book_refresh_notifier.dart';
 import 'package:bibliogenius/providers/favorites_provider.dart';
@@ -32,6 +33,7 @@ import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/utils/book_filters.dart';
 import 'package:bibliogenius/widgets/publisher_link.dart';
 
+import '../helpers/book_completion.dart';
 import '../helpers/mock_classes.dart';
 import '../helpers/mock_repositories.dart';
 
@@ -195,6 +197,10 @@ void main() {
         ChangeNotifierProvider<AudioProvider>(create: (_) => AudioProvider()),
         ChangeNotifierProvider<BookNoteProvider>(
           create: (_) => BookNoteProvider(),
+        ),
+        // The page listens for a completion of its book; none is asked here.
+        ChangeNotifierProvider<BookCompletionProvider>(
+          create: (_) => testBookCompletionProvider(FakeBookFillFfi()),
         ),
         // A wished book renders the acquisition cards, which reach for the
         // hub directory. The FFI is not up under test, so they render

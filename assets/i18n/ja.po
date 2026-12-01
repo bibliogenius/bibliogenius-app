@@ -13163,3 +13163,27 @@ msgstr "このデバイスでは登録を解除しました。サーバーが削
 #. Unregister - device unregistered, the server could not confirm the deletion
 msgid "hub_unreg_unconfirmed"
 msgstr "このデバイスの登録は解除されました。サーバーがデータの削除を確認できませんでした。"
+
+#. Add form - under the empty summary field once the ISBN lookup ended: the engine adds a summary after saving if a source has one.
+msgid "add_book_summary_later_hint"
+msgstr "このまま保存できます。あらすじが見つかれば後で追加されます。"
+
+#. Book page - shown in place of the summary while one is looked for after the book was saved.
+msgid "book_summary_searching"
+msgstr "あらすじを検索中…"
+
+#. Book page - under a summary the app added on its own; followed by an Undo button.
+msgid "book_auto_added_label"
+msgstr "自動で追加"
+
+#. Book page - screen reader announcement when a summary appears on its own.
+msgid "book_summary_added_announcement"
+msgstr "あらすじが自動で追加されました。"
+
+#. Book page - screen reader announcement after undoing the automatic addition.
+msgid "book_auto_added_undone"
+msgstr "自動追加を元に戻しました。"
+
+#. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
+msgid "book_auto_added_undo_hint"
+msgstr "自動追加を元に戻す"

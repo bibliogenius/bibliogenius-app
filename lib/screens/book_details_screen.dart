@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -35,6 +37,7 @@ import '../models/cover_candidate.dart';
 import '../models/book_note.dart';
 import '../providers/book_note_provider.dart'
     show BookNoteProvider, maxNoteContentLength;
+import '../providers/book_completion_provider.dart';
 import '../providers/book_refresh_notifier.dart';
 import '../providers/favorites_provider.dart';
 import '../widgets/acquisition_sheet.dart';
@@ -42,6 +45,7 @@ import '../utils/ownership_status_flow.dart';
 import '../widgets/app_snack_bar.dart';
 import '../widgets/favorite_ribbon.dart';
 import '../widgets/reading_completion_suggestions.dart';
+import '../widgets/book_completion_notice.dart';
 import '../widgets/book_note_quick_add_bar.dart';
 import '../widgets/book_note_tile.dart';
 import '../widgets/book_recommendations_section.dart';
@@ -158,10 +162,42 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   /// the context can no longer look up providers.
   late final ApiService _apiService;
 
+  /// What the engine is adding, or has added, to this book after it was
+  /// saved (ADR-040). Listened to, since nothing else tells an open page that
+  /// a fill has landed.
+  late final BookCompletionProvider _completion;
+
+  /// The fill this page has already reloaded for, so a later notification
+  /// (another book's fill) does not reload it again.
+  String? _completionShown;
+  bool _isUndoingCompletion = false;
+
+  /// The summary as the fill left it, taken the first time the page shows
+  /// it. The notice only stands under that text: a summary the reader has
+  /// rewritten since is theirs, not something "added automatically".
+  String? _completionSummary;
+
+  /// What this page last drew from [_completion], so the notifications
+  /// about other books do not rebuild it. Set in [initState].
+  late (bool, String?) _completionDrawn;
+
+  (bool, String?) _completionState(String id) =>
+      (_completion.isSearching(id), _completion.addedTo(id)?.batchId);
+
+  /// The uuid the completion is keyed by: the loaded book's, or the route's
+  /// until the book is loaded.
+  String get _completionBookId => _book?.id ?? widget.bookId;
+
   @override
   void initState() {
     super.initState();
     _apiService = Provider.of<ApiService>(context, listen: false);
+    _completion = context.read<BookCompletionProvider>();
+    // A fill that landed before the page opened is already in the book this
+    // page loads: nothing to reload or announce for it.
+    _completionDrawn = _completionState(widget.book?.id ?? widget.bookId);
+    _completionShown = _completionDrawn.$2;
+    _completion.addListener(_onCompletionChanged);
     if (widget.book != null) {
       _book = widget.book;
       // _fetchBookDetails already fetches copies — no need for separate _fetchCopies()
@@ -185,7 +221,68 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     // book again when the reader comes back, so its cover must not come
     // from the cache of before the change.
     if (_changedHere && !_leftByBack) _evictCoverFromCache(_book?.coverUrl);
+    _completion.removeListener(_onCompletionChanged);
+    // The notice lasts as long as the reader stays on the page.
+    _completion.dismiss(_completionBookId);
     super.dispose();
+  }
+
+  /// The wait started, ended, or a fill landed. A fill that wrote something
+  /// to this book reloads it once, and a summary among it is announced: the
+  /// text appears without any action from the reader.
+  void _onCompletionChanged() {
+    // Until the book is loaded its uuid may be unknown (a page opened by a
+    // legacy id): the first load settles what was already there.
+    if (!mounted || _book == null) return;
+    final id = _completionBookId;
+    final added = _completion.addedTo(id);
+    if (added != null && added.batchId != _completionShown) {
+      _completionShown = added.batchId;
+      _hasChanges = true;
+      unawaited(_showCompletion(announce: added.addedSummary));
+    }
+    final drawn = _completionState(id);
+    if (drawn == _completionDrawn) return;
+    setState(() => _completionDrawn = drawn);
+  }
+
+  Future<void> _showCompletion({required bool announce}) async {
+    await _fetchBookDetails(forceRefresh: true);
+    if (!mounted || !announce) return;
+    _announce('book_summary_added_announcement');
+  }
+
+  void _announce(String key) {
+    SemanticsService.sendAnnouncement(
+      View.of(context),
+      TranslationService.translate(context, key),
+      Directionality.of(context),
+    );
+  }
+
+  /// Take back every field the fill added, not the summary alone: they came
+  /// together and the reader checked none of them.
+  Future<void> _undoCompletion() async {
+    setState(() => _isUndoingCompletion = true);
+    final reverted = await _completion.undo(_completionBookId);
+    if (!mounted) return;
+    if (reverted != null && reverted > 0) {
+      _hasChanges = true;
+      await _fetchBookDetails(forceRefresh: true);
+      if (!mounted) return;
+    }
+    setState(() => _isUndoingCompletion = false);
+    // A failed undo leaves the notice in place, to be tried again.
+    if (reverted == null) return;
+    if (reverted > 0) {
+      _announce('book_auto_added_undone');
+    } else {
+      // Every field was edited by the reader since: nothing was taken back.
+      AppSnackBar.info(
+        context,
+        TranslationService.translate(context, 'completeness_undo_kept'),
+      );
+    }
   }
 
   /// The library's individual author names, memoised provider-side, so this
@@ -300,6 +397,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
 
       if (mounted) {
         setState(() {
+          // First load of a page opened without its book: a fill that
+          // landed before is already in what was just fetched.
+          final freshId = freshBook.id;
+          if (_book == null && freshId != null) {
+            _completionDrawn = _completionState(freshId);
+            _completionShown ??= _completionDrawn.$2;
+          }
           _book = freshBook;
           _isLoadingBook = false;
           _copies = copies;
@@ -320,6 +424,39 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     }
   }
   // ... existing methods ...
+
+  /// The summary section: the summary when the book has one, the wait line
+  /// while the engine is still asking for one, nothing otherwise. A summary
+  /// the engine added on its own carries its notice and undo.
+  List<Widget> _buildSummarySection(BuildContext context, Book book) {
+    final hasSummary = book.summary != null && book.summary!.isNotEmpty;
+    final searching = !hasSummary && _completion.isSearching(book.id);
+    if (!hasSummary && !searching) return const [];
+
+    var addedSummary =
+        hasSummary && (_completion.addedTo(book.id)?.addedSummary ?? false);
+    if (addedSummary) {
+      _completionSummary ??= book.summary;
+      addedSummary = book.summary == _completionSummary;
+    }
+    return [
+      Semantics(
+        header: true,
+        child: Text(
+          TranslationService.translate(context, 'book_summary'),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        ),
+      ),
+      const SizedBox(height: 12),
+      if (hasSummary) _buildSummary(context, book.summary!),
+      if (searching) const SummarySearchLine(),
+      if (addedSummary)
+        AutoAddedNotice(onUndo: _isUndoingCompletion ? null : _undoCompletion),
+      const SizedBox(height: 32),
+    ];
+  }
 
   bool get _hasAvailableCopies {
     if (_copies.isEmpty) return false;
@@ -1114,23 +1251,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                             .userLanguages,
                       ),
                     const SizedBox(height: 32),
-                    if (book.summary != null && book.summary!.isNotEmpty) ...[
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          TranslationService.translate(
-                                context,
-                                'book_summary',
-                              ) ??
-                              'Summary',
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      _buildSummary(context, book.summary!),
-                      const SizedBox(height: 32),
-                    ],
+                    ..._buildSummarySection(context, book),
                     // Reading notes section
                     if (book.id != null)
                       _BookNotesSection(

@@ -739,6 +739,20 @@ class FfiService {
   Future<String> metadataFillUndoField(int journalId) =>
       frb.metadataFillUndoField(journalId: journalId);
 
+  /// Complete one book that has just been saved: every source is waited for
+  /// and what they answer goes into the fields still empty (ADR-040). Can
+  /// take many seconds and queues behind other single-book fills: never
+  /// await it from a screen. `fields` comes back empty when nothing was added.
+  Future<frb.FrbBookFill> metadataFillBook(
+    String bookId, {
+    List<String>? languages,
+  }) => frb.metadataFillBook(
+    bookId: bookId,
+    languages: (languages != null && languages.isNotEmpty)
+        ? languages.join(',')
+        : null,
+  );
+
   /// Undo all fields the fill added to one book in a batch. Returns count.
   Future<int> metadataFillUndoBook(String batchId, String bookId) =>
       frb.metadataFillUndoBook(batchId: batchId, bookId: bookId);

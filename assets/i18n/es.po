@@ -13022,3 +13022,27 @@ msgstr "Dado de baja en este dispositivo. El servidor no ha podido confirmar la 
 #. Unregister - device unregistered, the server could not confirm the deletion
 msgid "hub_unreg_unconfirmed"
 msgstr "Este dispositivo ya no está registrado. El servidor no ha podido confirmar la eliminación de tus datos."
+
+#. Add form - under the empty summary field once the ISBN lookup ended: the engine adds a summary after saving if a source has one.
+msgid "add_book_summary_later_hint"
+msgstr "Puedes guardar: el resumen se añadirá si existe."
+
+#. Book page - shown in place of the summary while one is looked for after the book was saved.
+msgid "book_summary_searching"
+msgstr "Buscando un resumen…"
+
+#. Book page - under a summary the app added on its own; followed by an Undo button.
+msgid "book_auto_added_label"
+msgstr "Añadido automáticamente"
+
+#. Book page - screen reader announcement when a summary appears on its own.
+msgid "book_summary_added_announcement"
+msgstr "Resumen añadido automáticamente."
+
+#. Book page - screen reader announcement after undoing the automatic addition.
+msgid "book_auto_added_undone"
+msgstr "Se deshizo la adición automática."
+
+#. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
+msgid "book_auto_added_undo_hint"
+msgstr "Deshacer la adición automática"

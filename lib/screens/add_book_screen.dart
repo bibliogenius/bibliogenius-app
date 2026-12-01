@@ -18,6 +18,7 @@ import '../services/recent_shelves_store.dart';
 import '../services/translation_service.dart';
 import '../services/web_cover_service.dart';
 import '../services/sync_service.dart';
+import '../providers/book_completion_provider.dart';
 import '../providers/book_refresh_notifier.dart';
 import '../providers/flash_message_provider.dart';
 import '../providers/hub_directory_provider.dart';
@@ -80,6 +81,11 @@ class _AddBookScreenState extends State<AddBookScreen> {
   WebCoverPick? _webCover;
   List<dynamic>? _authorsData;
   bool _isFetchingDetails = false;
+
+  /// A source answered about the current ISBN: the form's lookup found the
+  /// book, or a title suggestion carried it. Without that (no network, or a
+  /// book no source knows) nothing says a later search will bring a summary.
+  bool _isbnKnownToSources = false;
   bool _isSaving = false;
   bool _isAutocompleteFetching = false;
   bool _skipAutocomplete =
@@ -251,6 +257,18 @@ class _AddBookScreenState extends State<AddBookScreen> {
     }
   }
 
+  /// True when the form can honestly say "save now, the summary will be
+  /// added if one exists": the book has an ISBN the engine can ask the slow
+  /// sources about once it is saved (ADR-040), the form's own lookup is over,
+  /// and the summary is still empty. Not on a duplicate, which is not saved,
+  /// nor when no source answered: offline, nothing will be asked either.
+  bool get _summaryWillBeLookedFor {
+    if (_isFetchingDetails || _isDuplicate || !_isbnKnownToSources) return false;
+    if (_summaryController.text.trim().isNotEmpty) return false;
+    final isbn = _normalizedIsbn(_isbnController.text);
+    return isbn.isNotEmpty && isbn == _lastLookedUpIsbn;
+  }
+
   /// The ISBN field's text as the lookup sees it: no dashes, no spaces.
   static String _normalizedIsbn(String text) =>
       IsbnValidator.clean(text).replaceAll(RegExp(r'[^0-9X]'), '');
@@ -276,7 +294,10 @@ class _AddBookScreenState extends State<AddBookScreen> {
   Future<void> _fetchBookDetails(String isbn) async {
     _lastLookedUpIsbn = isbn; // Prevent duplicate lookups
     if (!mounted) return;
-    setState(() => _isFetchingDetails = true);
+    setState(() {
+      _isFetchingDetails = true;
+      _isbnKnownToSources = false;
+    });
     try {
       // Check if this ISBN already exists in library
       final bookRepo = Provider.of<BookRepository>(context, listen: false);
@@ -310,6 +331,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
       if (bookData != null && mounted) {
         setState(() {
+          _isbnKnownToSources = true;
           // A record without a title has not identified the book: keep the
           // title search available in that case.
           _isbnResolved = (bookData['title'] as String?)?.isNotEmpty == true;
@@ -519,6 +541,10 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
       if (mounted) {
         _debounce?.cancel();
+
+        // The form waited for the fast catalogs only: let the engine ask the
+        // slow sources too and add what the book still lacks (ADR-040).
+        requestBookCompletion(context, bookId: newBookId, isbn: book.isbn);
 
         // Mark catalog dirty + push immediately so the hub receives the new
         // book (and any custom cover) without waiting for the next app resume.
@@ -1592,6 +1618,30 @@ class _AddBookScreenState extends State<AddBookScreen> {
                 ),
                 maxLines: 4,
               ),
+              // Rebuilt by the two fields it depends on: typing in either
+              // does not rebuild the form.
+              ListenableBuilder(
+                listenable: Listenable.merge([
+                  _summaryController,
+                  _isbnController,
+                ]),
+                builder: (context, _) {
+                  if (!_summaryWillBeLookedFor) return const SizedBox.shrink();
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      TranslationService.translate(
+                        context,
+                        'add_book_summary_later_hint',
+                      ),
+                      key: const Key('summaryLaterHint'),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  );
+                },
+              ),
               _buildSectionDivider(),
 
               // Page count
@@ -2440,6 +2490,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
         selection['isbn'] as String,
       ).replaceAll(RegExp(r'[^0-9X]'), '');
       _lastLookedUpIsbn = isbn; // prevent re-lookup if user re-enters same ISBN
+      _isbnKnownToSources = true;
     }
   }
 

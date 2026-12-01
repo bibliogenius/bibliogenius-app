@@ -36,6 +36,7 @@ import 'providers/pending_peers_provider.dart';
 import 'audio/audio_module.dart'; // Audio module (decoupled)
 import 'providers/account_sync_provider.dart';
 import 'providers/memory_game_provider.dart';
+import 'providers/book_completion_provider.dart';
 import 'providers/metadata_fill_provider.dart';
 import 'providers/operation_log_provider.dart';
 import 'providers/sliding_puzzle_provider.dart';
@@ -885,6 +886,16 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<MetadataFillProvider>(
           create: (_) => MetadataFillProvider(),
+        ),
+        ChangeNotifierProvider<BookCompletionProvider>(
+          create: (_) => BookCompletionProvider(
+            onBookChanged: () {
+              bookRefreshNotifier.refresh();
+              // What a fill adds (summary, cover) is part of the published
+              // catalog, as for the cover sweep above.
+              hubDirectory?.markCatalogDirty();
+            },
+          ),
         ),
         ChangeNotifierProvider<AccountSyncProvider>(
           create: (_) => AccountSyncProvider(

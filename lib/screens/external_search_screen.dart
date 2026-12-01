@@ -12,6 +12,7 @@ import '../services/api_service.dart';
 import '../services/ffi_service.dart';
 import '../services/translation_service.dart';
 import '../providers/theme_provider.dart';
+import '../providers/book_completion_provider.dart';
 import '../providers/book_refresh_notifier.dart';
 import '../providers/flash_message_provider.dart';
 import '../providers/hub_directory_provider.dart';
@@ -881,7 +882,17 @@ class _ExternalSearchScreenState extends State<ExternalSearchScreen> {
         '📚 Creating book with ISBN: ${doc['isbn']} | Title: ${doc['title']}',
       );
       final levelsBefore = await MilestoneCelebration.snapshot();
-      await api.createBook(bookData);
+      final created = await api.createBook(bookData);
+      // A search result carries less than the sources know about the book:
+      // let the engine add what is still missing (ADR-040).
+      if (mounted) {
+        final data = created.data;
+        requestBookCompletion(
+          context,
+          bookId: data is Map ? data['id']?.toString() : null,
+          isbn: doc['isbn']?.toString(),
+        );
+      }
 
       // Mark as modified so we can refresh the list on return
       _booksAdded = true;

@@ -13,6 +13,7 @@ import '../services/api_service.dart';
 import '../utils/isbn_validator.dart';
 import '../utils/book_url_helper.dart';
 import '../models/book.dart';
+import '../providers/book_completion_provider.dart';
 import '../providers/book_refresh_notifier.dart';
 import '../providers/flash_message_provider.dart';
 import '../providers/theme_provider.dart';
@@ -454,6 +455,15 @@ class _ScanScreenState extends State<ScanScreen> {
         if (book.isNew) {
           final createdBook = await bookRepo.createBook(book.bookPayload!);
           final bookLocalId = createdBook.id;
+          // Scanned under the short wait: the engine asks the slow sources
+          // afterwards and adds what the book still lacks (ADR-040).
+          if (mounted) {
+            requestBookCompletion(
+              context,
+              bookId: bookLocalId,
+              isbn: book.isbn,
+            );
+          }
 
           if (bookLocalId != null && widget.preSelectedCollectionId != null) {
             try {

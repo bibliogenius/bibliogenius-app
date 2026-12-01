@@ -13163,3 +13163,27 @@ msgstr "이 기기에서는 등록이 해제되었습니다. 서버가 삭제를
 #. Unregister - device unregistered, the server could not confirm the deletion
 msgid "hub_unreg_unconfirmed"
 msgstr "이 기기는 더 이상 등록되어 있지 않습니다. 서버가 데이터 삭제를 확인하지 못했습니다."
+
+#. Add form - under the empty summary field once the ISBN lookup ended: the engine adds a summary after saving if a source has one.
+msgid "add_book_summary_later_hint"
+msgstr "지금 저장해도 됩니다. 요약이 있으면 나중에 추가됩니다."
+
+#. Book page - shown in place of the summary while one is looked for after the book was saved.
+msgid "book_summary_searching"
+msgstr "요약 검색 중…"
+
+#. Book page - under a summary the app added on its own; followed by an Undo button.
+msgid "book_auto_added_label"
+msgstr "자동으로 추가됨"
+
+#. Book page - screen reader announcement when a summary appears on its own.
+msgid "book_summary_added_announcement"
+msgstr "요약이 자동으로 추가되었습니다."
+
+#. Book page - screen reader announcement after undoing the automatic addition.
+msgid "book_auto_added_undone"
+msgstr "자동 추가를 실행 취소했습니다."
+
+#. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
+msgid "book_auto_added_undo_hint"
+msgstr "자동 추가 실행 취소"
