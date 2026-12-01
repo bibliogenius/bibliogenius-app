@@ -717,9 +717,9 @@ void unawaited(Future<void> future) {
 /// Reminder banner shown inside the auto-backup bottom sheet when the
 /// user has been on auto-backup for a while without taking a manual
 /// clone-mode export. Auto-backups never carry identity (ADR-037 §6) so
-/// a fresh-device restore from auto-backups alone forces every peer
-/// through ADR-030 self-heal; a clone-mode export every ~30 days keeps
-/// the cross-device migration painless.
+/// a fresh-device restore from auto-backups alone gives the library new
+/// keys and a new uuid, and every peer must pair again; a clone-mode
+/// export every ~30 days keeps the cross-device migration painless.
 class _CloneExportNudgeBanner extends StatelessWidget {
   final VoidCallback onExport;
   final VoidCallback onSnooze;

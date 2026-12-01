@@ -146,8 +146,8 @@ class BackupSchedulerService extends ChangeNotifier with WidgetsBindingObserver 
   /// True when the user should be reminded to run a manual clone-mode
   /// export (full backup with identity included). Auto-backups never
   /// carry identity by design (ADR-037 §6) so a fresh-device restore
-  /// from auto-backups alone forces every peer through ADR-030 self-heal
-  /// and resets E2EE pairings; this nudge encourages a periodic clone
+  /// from auto-backups alone gives the library new keys and a new uuid,
+  /// and every peer must pair again; this nudge encourages a periodic clone
   /// export to keep that migration path painless.
   ///
   /// Surfaces only when the user is engaged (auto-backup enabled AND has
