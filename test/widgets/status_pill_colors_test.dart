@@ -62,8 +62,8 @@ void main() {
   }
 
   for (final (status, label) in [
-    ('to_read', 'TO READ'),
-    ('reading', 'READING'),
+    ('to_read', 'To read'),
+    ('reading', 'Reading'),
   ]) {
     final expected = statusBadgeColors(
       individualStatuses.firstWhere((s) => s.value == status),
@@ -80,11 +80,12 @@ void main() {
             child: PremiumBookCard(book: book, isHero: true),
           ),
         );
-        // On the card surface, beside the title: no cover to stand out on.
+        // The pill of the book page, with the same faint outline as over a
+        // cover: one status pill in words wherever there is room for them.
         expect(pillColors(tester, label), (
           background: expected.background,
           foreground: expected.foreground,
-          border: null,
+          border: statusPillCoverBorder(expected.foreground),
         ));
       });
     });

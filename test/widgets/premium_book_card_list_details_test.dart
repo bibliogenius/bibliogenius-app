@@ -2,6 +2,8 @@ import 'package:bibliogenius/models/book.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/widgets/premium_book_card.dart';
+import 'package:bibliogenius/widgets/status_label_pill.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,13 +131,16 @@ void main() {
         find.byKey(const Key('premiumBookCardTitle')),
       );
       // Right after a short title, not pushed to the card's far edge.
-      for (final pill in [find.text('READ'), find.text('BORROWED')]) {
+      for (final pill in [
+        find.byType(StatusLabelPill),
+        find.text('BORROWED'),
+      ]) {
         final gap = tester.getRect(pill).left - title.right;
         expect(gap, greaterThan(0));
         expect(gap, lessThan(40));
       }
       // The first pill on the title's first line; the loan pill below it.
-      final status = tester.getRect(find.text('READ'));
+      final status = tester.getRect(find.byType(StatusLabelPill));
       expect(status.top, lessThan(title.bottom));
       expect(
         tester.getRect(find.text('BORROWED')).top,
@@ -194,5 +199,104 @@ void main() {
       expect(find.textContaining('Gallimard'), findsNothing);
       expect(find.textContaining('A long story'), findsNothing);
     });
+  });
+
+  // The list card names the status the way the book page does: icon, label
+  // and chevron in one pill, set on the title's line of writing.
+  group('PremiumBookCard hero layout status pill', () {
+    late ThemeProvider provider;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      provider = ThemeProvider();
+      TranslationService.setPoTranslationsForTest({
+        'en': {'reading_status_reading': 'Reading'},
+      });
+    });
+
+    tearDown(() => TranslationService.setPoTranslationsForTest({}));
+
+    Future<void> pump(WidgetTester tester, {double textScale = 1}) {
+      return tester.pumpWidget(
+        ChangeNotifierProvider<ThemeProvider>.value(
+          value: provider,
+          child: MaterialApp(
+            home: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: SizedBox(
+                    width: 600,
+                    child: PremiumBookCard(
+                      book: book(status: 'reading'),
+                      isHero: true,
+                      onStatusChanged: (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    /// Global y of the alphabetic baseline of the first line of [text].
+    double baselineOf(WidgetTester tester, Finder text) {
+      final paragraph = tester.renderObject<RenderParagraph>(text);
+      // Outside a layout pass the framework only answers a baseline query
+      // flagged as an intrinsics check.
+      RenderObject.debugCheckingIntrinsics = true;
+      try {
+        final baseline = paragraph.getDistanceToBaseline(
+          TextBaseline.alphabetic,
+        )!;
+        return paragraph.localToGlobal(Offset(0, baseline)).dy;
+      } finally {
+        RenderObject.debugCheckingIntrinsics = false;
+      }
+    }
+
+    testWidgets('shows the status icon, label and chevron', (tester) async {
+      await pump(tester);
+
+      final pill = find.byType(StatusLabelPill);
+      expect(pill, findsOneWidget);
+      expect(
+        find.descendant(of: pill, matching: find.byIcon(Icons.auto_stories)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pill, matching: find.text('Reading')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pill, matching: find.byIcon(Icons.arrow_drop_down)),
+        findsOneWidget,
+      );
+    });
+
+    // 150 %, not 200 %: the fallback cover of a card without image
+    // overflows its 180 px at 200 % (its own defect, outside the pill).
+    for (final scale in [1.0, 1.5]) {
+      testWidgets('sits on the title baseline at text scale $scale', (
+        tester,
+      ) async {
+        await pump(tester, textScale: scale);
+
+        final title = baselineOf(
+          tester,
+          find.byKey(const Key('premiumBookCardTitle')),
+        );
+        final label = baselineOf(
+          tester,
+          find.descendant(
+            of: find.byType(StatusLabelPill),
+            matching: find.text('Reading'),
+          ),
+        );
+        expect(label, moreOrLessEquals(title, epsilon: 1));
+      });
+    }
   });
 }

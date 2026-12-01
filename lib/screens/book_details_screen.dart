@@ -59,6 +59,7 @@ import '../services/ffi_service.dart';
 import '../services/translation_service.dart';
 import '../utils/collection_display.dart';
 import '../utils/book_status.dart';
+import '../widgets/status_label_pill.dart';
 import '../widgets/cached_book_cover.dart';
 import '../widgets/series_frieze_widget.dart';
 import '../widgets/plus_one_animation.dart';
@@ -3184,60 +3185,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       book.readingStatus ?? '',
       themeProvider.inventoryStatusesEnabled,
     );
-    final color = statusObj?.color ?? Colors.grey;
-    final icon = statusObj?.icon ?? Icons.help_outline;
-    final label =
-        statusObj?.label ?? _translateStatus(context, book.readingStatus);
-
-    // The pill keeps its own height; the tap target around it is 44, the floor
-    // both platforms ask for. It opens the status picker, so it is a control,
-    // not a label, and says so to a screen reader too.
-    return Semantics(
-      button: true,
-      child: SizedBox(
-        height: 44,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => _showStatusPicker(context),
-            borderRadius: BorderRadius.circular(20),
-            child: Center(
-              widthFactor: 1,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: color.withValues(alpha: 0.3)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 16, color: color),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: color,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Icon(Icons.arrow_drop_down, size: 18, color: color),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    // The same pill as the library list, 44 px tall to the tap: it opens the
+    // status picker, so it is a control, not a label.
+    return StatusLabelPill(
+      status: statusObj,
+      label: statusObj?.label ?? _translateStatus(context, book.readingStatus),
+      onTap: () => _showStatusPicker(context),
     );
   }
 

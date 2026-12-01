@@ -9,6 +9,7 @@ import 'cached_book_cover.dart';
 import 'favorite_ribbon.dart';
 import 'not_owned_treatment.dart';
 import 'status_icon_pill.dart';
+import 'status_label_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -244,60 +245,30 @@ class _PremiumBookCardState extends State<PremiumBookCard>
     final useInventoryStatuses = context
         .read<ThemeProvider>()
         .inventoryStatusesEnabled;
-    final statusColors = hasReadingStatus(book.readingStatus)
-        ? statusBadgeColors(
-            getStatusFromValue(
-              context,
-              book.readingStatus!,
-              useInventoryStatuses,
-            ),
-          )
-        : null;
     final pills = <Widget>[
-      if (statusColors != null)
-        Semantics(
+      if (hasReadingStatus(book.readingStatus))
+        StatusLabelPill(
+          status: getStatusFromValue(
+            context,
+            book.readingStatus!,
+            useInventoryStatuses,
+          ),
           label: TranslationService.translate(
             context,
             'reading_status_${book.readingStatus}',
           ),
-          button: widget.onStatusChanged != null,
-          child: GestureDetector(
-            onTap: widget.onStatusChanged != null
-                ? () async {
-                    final picked = await showReadingStatusPicker(
-                      context,
-                      currentStatus: book.readingStatus,
-                      useInventoryStatuses: useInventoryStatuses,
-                    );
-                    if (picked != null && picked != book.readingStatus) {
-                      widget.onStatusChanged!(picked);
-                    }
-                  }
-                : null,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: statusColors.background,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              // The wrapper above names the pill in its own case; the capitals
-              // are only for the eye.
-              child: ExcludeSemantics(
-                child: Text(
-                  TranslationService.translate(
+          onTap: widget.onStatusChanged != null
+              ? () async {
+                  final picked = await showReadingStatusPicker(
                     context,
-                    'reading_status_${book.readingStatus}',
-                  ).toUpperCase(),
-                  style: TextStyle(
-                    color: statusColors.foreground,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
+                    currentStatus: book.readingStatus,
+                    useInventoryStatuses: useInventoryStatuses,
+                  );
+                  if (picked != null && picked != book.readingStatus) {
+                    widget.onStatusChanged!(picked);
+                  }
+                }
+              : null,
         ),
       // Possession marker, independent of the status pill: a borrowed book
       // carries its own reading status like any other.
@@ -545,8 +516,12 @@ class _PremiumBookCardState extends State<PremiumBookCard>
                                 // title must not push them to the far edge).
                                 // Title and author are in the card's label
                                 // already.
+                                // The pills sit on the title's first line of
+                                // writing, not on the top of its taller box.
                                 Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
+                                  textBaseline: TextBaseline.alphabetic,
                                   children: [
                                     Flexible(
                                       child: ExcludeSemantics(

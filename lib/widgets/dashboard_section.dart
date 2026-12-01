@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../providers/theme_provider.dart';
 import '../theme/app_design.dart';
+import '../utils/accessible_color.dart';
 
 /// Depend on the theme style ONLY: `ThemeProvider` notifies for many unrelated
 /// settings, and these decorations are re-declared by every dashboard section,
@@ -88,20 +89,46 @@ class SectionHeader extends StatelessWidget {
 /// sections (e.g. the personal suggestions) can reuse it, with button
 /// semantics for screen readers (Rule A1).
 class SeeAllLink extends StatelessWidget {
-  const SeeAllLink({super.key, required this.label, required this.onTap});
+  const SeeAllLink({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.semanticsLabel,
+  });
 
   final String label;
   final VoidCallback onTap;
 
+  /// What a screen reader hears instead of [label], when the short visible
+  /// text needs its context ("See all, Reading").
+  final String? semanticsLabel;
+
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final primary = scheme.primary;
+    final tint = primary.withValues(alpha: 0.08);
+    // The accent follows the reader's avatar: a light one (amber, yellow)
+    // is a fill, not a text colour. The label takes it deepened until it
+    // reads at AA on the tinted ground (Rule A2), as the tinted icon buttons
+    // do. A dark page needs no deepening, and inkOn only darkens.
+    // The pill sits on a card (dashboard) or on the page itself (library
+    // sections), so the ink is worked out on the darker of the two.
+    final page = theme.scaffoldBackgroundColor;
+    final base = page.computeLuminance() < scheme.surface.computeLuminance()
+        ? page
+        : scheme.surface;
+    final ground = Color.alphaBlend(tint, base);
+    final ink = ground.computeLuminance() > 0.5
+        ? inkOn(ground, primary)
+        : primary;
 
     // The ExcludeSemantics below also drops ScaleOnTap's tap, so the wrapper
     // carries it: the link was a button a screen reader could not press.
     return Semantics(
       button: true,
-      label: label,
+      label: semanticsLabel ?? label,
       onTap: onTap,
       child: ExcludeSemantics(
         child: ScaleOnTap(
@@ -109,7 +136,7 @@ class SeeAllLink extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: primary.withValues(alpha: 0.08),
+              color: tint,
               borderRadius: BorderRadius.circular(AppDesign.radiusRound),
               border: Border.all(color: primary.withValues(alpha: 0.15)),
             ),
@@ -117,17 +144,20 @@ class SeeAllLink extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: primary,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    letterSpacing: 0.2,
+                // Wraps rather than overflows at a large text size.
+                Flexible(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      letterSpacing: 0.2,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
-                Icon(Icons.arrow_forward_rounded, size: 16, color: primary),
+                Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
               ],
             ),
           ),

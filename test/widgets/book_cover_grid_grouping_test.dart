@@ -2,6 +2,8 @@ import 'package:bibliogenius/models/book.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/widgets/book_cover_card.dart';
 import 'package:bibliogenius/widgets/book_cover_grid.dart';
+import 'package:bibliogenius/widgets/dashboard_section.dart';
+import 'package:bibliogenius/widgets/status_icon_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -103,10 +105,123 @@ void main() {
 
     // No translations loaded in tests: the header shows the key.
     expect(find.textContaining('reading_status_reading'), findsOneWidget);
-    expect(find.textContaining('reading_status_read '), findsOneWidget);
+    expect(find.textContaining('reading_status_read ·'), findsOneWidget);
     expect(find.textContaining('reading_status_to_read'), findsNothing);
     expect(find.text('Book a'), findsOneWidget);
     expect(find.text('Book b'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('each header wears the pill its covers wear, then the count', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: ThemeProvider(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: BookCoverGrid(
+              books: [
+                book('a', 'reading'),
+                book('b', 'reading'),
+                book('c', null),
+              ],
+              onBookTap: (_) {},
+              groupByReadingStatus: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    StatusIconPill headerPill(String? status) => tester.widget<StatusIconPill>(
+      find.descendant(
+        of: find.byKey(ValueKey('statusSectionHeader:${status ?? ''}')),
+        matching: find.byType(StatusIconPill),
+      ),
+    );
+
+    // The reading section wears the reading icon; "other" the neutral pill.
+    expect(headerPill('reading').status?.value, 'reading');
+    expect(headerPill('reading').onTap, isNull);
+    expect(headerPill(null).status, isNull);
+    // "Title · count" for the eye; the screen reader hears no middle dot
+    // and the status once.
+    expect(find.text('reading_status_reading · 2'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'reading_status_reading, dashboard_books_count_plural',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('reading_status_reading'), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('at 200 % text on a phone the link drops below the title', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(360, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: ThemeProvider(),
+        child: MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(360, 2000),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: Scaffold(
+              body: BookCoverGrid(
+                books: [book('a', 'to_read')],
+                onBookTap: (_) {},
+                groupByReadingStatus: true,
+                onSeeAllStatus: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    // No overflow reported, and the link sits under the title, not over it.
+    expect(tester.takeException(), isNull);
+    final title = tester.getRect(find.text('reading_status_to_read · 1'));
+    final link = tester.getRect(find.byType(SeeAllLink));
+    expect(link.top, greaterThanOrEqualTo(title.bottom));
+  });
+
+  testWidgets('"See all" is the shared section link, named for its section', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      ChangeNotifierProvider<ThemeProvider>.value(
+        value: ThemeProvider(),
+        child: MaterialApp(
+          home: Scaffold(
+            body: BookCoverGrid(
+              books: [book('a', 'reading')],
+              onBookTap: (_) {},
+              groupByReadingStatus: true,
+              onSeeAllStatus: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(SeeAllLink), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('books_group_see_all, reading_status_reading'),
+      findsOneWidget,
+    );
     handle.dispose();
   });
 

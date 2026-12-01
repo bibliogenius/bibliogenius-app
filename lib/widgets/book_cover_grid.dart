@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SliverGridRegularTileLayout;
 import '../models/book.dart';
 import '../services/translation_service.dart';
+import '../theme/app_design.dart';
 import '../utils/book_status.dart';
+import '../utils/books_count_label.dart';
 import 'book_cover_card.dart';
 import 'cover_grid_delegate.dart';
+import 'dashboard_section.dart';
 import 'selectable_book_tile.dart';
+import 'status_icon_pill.dart';
 
 /// Whether the "new" band differentiates anything: when every book is new
 /// (fresh import, brand new library), tagging them all is pure noise.
@@ -190,7 +194,14 @@ class BookCoverGrid extends StatelessWidget {
       slivers: [
         for (final group in groups) ...[
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 8, 8),
+            // Aligned on the covers' edges, a wider gap above than below so a
+            // header reads with the section it opens.
+            padding: const EdgeInsets.fromLTRB(
+              coverGridPadding,
+              AppDesign.spacingLg,
+              coverGridPadding,
+              AppDesign.spacingSm,
+            ),
             sliver: SliverToBoxAdapter(
               child: _buildSectionHeader(context, group.key, group.value),
             ),
@@ -230,6 +241,10 @@ class BookCoverGrid extends StatelessWidget {
     );
   }
 
+  /// "(pill) Reading · 12" and its "See all" link. The pill is the one the
+  /// covers of the section wear, so the colour code reads from header to
+  /// covers; "other" gets the neutral pill. The link drops below the title
+  /// when a large text size leaves no room beside it.
   Widget _buildSectionHeader(
     BuildContext context,
     String? status,
@@ -239,33 +254,53 @@ class BookCoverGrid extends StatelessWidget {
       context,
       status == null ? 'books_group_other' : readingStatusLabelKey(status)!,
     );
+    final booksCount = booksCountLabel(context, books.length);
     final seeAll = TranslationService.translate(context, 'books_group_see_all');
     final linkCount = status == null ? null : seeAllCount?.call(status);
     final linkLabel = linkCount != null && linkCount != books.length
         ? '$seeAll ($linkCount)'
         : seeAll;
-    return Row(
+    return Wrap(
+      key: ValueKey('statusSectionHeader:${status ?? ''}'),
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppDesign.spacingSm,
+      runSpacing: AppDesign.spacingSm,
       children: [
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(
-              '$title (${books.length})',
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-            ),
+        // The middle dot is for the eye; a screen reader hears
+        // "Reading, 12 books", once.
+        Semantics(
+          header: true,
+          label: '$title, $booksCount',
+          excludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StatusIconPill(
+                status: status == null
+                    ? null
+                    : getStatusFromValue(context, status, false),
+                label: title,
+              ),
+              const SizedBox(width: AppDesign.spacingSm),
+              Flexible(
+                child: Text(
+                  '$title · ${books.length}',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
         if (status != null && onSeeAllStatus != null)
-          TextButton(
-            onPressed: () => onSeeAllStatus!(status),
-            child: Text(
-              linkLabel,
-              // The visible label is short; a screen reader hears which
-              // section it opens.
-              semanticsLabel: '$linkLabel, $title',
-            ),
+          SeeAllLink(
+            label: linkLabel,
+            // The visible label is short; a screen reader hears which
+            // section it opens.
+            semanticsLabel: '$linkLabel, $title',
+            onTap: () => onSeeAllStatus!(status),
           ),
       ],
     );

@@ -8,6 +8,7 @@ import '../widgets/contextual_help_sheet.dart';
 import '../widgets/streak_celebration.dart';
 import '../data/repositories/book_repository.dart';
 import '../data/repositories/contact_repository.dart';
+import '../utils/books_count_label.dart';
 import '../utils/network_count.dart';
 import '../utils/reading_statistics.dart';
 import '../data/repositories/loan_repository.dart';
@@ -1769,10 +1770,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     int count, {
     IconData? icon,
   }) {
-    final booksCount = TranslationService.translate(
-      context,
-      count == 1 ? 'dashboard_books_count' : 'dashboard_books_count_plural',
-    ).replaceAll('%d', '$count');
+    final booksCount = booksCountLabel(context, count);
     return Semantics(
       header: true,
       label: '$title, $booksCount',
