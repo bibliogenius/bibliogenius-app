@@ -174,8 +174,9 @@ void main() {
   // Without a width the cover fills its parent, and is decoded at the size
   // it is laid out at, rounded up to a step so that a window being resized
   // does not decode it again at every pixel. A cover that crops to fill its
-  // box (BoxFit.cover) is sized by the box's height: a cover wider than the
-  // box is then scaled by its height, and a width-based decode blurs it.
+  // box (BoxFit.cover) is sized by the box's height when the box is about as
+  // narrow as a cover: a cover wider than the box is then scaled by its
+  // height, and a width-based decode blurs it.
   int? memCacheWidth(WidgetTester tester) => tester
       .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
       .memCacheWidth;
@@ -218,6 +219,66 @@ void main() {
     );
 
     expect(memCacheHeight(tester), 256);
+    expect(memCacheWidth(tester), isNull);
+  });
+
+  // A box wider than a cover (the sliding puzzle board and its reference
+  // thumbnails are square) crops a cover by its width instead: decoded at
+  // the box height, a 2:3 cover would come out two thirds as wide as the
+  // box and be scaled up to fill it.
+  testWidgets('a cover filling a square box is decoded at the box width', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SizedBox(
+        width: 120,
+        height: 120,
+        child: CachedBookCover(
+          imageUrl: 'https://c/a.jpg',
+          semanticLabel: null,
+        ),
+      ),
+    );
+
+    // 120 x 3 = 360, rounded up to the next step of 64.
+    expect(memCacheWidth(tester), 384);
+    expect(memCacheHeight(tester), isNull);
+  });
+
+  testWidgets('a local cover in a square box is decoded at the box width', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const SizedBox(
+        width: 120,
+        height: 120,
+        child: CachedBookCover(imageUrl: '/covers/a.jpg', semanticLabel: null),
+      ),
+    );
+
+    expect(localImage(tester).width, 384);
+    expect(localImage(tester).height, isNull);
+  });
+
+  // Up to the proportion past which few covers are wider than their box,
+  // the height still sizes the decode.
+  testWidgets('a cover filling a box as narrow as the cutoff is decoded at '
+      'the box height', (tester) async {
+    await _pump(
+      tester,
+      const SizedBox(
+        width: 70,
+        height: 100,
+        child: CachedBookCover(
+          imageUrl: 'https://c/a.jpg',
+          semanticLabel: null,
+        ),
+      ),
+    );
+
+    expect(memCacheHeight(tester), 320);
     expect(memCacheWidth(tester), isNull);
   });
 

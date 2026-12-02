@@ -370,6 +370,12 @@ class CachedBookCover extends StatelessWidget {
   /// decode, which fails and drops a valid file from the disk cache.
   static const int fillDecodeStep = 64;
 
+  /// Width-to-height proportion of a box above which a cover that crops to
+  /// fill it is decoded by the box's width rather than its height. Of 521
+  /// covers measured, 41 are wider than 0.70 and only 6 wider than tall: in
+  /// a box wider than this, a width-based decode leaves few covers short.
+  static const double coverDecodeByWidthAbove = 0.70;
+
   /// Size, in physical pixels, to decode a cover at that fills a box
   /// [layout] logical pixels large (infinite where the parent leaves it
   /// unbounded), as `(width, height)` with exactly one of them set.
@@ -381,12 +387,20 @@ class CachedBookCover extends StatelessWidget {
   /// follows the image's own proportions. One narrower than the box is
   /// slightly under-decoded instead, by 11 % at the 10th percentile (0.58),
   /// mostly absorbed by the round-up.
+  ///
+  /// A box wider than [coverDecodeByWidthAbove] times its height (a square
+  /// puzzle board, a landscape frame) crops nearly every cover by its width
+  /// instead, and is sized by its width: decoded at a square box's height, a
+  /// 2:3 cover would come out two thirds as wide as the box.
   static (int?, int?) fillDecodeSize(
     Size layout,
     double devicePixelRatio,
     BoxFit fit,
   ) {
-    if (fit == BoxFit.cover && layout.height.isFinite) {
+    final croppedByWidth =
+        layout.width.isFinite &&
+        layout.width > layout.height * coverDecodeByWidthAbove;
+    if (fit == BoxFit.cover && layout.height.isFinite && !croppedByWidth) {
       return (
         null,
         _steppedDecode(layout.height, devicePixelRatio, maxFillDecodeHeight),
