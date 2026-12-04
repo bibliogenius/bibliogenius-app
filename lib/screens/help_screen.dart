@@ -10,6 +10,7 @@ import '../services/help_registry.dart';
 import '../services/translation_service.dart';
 import '../theme/app_design.dart';
 import '../utils/accessible_color.dart';
+import '../utils/scan_to_add_book.dart';
 
 class HelpScreen extends StatefulWidget {
   /// Optional topic id to expand on first display (deep link target).
@@ -124,10 +125,7 @@ class _HelpScreenState extends State<HelpScreen> {
                         'help_welcome_subtitle',
                       ),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
+                      style: const TextStyle(fontSize: 14, color: Colors.white),
                     ),
                   ],
                 ),
@@ -275,7 +273,11 @@ class _HelpScreenState extends State<HelpScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton.icon(
-                          onPressed: () => context.push(topic.ctaRoute!),
+                          // The scan CTA must consume the scanned ISBN,
+                          // otherwise the scan is silently dropped.
+                          onPressed: () => topic.ctaRoute == '/scan'
+                              ? scanThenAddBook(GoRouter.of(context))
+                              : context.push(topic.ctaRoute!),
                           icon: const Icon(Icons.arrow_forward, size: 18),
                           label: Text(
                             TranslationService.translate(

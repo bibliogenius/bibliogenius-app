@@ -32,6 +32,7 @@ import '../theme/app_design.dart';
 import '../services/backup_reminder_service.dart';
 import '../services/backup_scheduler_service.dart';
 import '../services/discover_dismissal_service.dart';
+import '../utils/scan_to_add_book.dart';
 import 'statistics_screen.dart';
 
 /// One "Discover more" entry: a capability the user has not enabled yet.
@@ -693,7 +694,10 @@ class _DashboardScreenState extends State<DashboardScreen>
               ),
               const SizedBox(height: 36),
               FilledButton.icon(
-                onPressed: () => context.push('/scan'),
+                onPressed: () async {
+                  final added = await scanThenAddBook(GoRouter.of(context));
+                  if (added != null && mounted) _fetchDashboardData();
+                },
                 icon: const Icon(Icons.qr_code_scanner_rounded),
                 label: Text(
                   TranslationService.translate(context, 'scan_first_book'),

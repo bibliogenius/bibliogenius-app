@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import '../providers/hangman_provider.dart';
 import '../services/translation_service.dart';
 import '../theme/app_design.dart';
+import '../utils/scan_to_add_book.dart';
 import '../widgets/achievement_pop_animation.dart' show AchievementPopAnimation;
 import '../widgets/app_snack_bar.dart';
 import '../widgets/hangman_hint_button.dart';
@@ -210,6 +211,21 @@ class _HangmanScreenState extends State<HangmanScreen> {
 
   // ── Setup Phase ──────────────────────────────────────────────
 
+  /// Runs an add-book flow on top of the game, then reloads the difficulties
+  /// so the game unlocks once enough books exist.
+  Future<void> _addBookThenReload(
+    BuildContext context,
+    HangmanProvider provider, {
+    required bool scan,
+  }) async {
+    final router = GoRouter.of(context);
+    final result = scan
+        ? await scanThenAddBook(router)
+        : await router.push('/books/add');
+    if (result == null || !mounted) return;
+    provider.loadDifficulties();
+  }
+
   Widget _buildSetup(
     BuildContext context,
     HangmanProvider provider,
@@ -257,7 +273,8 @@ class _HangmanScreenState extends State<HangmanScreen> {
               ),
               const SizedBox(height: 32),
               FilledButton.icon(
-                onPressed: () => context.go('/scan'),
+                onPressed: () =>
+                    _addBookThenReload(context, provider, scan: true),
                 icon: const Icon(Icons.qr_code_scanner),
                 label: Text(
                   TranslationService.translate(context, 'action_scan_barcode'),
@@ -265,7 +282,8 @@ class _HangmanScreenState extends State<HangmanScreen> {
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
-                onPressed: () => context.go('/books/add'),
+                onPressed: () =>
+                    _addBookThenReload(context, provider, scan: false),
                 icon: const Icon(Icons.edit_outlined),
                 label: Text(
                   TranslationService.translate(context, 'action_add_book'),
