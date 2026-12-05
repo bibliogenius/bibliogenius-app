@@ -2611,15 +2611,16 @@ class _BookListScreenState extends State<BookListScreen>
             ),
           ),
 
-          // 4. Reset Filters Button - visible when any filter is active. On the
-          // page of a shelf only the status is one: the shelf is the page and
-          // the ownership axis a preference. A query in the field of the header
-          // alone does not show it, that field has its own way out; on the
-          // Books tab a reset still empties it with the rest.
+          // 4. Reset Filters Button - visible when any filter is active. The
+          // ownership axis is never one: it is a preference the reset leaves
+          // alone (see _resetAllFilters), so counting it kept the button up
+          // after a tap. On the page of a shelf only the status is one: the
+          // shelf is the page. A query in the field of the header alone does
+          // not show it, that field has its own way out; on the Books tab a
+          // reset still empties it with the rest.
           if (_isPlacePage
               ? _selectedStatus != null
               : _selectedStatus != null ||
-                    _selectedOwnership != null ||
                     _tagFilter != null ||
                     (_searchQuery.isNotEmpty &&
                         widget.externalSearchQuery == null)) ...[
@@ -3805,8 +3806,7 @@ class _BookListScreenState extends State<BookListScreen>
                                 'Add my first book to this shelf')
                           : (_tagFilter != null ||
                                     _searchQuery.isNotEmpty ||
-                                    _selectedStatus != null ||
-                                    _selectedOwnership != null
+                                    _selectedStatus != null
                                 ? (TranslationService.translate(
                                         context,
                                         'reset_filters',
@@ -3817,8 +3817,7 @@ class _BookListScreenState extends State<BookListScreen>
                           ? _addBook
                           : (_tagFilter != null ||
                                     _searchQuery.isNotEmpty ||
-                                    _selectedStatus != null ||
-                                    _selectedOwnership != null
+                                    _selectedStatus != null
                                 ? _resetFromEmptyResult
                                 : null),
                     ),
