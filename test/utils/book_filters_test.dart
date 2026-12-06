@@ -19,58 +19,6 @@ Book book({
 );
 
 void main() {
-  group('statusFilterCount', () {
-    // The home page's "See all" link opens the library under a status
-    // filter, so its count must come from the same rules as that list.
-    final books = [
-      book(owned: true, status: 'read'),
-      book(owned: true, status: 'read'),
-      book(owned: false, status: 'read'),
-      book(owned: true, status: 'reading'),
-    ];
-
-    test('the automatic scope counts the books read but not owned', () {
-      expect(statusFilterCount(books, status: 'read', showBorrowed: true), 3);
-    });
-
-    test('an explicit ownership choice wins over the automatic scope', () {
-      expect(
-        statusFilterCount(
-          books,
-          status: 'read',
-          explicitOwnership: OwnershipScope.library,
-          showBorrowed: true,
-        ),
-        2,
-      );
-    });
-
-    test('a borrowed book follows the borrowed books setting', () {
-      final withBorrowed = [
-        ...books,
-        book(owned: false, status: 'read', isBorrowed: true),
-      ];
-      expect(
-        statusFilterCount(
-          withBorrowed,
-          status: 'read',
-          explicitOwnership: OwnershipScope.library,
-          showBorrowed: false,
-        ),
-        2,
-      );
-      expect(
-        statusFilterCount(
-          withBorrowed,
-          status: 'read',
-          explicitOwnership: OwnershipScope.library,
-          showBorrowed: true,
-        ),
-        3,
-      );
-    });
-  });
-
   group('shelfBooksHiddenByOwnership', () {
     // The reported case: a curated list imported as a wishlist files ten
     // books on the "Dystopie" shelf, and the shelf renders empty. Nothing
@@ -248,6 +196,26 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    // An inventory status kept after leaving the professional mode, or a
+    // token arrived by replication, is no reading status: the book must stay
+    // reachable from a filter, and from the overview.
+    test('a status outside the reading vocabulary counts as none', () {
+      for (final status in ['available', 'checked_out', 'something_else']) {
+        expect(
+          matchesStatusFilter(book(owned: true, status: status), 'uncategorized'),
+          isTrue,
+          reason: status,
+        );
+      }
+      for (final status in ['reading', 'to_read', 'read', 'abandoned']) {
+        expect(
+          matchesStatusFilter(book(owned: true, status: status), 'uncategorized'),
+          isFalse,
+          reason: status,
+        );
+      }
     });
 
     // Dropping the `owned` condition must not leak the wishlist into other
@@ -764,6 +732,88 @@ void main() {
       expect(counts['read'], 1);
       expect(counts['wanting'], 0);
       expect(counts['lent'], 0);
+    });
+  });
+
+  group('overviewSections', () {
+    final books = [
+      book(owned: true, status: 'read', title: 'read'),
+      book(owned: false, status: 'read', title: 'read elsewhere'),
+      book(owned: true, status: 'reading', title: 'reading'),
+      book(owned: true, title: 'none'),
+      book(owned: false, status: 'wanting', title: 'wish'),
+      book(owned: true, isLent: true, status: 'read', title: 'lent read'),
+      book(owned: false, isBorrowed: true, title: 'borrowed'),
+      book(owned: true, status: 'abandoned', title: 'dropped'),
+    ];
+
+    List<String> titles(List<Book> books) => [for (final b in books) b.title];
+
+    test(
+      'one section per state, in the overview order, empty ones dropped',
+      () {
+        final sections = overviewSections(books, showBorrowed: true);
+
+        // No book to read: no section for it.
+        expect(sections.map((s) => s.key), [
+          'reading',
+          'wanting',
+          'lent',
+          'borrowed',
+          'read',
+          'abandoned',
+          'uncategorized',
+        ]);
+      },
+    );
+
+    test('each section is the list its status filter opens', () {
+      final sections = overviewSections(books, showBorrowed: true);
+
+      for (final section in sections) {
+        expect(
+          titles(section.value),
+          titles(browseBooks(books, status: section.key, showBorrowed: true)),
+          reason: 'section ${section.key}',
+        );
+      }
+      // A book read and lent sits in both rows, as under both filters.
+      final read = sections.firstWhere((s) => s.key == 'read').value;
+      final lent = sections.firstWhere((s) => s.key == 'lent').value;
+      expect(titles(read), ['read', 'read elsewhere', 'lent read']);
+      expect(titles(lent), ['lent read']);
+    });
+
+    test('the reader\'s ownership choice applies to every section', () {
+      final sections = overviewSections(
+        books,
+        explicitOwnership: OwnershipScope.library,
+        showBorrowed: true,
+      );
+
+      expect(sections.any((s) => s.key == 'wanting'), isFalse);
+      final read = sections.firstWhere((s) => s.key == 'read').value;
+      expect(titles(read), ['read', 'lent read']);
+    });
+
+    test('a book of no known reading status still has a row', () {
+      final sections = overviewSections([
+        book(owned: true, status: 'available', title: 'kept from inventory'),
+      ], showBorrowed: true);
+
+      expect(sections.map((s) => s.key), ['uncategorized']);
+    });
+
+    test('no loan sections when the loan modules are off', () {
+      final sections = overviewSections(
+        books,
+        showBorrowed: true,
+        lending: false,
+        borrowing: false,
+      );
+
+      expect(sections.map((s) => s.key), isNot(contains('lent')));
+      expect(sections.map((s) => s.key), isNot(contains('borrowed')));
     });
   });
 }

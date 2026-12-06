@@ -9,6 +9,7 @@
 library;
 
 import '../models/book.dart';
+import 'book_status.dart' show individualStatuses, noReadingStatus;
 import 'search_text.dart';
 
 /// Books shown when no status filter is selected: the ones the user physically
@@ -79,29 +80,6 @@ bool matchesOwnershipFilter(
   }
 }
 
-/// Number of books the library list shows under the [status] filter, with
-/// the same ownership rules as that list (an explicit choice wins, otherwise
-/// a status filter reaches every ownership). The home page's "See all" link
-/// announces it, so the count it shows is the list it opens.
-int statusFilterCount(
-  Iterable<Book> books, {
-  required String status,
-  String? explicitOwnership,
-  required bool showBorrowed,
-}) {
-  final scope = resolveOwnershipScope(
-    explicit: explicitOwnership,
-    status: status,
-  );
-  return books
-      .where(
-        (b) =>
-            matchesOwnershipFilter(b, scope, showBorrowed: showBorrowed) &&
-            matchesStatusFilter(b, status),
-      )
-      .length;
-}
-
 /// The books the library list shows while browsing (no search): ownership
 /// axis (an explicit choice, or the automatic scope of [status]), status axis,
 /// the person filter of the wishlist, then the shelf and the books to shelve.
@@ -157,6 +135,48 @@ Map<String?, int> statusMenuCounts(
     ).length,
 };
 
+/// The states the library overview shows, one row each, in display order.
+/// Loans sit with what is about to be read; read, abandoned and the books with
+/// no status come last, the longest rows and the least visited.
+const List<String> overviewStatuses = [
+  'reading',
+  'to_read',
+  'wanting',
+  'lent',
+  'borrowed',
+  'read',
+  'abandoned',
+  'uncategorized',
+];
+
+/// The rows of the library overview: for each state of [overviewStatuses],
+/// the very list its status filter opens (same ownership rules, same order),
+/// so the "See the N books" link of a row announces what it opens. Empty
+/// rows are dropped. A book read and lent sits in both rows, as it does under
+/// both filters.
+///
+/// [lending] and [borrowing] mirror the loan modules: without them the status
+/// menu has no such line, and the overview no such row.
+List<MapEntry<String, List<Book>>> overviewSections(
+  Iterable<Book> books, {
+  String? explicitOwnership,
+  required bool showBorrowed,
+  bool lending = true,
+  bool borrowing = true,
+}) => [
+  for (final status in overviewStatuses)
+    if ((lending || status != 'lent') && (borrowing || status != 'borrowed'))
+      MapEntry(
+        status,
+        browseBooks(
+          books,
+          status: status,
+          explicitOwnership: explicitOwnership,
+          showBorrowed: showBorrowed,
+        ),
+      ),
+]..removeWhere((section) => section.value.isEmpty);
+
 /// Books a shelf holds that the current ownership scope is hiding.
 ///
 /// The library list applies the ownership axis BEFORE the shelf axis, so a
@@ -211,8 +231,15 @@ bool matchesSearchQuery(Book book, String query) {
 bool matchesStatusFilter(Book book, String status) {
   if (status == 'borrowed') return book.isBorrowed ?? false;
   if (status == 'lent') return book.isLent ?? false;
+  // No reading status the picker offers: none at all, or a value from
+  // another vocabulary (an inventory status kept after leaving the
+  // professional mode, a token arrived by replication). The book draws the
+  // neutral pill already; here it stays reachable, and in the overview.
   if (status == 'uncategorized') {
-    return book.readingStatus == null || book.readingStatus!.isEmpty;
+    final current = book.readingStatus;
+    return current == null ||
+        current == noReadingStatus ||
+        !individualStatuses.any((s) => s.value == current);
   }
   // The wish can sit behind a reader's own status (see [Book.isWished]).
   if (status == 'wanting') return book.isWished;

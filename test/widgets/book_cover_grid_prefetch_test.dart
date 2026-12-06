@@ -14,17 +14,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  // No reading status: grouped, they all fall in the "other" section, which
-  // is shown in full.
   final books = [
     for (var i = 0; i < 90; i++)
       Book(id: '$i', title: 'Book $i', author: 'Author', owned: true),
   ];
 
-  Future<Set<String?>> builtIds(
-    WidgetTester tester, {
-    required bool grouped,
-  }) async {
+  Future<Set<String?>> builtIds(WidgetTester tester) async {
     // A 375 pt phone: 3 columns of ~104 pt tiles, about 176 pt per row, so
     // the screen shows a little under five rows.
     tester.view.physicalSize = const Size(375, 812);
@@ -35,11 +30,7 @@ void main() {
         create: (_) => ThemeProvider(),
         child: MaterialApp(
           home: Scaffold(
-            body: BookCoverGrid(
-              books: books,
-              onBookTap: (_) {},
-              groupByReadingStatus: grouped,
-            ),
+            body: BookCoverGrid(books: books, onBookTap: (_) {}),
           ),
         ),
       ),
@@ -62,33 +53,29 @@ void main() {
   const rowFifteen = '42';
   const rowTwentyOne = '60';
 
-  for (final grouped in [false, true]) {
-    final grid = grouped ? 'the grid grouped by status' : 'the plain grid';
+  // Memory is scarcer on a phone, and its fling was never seen to outrun
+  // one screen.
+  testWidgets('on a phone the grid builds one screen of covers ahead', (
+    tester,
+  ) async {
+    final ids = await builtIds(tester);
 
-    // Memory is scarcer on a phone, and its fling was never seen to outrun
-    // one screen.
-    testWidgets('on a phone $grid builds one screen of covers ahead', (
-      tester,
-    ) async {
-      final ids = await builtIds(tester, grouped: grouped);
+    expect(ids, contains(rowNine));
+    expect(ids, isNot(contains(rowThirteen)));
+  });
 
-      expect(ids, contains(rowNine));
-      expect(ids, isNot(contains(rowThirteen)));
-    });
+  // A fast mouse wheel outran one screen and showed fallback tiles.
+  testWidgets('on a desktop the grid builds three screens of covers ahead', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      final ids = await builtIds(tester);
 
-    // A fast mouse wheel outran one screen and showed fallback tiles.
-    testWidgets('on a desktop $grid builds three screens of covers ahead', (
-      tester,
-    ) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      try {
-        final ids = await builtIds(tester, grouped: grouped);
-
-        expect(ids, contains(rowFifteen));
-        expect(ids, isNot(contains(rowTwentyOne)));
-      } finally {
-        debugDefaultTargetPlatformOverride = null;
-      }
-    });
-  }
+      expect(ids, contains(rowFifteen));
+      expect(ids, isNot(contains(rowTwentyOne)));
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }

@@ -12179,21 +12179,13 @@ msgstr "Tamaño de las portadas"
 msgid "home_cover_size_per_row"
 msgstr "{count} portadas por fila"
 
-#. Home page section for books without a reading/read/to-read status
-msgid "books_group_other"
-msgstr "Otros libros"
+#. Library status menu: the default view, one row of covers per state (reading, to read, lent...)
+msgid "filter_overview"
+msgstr "Vista general"
 
-#. Settings toggle: group home page covers by reading status
-msgid "home_group_by_reading_status"
-msgstr "Agrupar por estado de lectura"
-
-#. Description of the group-by-reading-status toggle
-msgid "home_group_by_reading_status_desc"
-msgstr "Muestra los libros de la página de inicio por secciones: leyendo, por leer, leído. Al activarla se desactiva «Agrupar por colección»."
-
-#. Link beside a home page reading-status section title, opens the library filtered on that status
-msgid "books_group_see_all"
-msgstr "Ver todo"
+#. Library overview: link beside a row of covers that cannot show them all; opens the full list of that state. {count} is always 2 or more
+msgid "overview_see_all_books"
+msgstr "Ver los {count} libros"
 
 #. Cover scan tips dialog: title
 msgid "cover_scan_tips_title"

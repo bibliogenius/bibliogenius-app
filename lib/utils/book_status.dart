@@ -153,6 +153,23 @@ const List<BookStatus> individualStatuses = [
   ),
 ];
 
+/// The two loan states of the status menu, drawn like a reading status where
+/// the library overview gives them a row. Not reading statuses: they come
+/// from the copies and loans, never from `books.reading_status`. Lent takes
+/// the deep orange, the plain one is "to read".
+const BookStatus lentStatus = BookStatus(
+  value: 'lent',
+  label: 'reading_status_lent',
+  icon: Icons.output,
+  color: Colors.deepOrange,
+);
+const BookStatus borrowedStatus = BookStatus(
+  value: 'borrowed',
+  label: 'reading_status_borrowed',
+  icon: Icons.swap_horiz,
+  color: Colors.purple,
+);
+
 // Status options for librarian/professional cataloging
 const List<BookStatus> librarianStatuses = [
   BookStatus(

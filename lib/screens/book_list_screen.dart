@@ -58,14 +58,24 @@ enum ViewMode {
 }
 
 /// The books of a library view that open a page, in the order [viewMode]
-/// shows them. [books] is the filtered list; [groupedByReadingStatus] only
-/// matters to the covers grid, the one view that has sections.
+/// shows them. [books] is the filtered list. [overviewSections], when the
+/// overview is on screen, wins over the view: its rows are what shows.
 List<Book> bookPageOrder({
   required ViewMode viewMode,
   required List<Book> books,
   required List<CollectionGroup> collectionGroups,
-  required bool groupedByReadingStatus,
+  List<MapEntry<String, List<Book>>>? overviewSections,
 }) {
+  if (overviewSections != null) {
+    // Every book of each row, the ones past its end too: the page carries on
+    // where the row's link would. A book in two rows (read and lent) once.
+    final seen = <Book>{};
+    return [
+      for (final section in overviewSections)
+        for (final book in section.value)
+          if (seen.add(book)) book,
+    ];
+  }
   switch (viewMode) {
     case ViewMode.groupedCollections:
       // A stack opens its collection, not a book.
@@ -74,12 +84,6 @@ List<Book> bookPageOrder({
           if (group.soleUncollectedBook case final book?) book,
       ];
     case ViewMode.coverGrid:
-      if (!groupedByReadingStatus) return books;
-      // Every book of each section, the ones past the section cap too:
-      // the page carries on where the grid's "see all" would.
-      return [
-        for (final group in groupBooksByReadingStatus(books)) ...group.value,
-      ];
     case ViewMode.spineShelf:
     case ViewMode.list:
       return books;
@@ -191,6 +195,14 @@ class _BookListScreenState extends State<BookListScreen>
 
   // Filter state
   String? _selectedStatus;
+
+  /// What "no status filter" shows: the overview, one row per state (the
+  /// default), or every book with its sort and view ("All my books"). A
+  /// status filter leaves it alone, so clearing the status comes back to it.
+  bool _overviewChosen = true;
+
+  /// The rows of the overview, worked out with the filtered list.
+  List<MapEntry<String, List<Book>>> _overviewSections = const [];
   // Explicit ownership axis (ADR-063). Null = automatic: 'library' when
   // browsing without a status filter, 'all' under one (historical behavior).
   String? _selectedOwnership;
@@ -1771,6 +1783,19 @@ class _BookListScreenState extends State<BookListScreen>
     tempBooks.sortWith(sortBy, sortDir);
 
     _filteredBooks = tempBooks;
+    // Sorted like the list each row's link opens, so a row shows its head.
+    if (_overviewChosen && _searchQuery.isEmpty) {
+      final theme = context.read<ThemeProvider>();
+      _overviewSections = overviewSections(
+        List.of(_books)..sortWith(sortBy, sortDir),
+        explicitOwnership: _selectedOwnership,
+        showBorrowed: _showBorrowedConfig,
+        lending: theme.canLendBooks,
+        borrowing: theme.canBorrowBooks,
+      );
+    } else {
+      _overviewSections = const [];
+    }
     _schedulePlacePublish();
 
     // Rebuild collection groups whenever filters change and grouped mode is active.
@@ -2045,12 +2070,19 @@ class _BookListScreenState extends State<BookListScreen>
   Widget _buildFilterBar({bool besideTitle = false}) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final overview = _showsOverview();
+    final overviewChecked =
+        _selectedStatus == null && _overviewChosen && _overviewOffered;
 
     // determine active label for status filter
     String filterLabel = TranslationService.translate(context, 'filter_all');
     IconData filterIcon = Icons.filter_list;
 
     bool isFilterActive = false;
+
+    if (_selectedStatus == null && overview) {
+      filterLabel = TranslationService.translate(context, 'filter_overview');
+    }
 
     if (_selectedStatus != null) {
       isFilterActive = true;
@@ -2089,6 +2121,12 @@ class _BookListScreenState extends State<BookListScreen>
         filterLabel = TranslationService.translate(
           context,
           'reading_status_lent',
+        );
+      } else if (_selectedStatus == 'abandoned') {
+        // No menu line: reached from its overview row only.
+        filterLabel = TranslationService.translate(
+          context,
+          'reading_status_abandoned',
         );
       }
     }
@@ -2185,7 +2223,8 @@ class _BookListScreenState extends State<BookListScreen>
           // Persistent sort control: single pill (field + direction arrow)
           // with a popup for changing the sort and entering manual reorder
           // when scoped to a shelf.
-          if (!_isReordering) _buildSortControl(context),
+          // The overview has an order and a layout of its own.
+          if (!_isReordering && !overview) _buildSortControl(context),
           const SizedBox(width: 4),
 
           // 3. Consolidated Status Filter Dropdown. A PopupMenuButton with a
@@ -2197,7 +2236,11 @@ class _BookListScreenState extends State<BookListScreen>
             child: PopupMenuButton<String>(
               onSelected: (value) {
                 setState(() {
-                  if (value == 'clear') {
+                  if (value == 'overview') {
+                    _overviewChosen = true;
+                    _selectedStatus = null;
+                  } else if (value == 'clear') {
+                    _overviewChosen = false;
                     // "All my books" clears the status axis only. The ownership
                     // axis is a remembered preference, also reachable from the
                     // settings: clearing it here used to silently switch the
@@ -2220,6 +2263,7 @@ class _BookListScreenState extends State<BookListScreen>
               ),
               itemBuilder: (context) {
                 final theme = Theme.of(context);
+                final allChecked = _selectedStatus == null && !overviewChecked;
                 // Computed when the menu opens, within the scope being
                 // browsed. None while searching: the search sets the status
                 // filter aside (ADR-063), every line would show one number.
@@ -2260,6 +2304,49 @@ class _BookListScreenState extends State<BookListScreen>
                       ),
                     ),
                   ),
+                  // Vue d'ensemble: one row per state, the default.
+                  if (_overviewOffered)
+                    PopupMenuItem(
+                      value: 'overview',
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.view_agenda_outlined,
+                            color: overviewChecked
+                                ? theme.primaryColor
+                                : theme.iconTheme.color,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(
+                            TranslationService.translate(
+                              context,
+                              'filter_overview',
+                            ),
+                            style: TextStyle(
+                              fontWeight: overviewChecked
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                              color: overviewChecked
+                                  ? theme.primaryColor
+                                  : null,
+                            ),
+                          ),
+                          ..._menuCount(counts, null),
+                          if (overviewChecked) ...[
+                            if (counts == null)
+                              const Spacer()
+                            else
+                              const SizedBox(width: 8),
+                            Icon(
+                              Icons.check,
+                              size: 18,
+                              color: theme.primaryColor,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   // Tous mes livres (Clear)
                   PopupMenuItem(
                     value: 'clear',
@@ -2267,7 +2354,7 @@ class _BookListScreenState extends State<BookListScreen>
                       children: [
                         Icon(
                           Icons.library_books,
-                          color: _selectedStatus == null
+                          color: allChecked
                               ? theme.primaryColor
                               : theme.iconTheme.color,
                           size: 20,
@@ -2280,16 +2367,14 @@ class _BookListScreenState extends State<BookListScreen>
                               ) ??
                               'Tous mes livres',
                           style: TextStyle(
-                            fontWeight: _selectedStatus == null
+                            fontWeight: allChecked
                                 ? FontWeight.bold
                                 : FontWeight.normal,
-                            color: _selectedStatus == null
-                                ? theme.primaryColor
-                                : null,
+                            color: allChecked ? theme.primaryColor : null,
                           ),
                         ),
                         ..._menuCount(counts, null),
-                        if (_selectedStatus == null) ...[
+                        if (allChecked) ...[
                           if (counts == null)
                             const Spacer()
                           else
@@ -2511,7 +2596,7 @@ class _BookListScreenState extends State<BookListScreen>
                           Icon(
                             Icons.output,
                             color: _selectedStatus == 'lent'
-                                ? Colors.orange
+                                ? lentStatus.color
                                 : theme.iconTheme.color,
                             size: 20,
                           ),
@@ -2527,7 +2612,7 @@ class _BookListScreenState extends State<BookListScreen>
                                   ? FontWeight.bold
                                   : FontWeight.normal,
                               color: _selectedStatus == 'lent'
-                                  ? Colors.orange
+                                  ? lentStatus.color
                                   : null,
                             ),
                           ),
@@ -2662,12 +2747,15 @@ class _BookListScreenState extends State<BookListScreen>
           ],
 
           // 5. View Mode Selector - trailing edge.
-          const SizedBox(width: 8),
-          _buildViewModeSelector(),
+          if (!overview) ...[
+            const SizedBox(width: 8),
+            _buildViewModeSelector(),
+          ],
           // 6. Selection mode entry: the long press on a book is not
           // discoverable (nor reachable without a pointer), so the bar
-          // carries a plain button for it.
-          if (_filteredBooks.isNotEmpty && !_isReordering) ...[
+          // carries a plain button for it. Not on the overview: its rows
+          // show a part of the books, "select all" takes them all.
+          if (_filteredBooks.isNotEmpty && !_isReordering && !overview) ...[
             const SizedBox(width: 8),
             _buildSelectButton(),
           ],
@@ -2969,6 +3057,8 @@ class _BookListScreenState extends State<BookListScreen>
         : widget.onCloseHeaderSearch;
     setState(() {
       _selectedStatus = null;
+      // Back to the default view of the library.
+      _overviewChosen = true;
       // The ownership axis is a preference, not a filter: see 'clear' above.
       _tagFilter = null;
       _currentShelf = null;
@@ -3477,27 +3567,25 @@ class _BookListScreenState extends State<BookListScreen>
 
   /// The books that open a page, in the order the current view shows them:
   /// what the book page steps through.
-  List<Book> _displayedOrder() {
-    final theme = context.read<ThemeProvider>();
-    return bookPageOrder(
-      viewMode: _viewMode,
-      books: _filteredBooks,
-      collectionGroups: _collectionGroups,
-      groupedByReadingStatus: _groupsByReadingStatus(
-        enabled: theme.groupByReadingStatus,
-        inventoryStatuses: theme.inventoryStatusesEnabled,
-      ),
-    );
-  }
+  List<Book> _displayedOrder() => bookPageOrder(
+    viewMode: _viewMode,
+    books: _filteredBooks,
+    collectionGroups: _collectionGroups,
+    overviewSections: _showsOverview() ? _overviewSections : null,
+  );
 
-  /// Whether the covers grid shows reading-status sections, from the two
-  /// display settings and this screen's own state.
-  bool _groupsByReadingStatus({
-    required bool enabled,
-    required bool inventoryStatuses,
-  }) => shouldGroupByReadingStatus(
-    enabled: enabled,
-    inventoryStatuses: inventoryStatuses,
+  /// Whether this screen offers the overview at all: not on the page of a
+  /// shelf or among the books to shelve, where the shelf is the subject, nor
+  /// with inventory statuses, which replace the reading ones.
+  bool get _overviewOffered =>
+      !widget.showBackToShelves &&
+      !widget.unshelvedOnly &&
+      !context.read<ThemeProvider>().inventoryStatusesEnabled;
+
+  /// Whether the overview is on screen now (see [shouldShowOverview]).
+  bool _showsOverview() => shouldShowOverview(
+    chosen: _overviewChosen && _overviewOffered,
+    inventoryStatuses: context.read<ThemeProvider>().inventoryStatusesEnabled,
     selecting: _isSelecting,
     statusFiltered: _selectedStatus != null,
     searching: _searchQuery.isNotEmpty,
@@ -3725,7 +3813,10 @@ class _BookListScreenState extends State<BookListScreen>
       );
     }
 
-    if (_filteredBooks.isEmpty && !_isLoading) {
+    // The overview reaches books the plain list leaves out (wishes, books
+    // read elsewhere): a library of wishes only still has rows to show.
+    final overviewHasRows = _showsOverview() && _overviewSections.isNotEmpty;
+    if (_filteredBooks.isEmpty && !_isLoading && !overviewHasRows) {
       return RefreshIndicator(
         onRefresh: _fetchBooks,
         child: SingleChildScrollView(
@@ -3835,10 +3926,30 @@ class _BookListScreenState extends State<BookListScreen>
     final coverExtent = context.select<ThemeProvider, double>(
       (t) => t.homeCoverExtent,
     );
-    final (groupByReadingStatus, inventoryStatuses) = context
-        .select<ThemeProvider, (bool, bool)>(
-          (t) => (t.groupByReadingStatus, t.inventoryStatusesEnabled),
-        );
+    // Rebuilds when inventory statuses come or go: they turn the overview off.
+    context.select<ThemeProvider, bool>((t) => t.inventoryStatusesEnabled);
+
+    if (_showsOverview()) {
+      return RefreshIndicator(
+        onRefresh: _fetchBooks,
+        child: BookCoverGrid(
+          books: _filteredBooks,
+          overviewSections: _overviewSections,
+          onBookTap: _onBookTap,
+          onStatusChanged: _onStatusChanged,
+          // Evaluated on the FULL library, as below.
+          showNewBadge: newBadgeIsInformative(_books),
+          favoriteIds: favoriteIds,
+          // No selection from the overview, as for its bar: a row shows a
+          // part of the books, "select all" would take them all.
+          coverSize: coverExtent,
+          onSeeAllStatus: (status) => setState(() {
+            _selectedStatus = status;
+            _filterBooks();
+          }),
+        ),
+      );
+    }
 
     switch (_viewMode) {
       case ViewMode.coverGrid:
@@ -3856,20 +3967,6 @@ class _BookListScreenState extends State<BookListScreen>
             selectedIds: _selectedIds,
             onBookLongPress: _isReordering ? null : _enterSelection,
             coverSize: coverExtent,
-            groupByReadingStatus: _groupsByReadingStatus(
-              enabled: groupByReadingStatus,
-              inventoryStatuses: inventoryStatuses,
-            ),
-            onSeeAllStatus: (status) => setState(() {
-              _selectedStatus = status;
-              _filterBooks();
-            }),
-            seeAllCount: (status) => statusFilterCount(
-              _books,
-              status: status,
-              explicitOwnership: _selectedOwnership,
-              showBorrowed: _showBorrowedConfig,
-            ),
           ),
         );
       case ViewMode.spineShelf:

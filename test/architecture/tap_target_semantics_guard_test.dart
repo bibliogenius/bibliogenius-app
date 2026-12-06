@@ -870,6 +870,14 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await _settle(tester);
 }
 
+/// From the library's overview, where it opens, to "All my books": the
+/// grid of every book, its sort and its layouts.
+Future<void> _toAllBooks(WidgetTester tester) async {
+  await _tap(tester, find.textContaining(RegExp('^Overview')));
+  await tester.tap(find.text('All my books').last);
+  await _settle(tester);
+}
+
 /// Opens every collapsed [ExpansionTile], top to bottom.
 Future<void> _expandAll(WidgetTester tester) async {
   for (var i = 0; i < find.byType(ExpansionTile).evaluate().length; i++) {
@@ -1109,13 +1117,15 @@ Future<void> _typeInShelfPicker(WidgetTester tester, String text) async {
 /// reader opens from them. Listed by what they render, not by route, since
 /// one route renders several states.
 final _probes = <_Probe>[
-  // Library. The cover grid is only the default layout: the other two are one
+  // Library. It opens on the overview, one row per state; under "All my
+  // books" the cover grid is only the default layout: the other two are one
   // menu away and render different widgets for the same books.
   const _Probe('library, books tab', '/books'),
   _Probe(
     'library in shelf view',
     '/books',
     reach: (t) async {
+      await _toAllBooks(t);
       await _tap(t, find.byTooltip('Change View'));
       await t.tap(find.text('Shelf view').last);
       await _settle(t);
@@ -1125,6 +1135,7 @@ final _probes = <_Probe>[
     'library in list view',
     '/books',
     reach: (t) async {
+      await _toAllBooks(t);
       await _tap(t, find.byTooltip('Change View'));
       await t.tap(find.text('List view').last);
       await _settle(t);
@@ -1136,6 +1147,7 @@ final _probes = <_Probe>[
     'library, selection mode',
     '/books',
     reach: (t) async {
+      await _toAllBooks(t);
       await _tap(t, find.byKey(const Key('selectBooksButton')));
       await _tap(t, find.byKey(const Key('selectAllBooksButton')));
     },
@@ -1188,6 +1200,7 @@ final _probes = <_Probe>[
     'library, books grouped by collection',
     '/books',
     collections: true,
+    reach: _toAllBooks,
   ),
   const _Probe('library, collections tab', '/collections', collections: true),
   const _Probe('collection detail', '/collections/c1', collections: true),
@@ -1419,6 +1432,7 @@ void main() {
         tester,
         _probes.firstWhere((p) => p.name == 'library, books tab'),
       );
+      await _toAllBooks(tester);
 
       await _tap(tester, selectButton);
       expect(find.text('0 selected'), findsOneWidget);
@@ -1437,6 +1451,34 @@ void main() {
       expect(selectButton, findsOneWidget);
     });
 
+    testWidgets('the overview offers no selection, "All my books" does', (
+      tester,
+    ) async {
+      // Its rows show a part of the books: "select all" would take books
+      // the reader cannot see.
+      await _render(
+        tester,
+        _probes.firstWhere((p) => p.name == 'library, books tab'),
+      );
+      expect(selectButton, findsNothing);
+
+      await _toAllBooks(tester);
+      expect(selectButton, findsOneWidget);
+    });
+
+    testWidgets('a long press on an overview cover selects nothing', (
+      tester,
+    ) async {
+      await _render(
+        tester,
+        _probes.firstWhere((p) => p.name == 'library, books tab'),
+      );
+      // With no long press to claim it, the hold is a tap: it opens the book.
+      await tester.longPress(find.byType(SelectableBookTile).first);
+      await _settle(tester);
+      expect(selectAll, findsNothing);
+    });
+
     testWidgets('back leaves the mode before it leaves the library', (
       tester,
     ) async {
@@ -1444,6 +1486,7 @@ void main() {
         tester,
         _probes.firstWhere((p) => p.name == 'library, books tab'),
       );
+      await _toAllBooks(tester);
       await _tap(tester, selectButton);
       expect(addTo, findsOneWidget);
 
@@ -1665,6 +1708,10 @@ void main() {
     );
 
     Future<void> toListView(WidgetTester tester) async {
+      // The books tab opens on its overview; a shelf has none.
+      if (find.textContaining(RegExp('^Overview')).evaluate().isNotEmpty) {
+        await _toAllBooks(tester);
+      }
       await _tap(tester, find.byTooltip('Change View'));
       await tester.tap(find.text('List view').last);
       await _settle(tester);

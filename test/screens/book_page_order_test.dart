@@ -30,32 +30,26 @@ void main() {
         viewMode: mode,
         books: filtered,
         collectionGroups: const [],
-        groupedByReadingStatus: false,
       );
       expect(_ids(order), ['a', 'b', 'c', 'd'], reason: '$mode');
     }
   });
 
-  test('the sectioned covers grid follows its sections', () {
-    final order = bookPageOrder(
-      viewMode: ViewMode.coverGrid,
-      books: filtered,
-      collectionGroups: const [],
-      groupedByReadingStatus: true,
-    );
-    // Sections run reading, to read, read, then the rest: the two finished
-    // books sit together although the filtered list kept them apart.
-    expect(_ids(order), ['b', 'a', 'c', 'd']);
-  });
-
-  test('sections only matter to the covers grid', () {
+  test('the overview follows its rows, each book once', () {
     final order = bookPageOrder(
       viewMode: ViewMode.list,
       books: filtered,
       collectionGroups: const [],
-      groupedByReadingStatus: true,
+      overviewSections: [
+        MapEntry('reading', [filtered[1]]),
+        MapEntry('lent', [filtered[2]]),
+        // Read and lent: already met in the row above.
+        MapEntry('read', [filtered[0], filtered[2]]),
+        MapEntry('uncategorized', [filtered[3]]),
+      ],
     );
-    expect(_ids(order), ['a', 'b', 'c', 'd']);
+    // Whatever view the reader left behind, the overview is what shows.
+    expect(_ids(order), ['b', 'c', 'a', 'd']);
   });
 
   test('the collections view steps through its lone books only', () {
@@ -76,7 +70,6 @@ void main() {
         CollectionGroup(collection: null, books: [_book('y'), _book('z')]),
         CollectionGroup(collection: null, books: [_book('w')]),
       ],
-      groupedByReadingStatus: false,
     );
     expect(_ids(order), ['x', 'w']);
   });

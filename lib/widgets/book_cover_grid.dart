@@ -20,14 +20,6 @@ import 'status_icon_pill.dart';
 /// must survive there.
 bool newBadgeIsInformative(List<Book> books) => books.any((b) => !b.isNew);
 
-/// Sections of the grid when it is grouped by reading status, in display
-/// order. Books in any other status (none, abandoned, wished...) fall into a
-/// trailing "other" section.
-const List<String> coverGridStatusGroups = ['reading', 'to_read', 'read'];
-
-/// Rows shown per status section when grouped; "see all" opens the rest.
-const int coverGridRowsPerStatus = 2;
-
 /// Screens of tiles the covers grid builds ahead of each edge on [platform],
 /// instead of Flutter's default 250 px (about a row and a half), so a cover
 /// is already read and decoded when scrolling brings it in, instead of
@@ -44,42 +36,41 @@ double coverGridPrefetchScreens(TargetPlatform platform) => switch (platform) {
   TargetPlatform.android || TargetPlatform.iOS || TargetPlatform.fuchsia => 1,
 };
 
-/// Whether the covers grid splits into reading-status sections. Only while
-/// browsing the whole library: under a status filter, a search or a shelf
-/// the truncated sections would hide results, selection mode acts on the
-/// whole list ("select all"), and inventory statuses replace the reading
-/// ones, so every book would land in "other".
-bool shouldGroupByReadingStatus({
-  required bool enabled,
+/// Whether the library shows its overview, one row per state, rather than
+/// the covers grid of every book: only when the reader chose it and is
+/// browsing the whole library. Under a status filter, a search or a shelf
+/// the rows would hide results, selection mode acts on the whole list
+/// ("select all"), and inventory statuses replace the reading ones the rows
+/// are built on.
+bool shouldShowOverview({
+  required bool chosen,
   required bool inventoryStatuses,
   required bool selecting,
   required bool statusFiltered,
   required bool searching,
   required bool shelfFiltered,
 }) =>
-    enabled &&
+    chosen &&
     !inventoryStatuses &&
     !selecting &&
     !statusFiltered &&
     !searching &&
     !shelfFiltered;
 
-/// Splits [books] into the reading-status sections, keeping their order and
-/// dropping the empty ones. The key is the status, null for the "other"
-/// section.
-List<MapEntry<String?, List<Book>>> groupBooksByReadingStatus(
-  List<Book> books,
-) {
-  final groups = <String?, List<Book>>{
-    for (final status in coverGridStatusGroups) status: <Book>[],
-    null: <Book>[],
-  };
-  for (final book in books) {
-    final status = book.readingStatus;
-    groups[coverGridStatusGroups.contains(status) ? status : null]!.add(book);
-  }
-  return groups.entries.where((e) => e.value.isNotEmpty).toList();
-}
+/// The status drawn in the header of an overview row: the reading status of
+/// the same name, the loan ones, and "no status" for the books without one.
+BookStatus? overviewSectionStatus(BuildContext context, String section) =>
+    switch (section) {
+      'lent' => lentStatus,
+      'borrowed' => borrowedStatus,
+      'uncategorized' => getStatusFromValue(context, noReadingStatus, false),
+      _ => getStatusFromValue(context, section, false),
+    };
+
+/// The `.po` key titling an overview row.
+String _overviewSectionTitleKey(String section) => section == 'uncategorized'
+    ? 'status_uncategorized'
+    : readingStatusLabelKey(section)!;
 
 class BookCoverGrid extends StatelessWidget {
   final List<Book> books;
@@ -113,20 +104,14 @@ class BookCoverGrid extends StatelessWidget {
   /// column count comes from [coverGridColumns].
   final double coverSize;
 
-  /// Splits the grid into titled sections by reading status (see
-  /// [groupBooksByReadingStatus]). Each status section shows at most
-  /// [coverGridRowsPerStatus] rows; the "other" section is shown in full.
-  final bool groupByReadingStatus;
+  /// The rows of the library overview (see `overviewSections`), each keyed
+  /// by its state. When set, the grid shows one row of covers per section
+  /// instead of [books].
+  final List<MapEntry<String, List<Book>>>? overviewSections;
 
-  /// "See all" link beside each status section title, given the status to
-  /// filter on. Null hides the links.
+  /// Link of an overview row that cannot show all its books, given the
+  /// state to filter on. Null hides the links.
   final void Function(String status)? onSeeAllStatus;
-
-  /// Number of books the "See all" link of a status section opens. The
-  /// status filter may reach books the section leaves out (read but not
-  /// owned), so the link names its own count when it differs from the
-  /// section's. Null shows the bare link.
-  final int Function(String status)? seeAllCount;
 
   const BookCoverGrid({
     super.key,
@@ -139,14 +124,14 @@ class BookCoverGrid extends StatelessWidget {
     this.selectedIds,
     this.onBookLongPress,
     this.coverSize = 150,
-    this.groupByReadingStatus = false,
+    this.overviewSections,
     this.onSeeAllStatus,
-    this.seeAllCount,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (books.isEmpty) {
+    final sections = overviewSections;
+    if (sections == null ? books.isEmpty : sections.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -176,7 +161,7 @@ class BookCoverGrid extends StatelessWidget {
         coverGridPrefetchScreens(defaultTargetPlatform) *
         MediaQuery.sizeOf(context).height;
 
-    if (!groupByReadingStatus) {
+    if (sections == null) {
       return GridView.builder(
         cacheExtent: cacheExtent,
         padding: const EdgeInsets.all(coverGridPadding),
@@ -186,100 +171,103 @@ class BookCoverGrid extends StatelessWidget {
       );
     }
 
-    final groups = groupBooksByReadingStatus(books);
     return CustomScrollView(
       cacheExtent: cacheExtent,
-      // Keeps pull-to-refresh working when the sections are short.
+      // Keeps pull-to-refresh working when the rows are short.
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        for (final group in groups) ...[
+        for (final section in sections)
           SliverPadding(
-            // Aligned on the covers' edges, a wider gap above than below so a
-            // header reads with the section it opens. The "See all" tap
-            // target already adds a few pixels under its pill.
             padding: const EdgeInsets.fromLTRB(
               coverGridPadding,
               AppDesign.spacingLg,
-              coverGridPadding,
-              AppDesign.spacingXs,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: _buildSectionHeader(context, group.key, group.value),
-            ),
-          ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              coverGridPadding,
-              0,
               coverGridPadding,
               8,
             ),
             sliver: SliverLayoutBuilder(
               builder: (context, constraints) {
-                // The delegate's own column count, so the cap cuts exactly
-                // at the end of a row.
+                // The delegate's own column count, so the row ends exactly
+                // where the grid would wrap.
                 final columns =
                     (gridDelegate.getLayout(constraints)
                             as SliverGridRegularTileLayout)
                         .crossAxisCount;
-                final shown = group.key == null
-                    ? group.value
-                    : group.value
-                          .take(columns * coverGridRowsPerStatus)
-                          .toList();
-                return SliverGrid.builder(
-                  gridDelegate: gridDelegate,
-                  itemCount: shown.length,
-                  // A status section's header names the status: its covers
-                  // go without the pill. "Other" mixes statuses and keeps it.
-                  itemBuilder: (context, index) => _buildTile(
-                    shown[index],
-                    newBadge,
-                    showStatusPill: group.key == null,
-                  ),
+                final shown = section.value.take(columns).toList();
+                // A reading state is said by the header, its covers go
+                // without the pill. A loan says nothing of the reading:
+                // those covers keep it.
+                final loan = section.key == 'lent' || section.key == 'borrowed';
+                return SliverMainAxisGroup(
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        // A header reads with the row it opens.
+                        padding: const EdgeInsets.only(
+                          bottom: AppDesign.spacingXs,
+                        ),
+                        child: _buildSectionHeader(
+                          context,
+                          section.key,
+                          section.value.length,
+                          linked: shown.length < section.value.length,
+                        ),
+                      ),
+                    ),
+                    SliverGrid.builder(
+                      gridDelegate: gridDelegate,
+                      itemCount: shown.length,
+                      itemBuilder: (context, index) => _buildTile(
+                        shown[index],
+                        newBadge,
+                        showStatusPill: loan,
+                      ),
+                    ),
+                  ],
                 );
               },
             ),
           ),
-        ],
         const SliverToBoxAdapter(child: SizedBox(height: 16)),
       ],
     );
   }
 
-  /// "(pill) Reading · 12" and its "See all" link. The pill is the one the
-  /// covers of the section wear, so the colour code reads from header to
-  /// covers; "other" gets the neutral pill. The link drops below the title
-  /// when a large text size leaves no room beside it.
+  /// "(pill) Reading", and on the right either the link to the whole list
+  /// ("See the 13 books ->") when the row leaves books out, or the bare count
+  /// in grey when it shows them all. The pill is the status one, so the
+  /// colour code reads from the header to the menu. The link drops below the
+  /// title when a large text size leaves no room beside it.
   Widget _buildSectionHeader(
     BuildContext context,
-    String? status,
-    List<Book> books,
-  ) {
+    String status,
+    int count, {
+    required bool linked,
+  }) {
+    final theme = Theme.of(context);
     final title = TranslationService.translate(
       context,
-      status == null ? 'books_group_other' : readingStatusLabelKey(status)!,
+      _overviewSectionTitleKey(status),
     );
-    final booksCount = booksCountLabel(context, books.length);
-    final seeAll = TranslationService.translate(context, 'books_group_see_all');
-    final linkCount = status == null ? null : seeAllCount?.call(status);
-    final linkLabel = linkCount != null && linkCount != books.length
-        ? '$seeAll ($linkCount)'
-        : seeAll;
-    // Every header stands as tall as the "See all" tap target, so covers sit
-    // as far from a title without the link ("other") as from one with it.
+    final booksCount = booksCountLabel(context, count);
+    final showLink = linked && onSeeAllStatus != null;
+    final linkLabel = TranslationService.translate(
+      context,
+      'overview_see_all_books',
+    ).replaceAll('{count}', '$count');
+    // Every header stands as tall as the link's tap target, so covers sit as
+    // far from a title with the bare count as from one with the link.
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Wrap(
-        key: ValueKey('statusSectionHeader:${status ?? ''}'),
+        key: ValueKey('statusSectionHeader:$status'),
         alignment: WrapAlignment.spaceBetween,
         runAlignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: AppDesign.spacingSm,
         runSpacing: AppDesign.spacingSm,
         children: [
-          // The middle dot is for the eye; a screen reader hears
-          // "Reading, 12 books", once.
+          // A screen reader hears "Reading, 12 books", once: the grey count
+          // beside it stays silent.
           Semantics(
             header: true,
             label: '$title, $booksCount',
@@ -288,16 +276,14 @@ class BookCoverGrid extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 StatusIconPill(
-                  status: status == null
-                      ? null
-                      : getStatusFromValue(context, status, false),
+                  status: overviewSectionStatus(context, status),
                   label: title,
                 ),
                 const SizedBox(width: AppDesign.spacingSm),
                 Flexible(
                   child: Text(
-                    '$title · ${books.length}',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    title,
+                    style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -305,13 +291,23 @@ class BookCoverGrid extends StatelessWidget {
               ],
             ),
           ),
-          if (status != null && onSeeAllStatus != null)
+          if (showLink)
             SeeAllLink(
               label: linkLabel,
+              pill: false,
               // The visible label is short; a screen reader hears which
-              // section it opens.
+              // row it opens.
               semanticsLabel: '$linkLabel, $title',
               onTap: () => onSeeAllStatus!(status),
+            )
+          else
+            ExcludeSemantics(
+              child: Text(
+                booksCount,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
         ],
       ),

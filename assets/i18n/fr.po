@@ -12407,21 +12407,13 @@ msgstr "Taille des couvertures"
 msgid "home_cover_size_per_row"
 msgstr "{count} couvertures par ligne"
 
-#. Home page section for books without a reading/read/to-read status
-msgid "books_group_other"
-msgstr "Autres livres"
+#. Library status menu: the default view, one row of covers per state (reading, to read, lent...)
+msgid "filter_overview"
+msgstr "Vue d'ensemble"
 
-#. Settings toggle: group home page covers by reading status
-msgid "home_group_by_reading_status"
-msgstr "Grouper par état de lecture"
-
-#. Description of the group-by-reading-status toggle
-msgid "home_group_by_reading_status_desc"
-msgstr "Affiche les livres de l'accueil en sections : en cours, à lire, lu. Activer cette option désactive « Grouper par collection »."
-
-#. Link beside a home page reading-status section title, opens the library filtered on that status
-msgid "books_group_see_all"
-msgstr "Tout voir"
+#. Library overview: link beside a row of covers that cannot show them all; opens the full list of that state. {count} is always 2 or more
+msgid "overview_see_all_books"
+msgstr "Voir les {count} livres"
 
 #. Cover scan tips dialog: title
 msgid "cover_scan_tips_title"

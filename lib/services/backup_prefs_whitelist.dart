@@ -184,7 +184,6 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   'gamesEnabled',
   'gamificationEnabled',
   'groupByCollections',
-  'groupByReadingStatus',
   'hangmanEnabled',
   'inventoryStatusesEnabled',
   'mcpEnabled',

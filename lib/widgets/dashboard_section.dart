@@ -94,10 +94,16 @@ class SeeAllLink extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.semanticsLabel,
+    this.pill = true,
   });
 
   final String label;
   final VoidCallback onTap;
+
+  /// Whether the link wears its tinted pill. Without it (library overview,
+  /// one link per row of covers) it is the bare text and arrow, in the same
+  /// tap target.
+  final bool pill;
 
   /// What a screen reader hears instead of [label], when the short visible
   /// text needs its context ("See all, Reading").
@@ -108,7 +114,7 @@ class SeeAllLink extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final primary = scheme.primary;
-    final tint = primary.withValues(alpha: 0.08);
+    final tint = primary.withValues(alpha: pill ? 0.08 : 0);
     // The accent follows the reader's avatar: a light one (amber, yellow)
     // is a fill, not a text colour. The label takes it deepened until it
     // reads at AA on the tinted ground (Rule A2), as the tinted icon buttons
@@ -123,6 +129,27 @@ class SeeAllLink extends StatelessWidget {
     final ink = ground.computeLuminance() > 0.5
         ? inkOn(ground, primary)
         : primary;
+
+    final content = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Wraps rather than overflows at a large text size.
+        Flexible(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: ink,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Icon(Icons.arrow_forward_rounded, size: 16, color: ink),
+      ],
+    );
 
     // The ExcludeSemantics below also drops ScaleOnTap's tap, so the wrapper
     // carries it: the link was a button a screen reader could not press.
@@ -144,45 +171,25 @@ class SeeAllLink extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: tint,
-                      borderRadius: BorderRadius.circular(
-                        AppDesign.radiusRound,
+                  if (pill)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
                       ),
-                      border: Border.all(
-                        color: primary.withValues(alpha: 0.15),
+                      decoration: BoxDecoration(
+                        color: tint,
+                        borderRadius: BorderRadius.circular(
+                          AppDesign.radiusRound,
+                        ),
+                        border: Border.all(
+                          color: primary.withValues(alpha: 0.15),
+                        ),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Wraps rather than overflows at a large text size.
-                        Flexible(
-                          child: Text(
-                            label,
-                            style: TextStyle(
-                              color: ink,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Icon(
-                          Icons.arrow_forward_rounded,
-                          size: 16,
-                          color: ink,
-                        ),
-                      ],
-                    ),
-                  ),
+                      child: content,
+                    )
+                  else
+                    content,
                 ],
               ),
             ),

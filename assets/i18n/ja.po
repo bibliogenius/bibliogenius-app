@@ -11436,21 +11436,13 @@ msgstr "表紙のサイズ"
 msgid "home_cover_size_per_row"
 msgstr "1行に{count}冊の表紙"
 
-#. Home page section for books without a reading/read/to-read status
-msgid "books_group_other"
-msgstr "その他の本"
+#. Library status menu: the default view, one row of covers per state (reading, to read, lent...)
+msgid "filter_overview"
+msgstr "概要"
 
-#. Settings toggle: group home page covers by reading status
-msgid "home_group_by_reading_status"
-msgstr "読書状況でグループ化"
-
-#. Description of the group-by-reading-status toggle
-msgid "home_group_by_reading_status_desc"
-msgstr "ホーム画面の本を「読書中」「積読」「読了」のセクションに分けて表示します。オンにすると「コレクションでグループ化」はオフになります。"
-
-#. Link beside a home page reading-status section title, opens the library filtered on that status
-msgid "books_group_see_all"
-msgstr "すべて表示"
+#. Library overview: link beside a row of covers that cannot show them all; opens the full list of that state. {count} is always 2 or more
+msgid "overview_see_all_books"
+msgstr "{count}冊すべて見る"
 
 #. Cover scan tips dialog: title
 msgid "cover_scan_tips_title"

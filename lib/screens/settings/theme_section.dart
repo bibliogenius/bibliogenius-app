@@ -40,10 +40,6 @@ class ThemeSettingsSection extends StatelessWidget {
         'group_by_collections_desc',
       ],
       'home_cover_size',
-      if (!themeProvider.inventoryStatusesEnabled) ...[
-        'home_group_by_reading_status',
-        'home_group_by_reading_status_desc',
-      ],
       if (showNavStyle) ...[
         'nav_style_label',
         'nav_style_side_menu',
@@ -485,27 +481,6 @@ class ThemeSettingsSection extends StatelessWidget {
             ),
             value: themeProvider.groupByCollections,
             onChanged: (value) => themeProvider.setGroupByCollections(value),
-          ),
-        // Inventory statuses replace the reading ones, which the sections
-        // are built on.
-        if (!themeProvider.inventoryStatusesEnabled)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.view_agenda_outlined),
-            title: Text(
-              TranslationService.translate(
-                context,
-                'home_group_by_reading_status',
-              ),
-            ),
-            subtitle: Text(
-              TranslationService.translate(
-                context,
-                'home_group_by_reading_status_desc',
-              ),
-            ),
-            value: themeProvider.groupByReadingStatus,
-            onChanged: themeProvider.setGroupByReadingStatus,
           ),
       ],
     );
