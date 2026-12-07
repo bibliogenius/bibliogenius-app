@@ -8358,7 +8358,7 @@ msgid "group_by_collections_title"
 msgstr "Koleksiyona göre grupla"
 
 msgid "group_by_collections_desc"
-msgstr "Kitapları kütüphanede koleksiyonlarına göre gruplanmış göster. Açıldığında “Okuma durumuna göre grupla” kapanır."
+msgstr "“Tüm kitaplarım” görünümünde kitapları koleksiyonlarına göre gruplanmış göster."
 
 #. Discover libraries (ADR-015)
 msgid "directory_title"

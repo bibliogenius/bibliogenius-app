@@ -8544,7 +8544,7 @@ msgid "group_by_collections_title"
 msgstr "컬렉션별 그룹화"
 
 msgid "group_by_collections_desc"
-msgstr "서재에서 책을 컬렉션별로 그룹화하여 표시합니다. 켜면 ‘읽기 상태별로 묶기’가 꺼집니다."
+msgstr "‘내 모든 책’에서 책을 컬렉션별로 그룹화하여 표시합니다."
 
 #. Discover libraries (ADR-015)
 msgid "directory_title"

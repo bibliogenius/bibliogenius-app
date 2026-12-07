@@ -8346,7 +8346,7 @@ msgid "group_by_collections_title"
 msgstr "Grouper par collection"
 
 msgid "group_by_collections_desc"
-msgstr "Afficher les livres groupés par collection dans la bibliothèque. Activer cette option désactive « Grouper par état de lecture »."
+msgstr "Dans « Tous mes livres », afficher les livres groupés par collection."
 
 #. Découvrir des bibliothèques (ADR-015)
 msgid "directory_title"

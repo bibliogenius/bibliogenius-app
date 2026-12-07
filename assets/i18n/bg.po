@@ -8364,7 +8364,7 @@ msgid "group_by_collections_title"
 msgstr "Групиране по колекция"
 
 msgid "group_by_collections_desc"
-msgstr "Показване на книгите в библиотеката, групирани по колекция. При включване се изключва „Групиране по статус на четене“."
+msgstr "В „Всички мои книги“ книгите се показват групирани по колекция."
 
 #. Discover libraries (ADR-015)
 msgid "directory_title"

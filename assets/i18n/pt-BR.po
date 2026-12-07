@@ -9701,7 +9701,7 @@ msgid "group_by_collections_title"
 msgstr "Agrupar por coleção"
 
 msgid "group_by_collections_desc"
-msgstr "Mostra os livros agrupados por coleção na biblioteca. Ao ativar, “Agrupar por status de leitura” é desativado."
+msgstr "Em “Todos meus livros”, mostra os livros agrupados por coleção."
 
 #. Discover libraries (ADR-015)
 msgid "directory_title"

@@ -7069,7 +7069,7 @@ msgid "games_section"
 msgstr "Spiele"
 
 msgid "group_by_collections_desc"
-msgstr "Bücher in der Bibliothek nach Sammlung gruppiert anzeigen. Beim Einschalten wird „Nach Lesestatus gruppieren“ ausgeschaltet."
+msgstr "In „Alle Bücher“ die Bücher nach Sammlung gruppiert anzeigen."
 
 msgid "group_by_collections_title"
 msgstr "Nach Sammlung gruppieren"
