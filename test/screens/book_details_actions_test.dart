@@ -298,6 +298,22 @@ void main() {
     expect(find.byType(StatusLabelPill), findsNothing);
   });
 
+  // No reading status is shown there, so no button moves it either.
+  for (final status in ['to_read', 'reading']) {
+    testWidgets('inventory statuses leave the reading step out ($status)', (
+      tester,
+    ) async {
+      copies.mockCopies = [_copy('c1', 'available')];
+      await theme.setInventoryStatusesEnabled(true);
+      await tester.pumpWidget(harness(book(readingStatus: status)));
+      await settle(tester);
+
+      expect(find.byKey(const Key('bookPrimaryActionButton')), findsNothing);
+      expect(find.text('Start Reading'), findsNothing);
+      expect(find.text('Mark as Finished'), findsNothing);
+    });
+  }
+
   testWidgets('an unread book offers to start reading, and only that', (
     tester,
   ) async {

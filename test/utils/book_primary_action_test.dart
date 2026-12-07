@@ -14,11 +14,13 @@ void main() {
     String? readingStatus,
     bool owned = true,
     bool hasBorrowedCopies = false,
+    bool readingStatusShown = true,
   }) {
     return primaryActionForBook(
       readingStatus: readingStatus,
       owned: owned,
       hasBorrowedCopies: hasBorrowedCopies,
+      readingStatusShown: readingStatusShown,
     );
   }
 
@@ -38,9 +40,39 @@ void main() {
       expect(action(readingStatus: 'abandoned'), BookPrimaryAction.none);
     });
 
+    // With inventory statuses on, the page shows no reading status: a button
+    // that moves it would change something the librarian cannot see.
+    test('no reading step is offered where the reading status is hidden', () {
+      for (final status in [null, '', 'to_read', 'reading']) {
+        expect(
+          action(readingStatus: status, readingStatusShown: false),
+          BookPrimaryAction.none,
+          reason: '$status',
+        );
+      }
+    });
+
+    // What is owed to someone else, or still to be acquired, is not a reading
+    // step and stays.
+    test('hiding the reading status keeps the other primary actions', () {
+      expect(
+        action(
+          readingStatus: 'reading',
+          hasBorrowedCopies: true,
+          readingStatusShown: false,
+        ),
+        BookPrimaryAction.giveBack,
+      );
+      expect(
+        action(readingStatus: 'wanting', owned: false, readingStatusShown: false),
+        BookPrimaryAction.acquire,
+      );
+    });
+
     test('an inventory status is left alone', () {
-      // The librarian preset stores these in the same column; none of them is
-      // a reading step, so none of them may produce a reading button.
+      // The engine refuses these on a book, but an older payload or a
+      // replicated row can still carry one; none of them is a reading step,
+      // so none of them may produce a reading button.
       for (final status in ['available', 'checked_out', 'reference_only']) {
         expect(
           action(readingStatus: status),

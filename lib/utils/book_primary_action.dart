@@ -45,13 +45,22 @@ enum BookPrimaryAction {
 /// lives in the secondary row for every state. Only placement is ranked here,
 /// never existence: acquisition is reachable on any book that is not owned,
 /// as a chip when it is not the primary action.
+///
+/// [readingStatusShown] is false with inventory statuses on: the page shows
+/// no reading status there, so the two reading steps, which only move it, are
+/// not offered. Giving back and acquiring are not reading steps and stay.
 BookPrimaryAction primaryActionForBook({
   required String? readingStatus,
   required bool owned,
   required bool hasBorrowedCopies,
+  bool readingStatusShown = true,
 }) {
   if (hasBorrowedCopies) return BookPrimaryAction.giveBack;
-  if (readingStatus == 'reading') return BookPrimaryAction.markFinished;
+  if (readingStatus == 'reading') {
+    return readingStatusShown
+        ? BookPrimaryAction.markFinished
+        : BookPrimaryAction.none;
+  }
   // The wish is the declaration of intent, and only it promotes acquisition
   // to the primary slot. Deducing the intent from `owned == false` would
   // treat every book merely borrowed and returned as one the reader wants,
@@ -61,7 +70,9 @@ BookPrimaryAction primaryActionForBook({
   if (readingStatus == null ||
       readingStatus.isEmpty ||
       readingStatus == 'to_read') {
-    return BookPrimaryAction.startReading;
+    return readingStatusShown
+        ? BookPrimaryAction.startReading
+        : BookPrimaryAction.none;
   }
   return BookPrimaryAction.none;
 }

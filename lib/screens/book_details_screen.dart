@@ -2130,6 +2130,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       readingStatus: book.readingStatus,
       owned: book.owned,
       hasBorrowedCopies: _hasBorrowedCopies,
+      readingStatusShown: !modules.inventoryStatusesEnabled,
     );
 
     return Column(
