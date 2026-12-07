@@ -1741,10 +1741,17 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           ),
         ],
         const SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: _buildStatusChip(context, book),
-        ),
+        // Not with inventory statuses on: the pill opens the status picker,
+        // which would offer the cataloguing vocabulary there, and the engine
+        // refuses every value of it on a book.
+        if (!Provider.of<ThemeProvider>(
+          context,
+          listen: false,
+        ).inventoryStatusesEnabled)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _buildStatusChip(context, book),
+          ),
         // The shared wish, when the pill cannot tell it or who made it.
         if (WishLine.shows(book))
           Align(
@@ -3179,11 +3186,10 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   }
 
   Widget _buildStatusChip(BuildContext context, Book book) {
-    final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
     final statusObj = getStatusFromValue(
       context,
       book.readingStatus ?? '',
-      themeProvider.inventoryStatusesEnabled,
+      false,
     );
     // The same pill as the library list, 44 px tall to the tap: it opens the
     // status picker, so it is a control, not a label.
@@ -3195,9 +3201,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   }
 
   Future<void> _showStatusPicker(BuildContext context) async {
-    final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
-    final useInventoryStatuses = themeProvider.inventoryStatusesEnabled;
-    final statusOptions = getStatusOptions(context, useInventoryStatuses);
+    final statusOptions = getStatusOptions(context, false);
     final currentStatus = _book?.readingStatus ?? '';
 
     final selected = await showModalBottomSheet<String>(

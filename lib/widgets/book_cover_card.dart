@@ -173,7 +173,14 @@ class BookCoverCard extends StatelessWidget {
                 // threshold the badge is the status icon alone (tooltip and
                 // semantics carry the label); above it the pill is width-capped
                 // with an ellipsis so it can never overflow the cover.
-                if (showStatusPill && hasReadingStatus(book.readingStatus))
+                if (showStatusPill &&
+                    showsReadingStatusPill(
+                      book.readingStatus,
+                      Provider.of<ThemeProvider>(
+                        context,
+                        listen: false,
+                      ).inventoryStatusesEnabled,
+                    ))
                   Positioned(
                     // Tiny: under the ownership badge (19 px) when there is
                     // one, left of the ribbon's corner in any case.
@@ -186,14 +193,10 @@ class BookCoverCard extends StatelessWidget {
                     right: box.maxWidth < _tinyWidth ? null : _statusRight,
                     child: Builder(
                       builder: (context) {
-                        final useInventoryStatuses = Provider.of<ThemeProvider>(
-                          context,
-                          listen: false,
-                        ).inventoryStatusesEnabled;
                         final statusInfo = getStatusFromValue(
                           context,
                           book.readingStatus!,
-                          useInventoryStatuses,
+                          false,
                         );
                         final label = TranslationService.translate(
                           context,
@@ -204,7 +207,7 @@ class BookCoverCard extends StatelessWidget {
                                 final picked = await showReadingStatusPicker(
                                   context,
                                   currentStatus: book.readingStatus,
-                                  useInventoryStatuses: useInventoryStatuses,
+                                  useInventoryStatuses: false,
                                 );
                                 if (picked != null &&
                                     picked != book.readingStatus) {

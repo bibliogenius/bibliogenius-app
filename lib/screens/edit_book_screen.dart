@@ -236,27 +236,18 @@ class _EditBookScreenState extends State<EditBookScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    // Initialize status based on the current status mode ; runs in
-    // didChangeDependencies so context is available before build, preventing
-    // an invalid default if the user is in inventory mode.
+    // Initialize the status from the book; runs in didChangeDependencies so
+    // context is available before build.
     final themeProvider = Provider.of<ThemeProvider>(context);
     final useInventoryStatuses = themeProvider.inventoryStatusesEnabled;
 
-    // Get valid status values for the active mode
-    final validStatuses = useInventoryStatuses
-        ? librarianStatuses.map((s) => s.value).toList()
-        : individualStatuses.map((s) => s.value).toList();
-
-    // Use book status if valid, else default
+    // Use book status if the engine stores it, else default
     // Only set if not already set (to avoid implementation overriding user changes on hot reload/rebuilds)
     if (_originalReadingStatus == null) {
-      var status =
-          widget.book.readingStatus ?? getDefaultStatus(useInventoryStatuses);
-      // Normalize legacy 'wanted' to 'wanting' for backward compatibility
-      if (status == 'wanted') status = 'wanting';
-      _readingStatus = validStatuses.contains(status)
-          ? status
-          : getDefaultStatus(useInventoryStatuses);
+      _readingStatus = storableReadingStatus(
+        widget.book.readingStatus,
+        useInventoryStatuses,
+      );
       _originalReadingStatus = _readingStatus;
       _owned = widget.book.owned;
       _private = widget.book.private;
@@ -1265,59 +1256,60 @@ class _EditBookScreenState extends State<EditBookScreen> {
               ),
               _buildSectionDivider(),
 
-              // Status
-              _buildLabel(
-                TranslationService.translate(context, 'status_label'),
-                helperText: TranslationService.translate(
-                  context,
-                  'status_helper',
-                ),
-                icon: Icons.flag_outlined,
-              ),
-              Builder(
-                builder: (context) {
-                  final themeProvider = Provider.of<ThemeProvider>(context);
-                  final useInventoryStatuses =
-                      themeProvider.inventoryStatusesEnabled;
-                  final statusOptions = getStatusOptions(
+              // Status. With inventory statuses on, the book keeps the
+              // reading status it has (see `storableReadingStatus`): the
+              // section is left out rather than offering chips the engine
+              // would refuse. Availability is the copy's, further down.
+              if (!context.select<ThemeProvider, bool>(
+                (t) => t.inventoryStatusesEnabled,
+              )) ...[
+                _buildLabel(
+                  TranslationService.translate(context, 'status_label'),
+                  helperText: TranslationService.translate(
                     context,
-                    useInventoryStatuses,
-                  );
+                    'status_helper',
+                  ),
+                  icon: Icons.flag_outlined,
+                ),
+                Builder(
+                  builder: (context) {
+                    final statusOptions = getStatusOptions(context, false);
 
-                  if (!statusOptions.any((s) => s.value == _readingStatus)) {
-                    statusOptions.add(
-                      BookStatus(
-                        value: _readingStatus,
-                        label: _readingStatus,
-                        icon: Icons.help_outline,
-                        color: Colors.grey,
-                      ),
-                    );
-                  }
-
-                  // The absence of a status is a chip like any other: it is
-                  // what tells the reader why no chip is lit, and the book
-                  // sheet has always offered it.
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: statusOptions.map((status) {
-                      final isActive = status.value == _readingStatus;
-                      return _buildStatusChip(
-                        label: status.label,
-                        icon: status.icon,
-                        color: status.color,
-                        isActive: isActive,
-                        onTap: () => setState(() {
-                          _readingStatus = isActive
-                              ? noReadingStatus
-                              : status.value;
-                        }),
+                    if (!statusOptions.any((s) => s.value == _readingStatus)) {
+                      statusOptions.add(
+                        BookStatus(
+                          value: _readingStatus,
+                          label: _readingStatus,
+                          icon: Icons.help_outline,
+                          color: Colors.grey,
+                        ),
                       );
-                    }).toList(),
-                  );
-                },
-              ),
+                    }
+
+                    // The absence of a status is a chip like any other: it is
+                    // what tells the reader why no chip is lit, and the book
+                    // sheet has always offered it.
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: statusOptions.map((status) {
+                        final isActive = status.value == _readingStatus;
+                        return _buildStatusChip(
+                          label: status.label,
+                          icon: status.icon,
+                          color: status.color,
+                          isActive: isActive,
+                          onTap: () => setState(() {
+                            _readingStatus = isActive
+                                ? noReadingStatus
+                                : status.value;
+                          }),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
 
               // Copy Availability Status
               if (_copyId != null) ...[

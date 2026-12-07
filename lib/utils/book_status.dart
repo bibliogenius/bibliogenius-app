@@ -86,6 +86,15 @@ const String noReadingStatus = '';
 bool hasReadingStatus(String? value) =>
     value != null && value != noReadingStatus;
 
+/// Whether a card wears the reading-status pill for a book stored with
+/// [status].
+///
+/// Never with inventory statuses on: the pill opens the status picker, which
+/// would offer the cataloguing vocabulary there, and the engine refuses every
+/// value of it in `books.reading_status`.
+bool showsReadingStatusPill(String? status, bool useInventoryStatuses) =>
+    !useInventoryStatuses && hasReadingStatus(status);
+
 // Status options for individual/personal libraries. The last entry is the
 // absence of a status, offered like any other choice: without it, clearing a
 // status is only reachable by guessing that re-tapping the active chip undoes
@@ -93,9 +102,9 @@ bool hasReadingStatus(String? value) =>
 //
 // This list must offer every value the service gate stores
 // (`models::book::READING_STATUSES`), not merely the ones worth advertising:
-// `edit_book_screen` derives its `validStatuses` from it and rewrites anything
-// missing back to the default, so a status left out here is a status silently
-// destroyed on the next save. A test in `test/utils/book_status_test.dart`
+// `storableReadingStatus` keeps a book's status across an edit only when it is
+// listed here and rewrites anything else to the default, so a status left out
+// here is a status silently destroyed on the next save. A test in `test/utils/book_status_test.dart`
 // holds the two lists together.
 const List<BookStatus> individualStatuses = [
   BookStatus(
@@ -274,9 +283,27 @@ BookStatus? getStatusFromValue(
   }
 }
 
-// Default status when creating a new book.
+/// The reading status a new book starts with.
+///
+/// With inventory statuses on, a book starts without one. The cataloguing
+/// vocabulary (`available`, `checked_out`...) describes a copy on a shelf:
+/// the engine refuses it in `books.reading_status`, and the availability it
+/// expresses is already carried by the copy created with the book.
 String getDefaultStatus(bool useInventoryStatuses) {
-  return useInventoryStatuses ? 'available' : 'to_read';
+  return useInventoryStatuses ? noReadingStatus : 'to_read';
+}
+
+/// The reading status a form may send back for a book stored with [stored].
+///
+/// The stored value is kept whenever the engine accepts it, whatever the
+/// status mode: with inventory statuses on, the form shows no reading status,
+/// and a book must leave an edit with the one it came in with. Anything else
+/// (a value left by an older build, a missing one) becomes the default.
+String storableReadingStatus(String? stored, bool useInventoryStatuses) {
+  // Older payloads spelled the wishlist status `wanted`.
+  final status = stored == 'wanted' ? 'wanting' : stored;
+  final storable = individualStatuses.any((s) => s.value == status);
+  return storable ? status! : getDefaultStatus(useInventoryStatuses);
 }
 
 /// Show a bottom sheet to pick a reading status.

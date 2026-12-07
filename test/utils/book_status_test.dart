@@ -18,19 +18,48 @@ void main() {
       expect(librarianStatuses.any((s) => s.value == noReadingStatus), isFalse);
     });
 
-    // Creating a book still commits to a status; only clearing one later
+    // A reader's new book commits to a status; only clearing one later
     // produces the absence.
-    test('neither default status is the absence', () {
+    test('the personal default status is not the absence', () {
       expect(getDefaultStatus(false), isNot(noReadingStatus));
-      expect(getDefaultStatus(true), isNot(noReadingStatus));
+    });
+
+    // The cataloguing vocabulary describes a copy and the engine refuses it
+    // on a book: a default taken from it made every creation fail.
+    test('a catalogued book starts without a reading status', () {
+      expect(getDefaultStatus(true), noReadingStatus);
+    });
+
+    test('a status pill is shown for a reading status, outside inventory '
+        'mode only', () {
+      expect(showsReadingStatusPill('read', false), isTrue);
+      expect(showsReadingStatusPill(noReadingStatus, false), isFalse);
+      expect(showsReadingStatusPill(null, false), isFalse);
+      expect(showsReadingStatusPill('read', true), isFalse);
+    });
+
+    test('a form sends back the stored status when the engine stores it', () {
+      for (final inventory in [false, true]) {
+        for (final status in individualStatuses) {
+          expect(storableReadingStatus(status.value, inventory), status.value);
+        }
+        expect(storableReadingStatus('wanted', inventory), 'wanting');
+      }
+    });
+
+    test('a form replaces a status the engine refuses with the default', () {
+      expect(storableReadingStatus('available', true), noReadingStatus);
+      expect(storableReadingStatus(null, true), noReadingStatus);
+      expect(storableReadingStatus('available', false), 'to_read');
+      expect(storableReadingStatus(null, false), 'to_read');
     });
 
     // The service gate accepts these five (`models::book::READING_STATUSES`),
     // the statistics charts colour them, the CSV export translates them and the
     // MCP filter enumerates them. A value the whole stack knows about but the
-    // picker never offers is worse than absent: `edit_book_screen` builds its
-    // `validStatuses` from this very list and silently rewrites anything it
-    // does not recognise back to the default, so a book that reached that state
+    // picker never offers is worse than absent: `storableReadingStatus` checks a
+    // book's status against this very list on every edit and silently rewrites
+    // anything it does not recognise back to the default, so a book that reached that state
     // by any other route loses it on the next save.
     test('every stored reading status is offered', () {
       const storedByTheServiceGate = [

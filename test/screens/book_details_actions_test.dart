@@ -32,6 +32,7 @@ import 'package:bibliogenius/services/ffi_service.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/utils/book_filters.dart';
 import 'package:bibliogenius/widgets/publisher_link.dart';
+import 'package:bibliogenius/widgets/status_label_pill.dart';
 
 import '../helpers/book_completion.dart';
 import '../helpers/mock_classes.dart';
@@ -280,6 +281,21 @@ void main() {
     await settle(tester);
 
     expect(find.widgetWithText(PublisherLink, 'Gallimard'), findsOneWidget);
+  });
+
+  // The cataloguing vocabulary describes a copy and the engine refuses it on
+  // a book: with inventory statuses on, the page shows no status pill rather
+  // than one that opens a picker whose every choice fails.
+  testWidgets('inventory statuses leave the status pill out', (tester) async {
+    copies.mockCopies = [_copy('c1', 'available')];
+    await tester.pumpWidget(harness(book(readingStatus: 'read')));
+    await settle(tester);
+    expect(find.byType(StatusLabelPill), findsOneWidget);
+
+    await theme.setInventoryStatusesEnabled(true);
+    await tester.pumpWidget(harness(book(readingStatus: '')));
+    await settle(tester);
+    expect(find.byType(StatusLabelPill), findsNothing);
   });
 
   testWidgets('an unread book offers to start reading, and only that', (

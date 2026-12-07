@@ -246,13 +246,9 @@ class _PremiumBookCardState extends State<PremiumBookCard>
         .read<ThemeProvider>()
         .inventoryStatusesEnabled;
     final pills = <Widget>[
-      if (hasReadingStatus(book.readingStatus))
+      if (showsReadingStatusPill(book.readingStatus, useInventoryStatuses))
         StatusLabelPill(
-          status: getStatusFromValue(
-            context,
-            book.readingStatus!,
-            useInventoryStatuses,
-          ),
+          status: getStatusFromValue(context, book.readingStatus!, false),
           label: TranslationService.translate(
             context,
             'reading_status_${book.readingStatus}',
@@ -262,7 +258,7 @@ class _PremiumBookCardState extends State<PremiumBookCard>
                   final picked = await showReadingStatusPicker(
                     context,
                     currentStatus: book.readingStatus,
-                    useInventoryStatuses: useInventoryStatuses,
+                    useInventoryStatuses: false,
                   );
                   if (picked != null && picked != book.readingStatus) {
                     widget.onStatusChanged!(picked);
@@ -738,7 +734,13 @@ class _PremiumBookCardState extends State<PremiumBookCard>
                       // Status Badge (tappable to edit). Steps left of the
                       // favorite ribbon when it holds the corner (ADR-064).
                       if (widget.showStatus &&
-                          hasReadingStatus(widget.book.readingStatus))
+                          showsReadingStatusPill(
+                            widget.book.readingStatus,
+                            Provider.of<ThemeProvider>(
+                              context,
+                              listen: false,
+                            ).inventoryStatusesEnabled,
+                          ))
                         Positioned(
                           top: 8,
                           right: widget.isFavorite
@@ -746,13 +748,10 @@ class _PremiumBookCardState extends State<PremiumBookCard>
                               : 8,
                           child: Builder(
                             builder: (context) {
-                              final useInventoryStatuses = context
-                                  .read<ThemeProvider>()
-                                  .inventoryStatusesEnabled;
                               final statusInfo = getStatusFromValue(
                                 context,
                                 widget.book.readingStatus!,
-                                useInventoryStatuses,
+                                false,
                               );
                               return StatusIconPill(
                                 status: statusInfo,
@@ -767,8 +766,7 @@ class _PremiumBookCardState extends State<PremiumBookCard>
                                               context,
                                               currentStatus:
                                                   widget.book.readingStatus,
-                                              useInventoryStatuses:
-                                                  useInventoryStatuses,
+                                              useInventoryStatuses: false,
                                             );
                                         if (picked != null &&
                                             picked !=

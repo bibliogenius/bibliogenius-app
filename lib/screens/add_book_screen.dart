@@ -189,8 +189,8 @@ class _AddBookScreenState extends State<AddBookScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Initialize _readingStatus with the right default for the current
-    // status mode (inventory cataloguing vs personal reading).
+    // Initialize _readingStatus with the default for the current status mode
+    // (none with inventory statuses on, `to_read` for personal reading).
     if (_readingStatus == null) {
       final themeProvider = Provider.of<ThemeProvider>(context, listen: false);
       _readingStatus = getDefaultStatus(themeProvider.inventoryStatusesEnabled);
@@ -1822,52 +1822,39 @@ class _AddBookScreenState extends State<AddBookScreen> {
 
               _buildSectionDivider(),
 
-              _buildLabel(
-                TranslationService.translate(context, 'status_label'),
-                helperText: TranslationService.translate(
-                  context,
-                  'status_helper',
+              // With inventory statuses on, the book takes no reading status
+              // (see `getDefaultStatus`): the section is left out rather than
+              // offering chips the engine would refuse.
+              if (!context.select<ThemeProvider, bool>(
+                (t) => t.inventoryStatusesEnabled,
+              )) ...[
+                _buildLabel(
+                  TranslationService.translate(context, 'status_label'),
+                  helperText: TranslationService.translate(
+                    context,
+                    'status_helper',
+                  ),
+                  icon: Icons.flag_outlined,
                 ),
-                icon: Icons.flag_outlined,
-              ),
-              Builder(
-                builder: (context) {
-                  final themeProvider = Provider.of<ThemeProvider>(
-                    context,
-                    listen: false,
-                  );
-                  final useInventoryStatuses =
-                      themeProvider.inventoryStatusesEnabled;
-                  final statusOptions = getStatusOptions(
-                    context,
-                    useInventoryStatuses,
-                  );
+                Builder(
+                  builder: (context) {
+                    final statusOptions = getStatusOptions(context, false);
 
-                  // Ensure current value is valid for this mode
-                  final validValue =
-                      statusOptions.any((s) => s.value == _readingStatus)
-                      ? _readingStatus
-                      : statusOptions.first.value;
-                  if (validValue != _readingStatus) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) setState(() => _readingStatus = validValue);
-                    });
-                  }
-
-                  // The absence of a status is a chip like any other: it is
-                  // what tells the reader why no chip is lit, and the book
-                  // sheet has always offered it.
-                  return Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: statusOptions.map((status) {
-                      final isActive = status.value == validValue;
-                      return _buildStatusChip(status, isActive);
-                    }).toList(),
-                  );
-                },
-              ),
-              _buildSectionDivider(),
+                    // The absence of a status is a chip like any other: it is
+                    // what tells the reader why no chip is lit, and the book
+                    // sheet has always offered it.
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: statusOptions.map((status) {
+                        final isActive = status.value == _readingStatus;
+                        return _buildStatusChip(status, isActive);
+                      }).toList(),
+                    );
+                  },
+                ),
+                _buildSectionDivider(),
+              ],
 
               // Genres: a closed list of suggestions that file the book on an
               // ordinary shelf under "Genre".

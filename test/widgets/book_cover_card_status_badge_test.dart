@@ -95,6 +95,16 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Envie de lire')), findsOneWidget);
   });
 
+  // The cataloguing vocabulary describes a copy and the engine refuses it on
+  // a book: with inventory statuses on, the cover wears no status pill rather
+  // than one that opens a picker whose every choice fails.
+  testWidgets('inventory statuses leave the status pill out', (tester) async {
+    await provider.setInventoryStatusesEnabled(true);
+    await pump(tester, width: 200, onStatusChanged: (_) {});
+
+    expect(find.byType(StatusIconPill), findsNothing);
+  });
+
   // With more room around it, the icon grows a little so it stays easy to
   // spot and to press.
   testWidgets('the icon is larger on a wide cover than on a narrow one', (

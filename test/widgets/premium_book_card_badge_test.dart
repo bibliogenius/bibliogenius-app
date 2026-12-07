@@ -121,6 +121,21 @@ void main() {
       expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     });
 
+    // The cataloguing vocabulary describes a copy and the engine refuses it
+    // on a book: with inventory statuses on, neither layout wears a status
+    // pill, where a tap opened a picker whose every choice failed.
+    for (final isHero in [true, false]) {
+      testWidgets('inventory statuses leave the status pill out '
+          '(hero: $isHero)', (tester) async {
+        await pump(tester, book(owned: true, status: 'read'), isHero: isHero);
+        expect(find.byIcon(Icons.check_circle), findsOneWidget);
+
+        await provider.setInventoryStatusesEnabled(true);
+        await pump(tester, book(owned: true, status: 'wanting'), isHero: isHero);
+        expect(find.byIcon(Icons.favorite_border), findsNothing);
+      });
+    }
+
     // Rule A1: the state must reach the screen reader, in natural casing.
     testWidgets('announces the state to the screen reader', (tester) async {
       final handle = tester.ensureSemantics();
