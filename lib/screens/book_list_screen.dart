@@ -2876,6 +2876,12 @@ class _BookListScreenState extends State<BookListScreen>
     if (!filed || !mounted) return;
     // No reload here: the flow notifies BookRefreshNotifier, which this
     // screen already listens to.
+    if (widget.startInSelection) {
+      // A page opened armed (the "to shelve" list) is there to file batch
+      // after batch: it stays armed, with nothing ticked, for the next one.
+      setState(() => _selectedIds = <String>{});
+      return;
+    }
     _exitSelection();
   }
 
