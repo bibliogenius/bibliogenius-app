@@ -13192,3 +13192,63 @@ msgstr "Automatic addition undone."
 #. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
 msgid "book_auto_added_undo_hint"
 msgstr "Undo the automatic addition"
+
+#. Update check - banner asking once whether the app may look for updates: title.
+msgid "update_check_ask_title"
+msgstr "Get notified of updates?"
+
+#. Update check - banner asking once: why updates matter, in one sentence. What the check does is said by the settings switch.
+msgid "update_check_ask_body"
+msgstr "Updates fix security flaws and incompatibilities."
+
+#. Update check - banner asking once: button that turns the check on.
+msgid "update_check_ask_accept"
+msgstr "Turn on"
+
+#. Update check - banner asking once: button that declines.
+msgid "update_check_ask_refuse"
+msgstr "No thanks"
+
+#. Update notice - a newer version is published. {version} is its number.
+msgid "update_available_text"
+msgstr "Version {version} is available. Updates fix security flaws and keep the app compatible with other devices."
+
+#. Update notice - the installed version is no longer supported. {version} is the latest version.
+msgid "update_unsupported_text"
+msgstr "This version is no longer supported: it lacks security fixes and may stop working with other devices. Please update to version {version}."
+
+#. Update notice - button opening the store or the download page.
+msgid "update_action"
+msgstr "Update"
+
+#. Settings, Advanced - switch for the update check: title.
+msgid "update_check_setting_title"
+msgstr "Check for updates"
+
+#. Settings, Advanced - switch for the update check: description.
+msgid "update_check_setting_desc"
+msgstr "Once a day, reads a public file on bibliogenius.org to tell you when a new version is out. Nothing from your library is sent."
+
+#. Update check - settings card that checks once on demand.
+msgid "update_check_now_title"
+msgstr "Check now"
+
+#. Update check - what the on-demand check does, shown before any result.
+msgid "update_check_now_desc"
+msgstr "Checks bibliogenius.org once, sending nothing from your library."
+
+#. Update check - result: the installed version is the latest.
+msgid "update_check_now_up_to_date"
+msgstr "You have the latest version."
+
+#. Update check - result: a newer version exists. {version} is the latest version.
+msgid "update_check_now_available"
+msgstr "Version {version} is available."
+
+#. Update check - result: the check could not be done (offline, site unreachable).
+msgid "update_check_now_failed"
+msgstr "Could not check. Check your connection and try again."
+
+#. Update check - banner asking once: link to the settings, where the check is described.
+msgid "update_check_ask_more"
+msgstr "Learn more"

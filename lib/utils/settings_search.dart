@@ -56,7 +56,8 @@ const Map<String, String> settingsSearchSynonyms = {
   'settings_notifications': 'notification notifications alerte alertes alert',
   'modules_group_advanced':
       'avance advanced mcp ia ai assistant claude journal log operations '
-      'developpeur developer experimental reinitialiser reset',
+      'developpeur developer experimental reinitialiser reset mise a jour '
+      'update updates',
   // The version line under Advanced, which has no i18n key.
   'app_version': 'version',
 };

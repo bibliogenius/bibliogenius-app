@@ -43,6 +43,11 @@ class FlashMessageDefinition {
   /// the condition still holds.
   final bool persistDismissal;
 
+  /// Called when the user closes the flash, for a definition that keeps
+  /// its own record of the dismissal (one that depends on what the flash
+  /// announced, for instance).
+  final VoidCallback? onDismissed;
+
   const FlashMessageDefinition({
     required this.key,
     required this.textKey,
@@ -55,6 +60,7 @@ class FlashMessageDefinition {
     this.icon,
     this.fullWidthContent = false,
     this.persistDismissal = true,
+    this.onDismissed,
   });
 }
 
@@ -181,6 +187,7 @@ class FlashMessageProvider extends ChangeNotifier {
     for (final def in _definitions) {
       if (def.key == key) {
         persist = def.persistDismissal;
+        def.onDismissed?.call();
         break;
       }
     }

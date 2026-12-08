@@ -20,6 +20,7 @@ import '../providers/book_refresh_notifier.dart';
 import '../providers/flash_message_provider.dart';
 import '../providers/notification_provider.dart';
 import '../providers/theme_provider.dart';
+import '../providers/update_check_provider.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/backup_prefs_whitelist.dart';
@@ -1058,6 +1059,7 @@ class BackupActions {
     final accountSync = context.read<AccountSyncProvider>();
     final themeProvider = context.read<ThemeProvider>();
     final flashProvider = context.read<FlashMessageProvider>();
+    final updateCheck = context.read<UpdateCheckProvider>();
     final notificationProvider = context.read<NotificationProvider>();
     final refreshNotifier = context.read<BookRefreshNotifier>();
     final messenger = ScaffoldMessenger.of(context);
@@ -1074,6 +1076,9 @@ class BackupActions {
       await themeProvider.resetSetup();
 
       flashProvider.reset();
+      // The preferences are gone, the update-check consent with them: read
+      // them again so nothing is fetched on a choice that no longer exists.
+      await updateCheck.load();
       notificationProvider.clearAll();
 
       await MdnsService.stop();

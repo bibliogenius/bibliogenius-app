@@ -13170,3 +13170,63 @@ msgstr "Aggiunta automatica annullata."
 #. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
 msgid "book_auto_added_undo_hint"
 msgstr "Annulla l'aggiunta automatica"
+
+#. Update check - banner asking once whether the app may look for updates: title.
+msgid "update_check_ask_title"
+msgstr "Ricevere un avviso per gli aggiornamenti?"
+
+#. Update check - banner asking once: why updates matter, in one sentence. What the check does is said by the settings switch.
+msgid "update_check_ask_body"
+msgstr "Gli aggiornamenti correggono falle di sicurezza e incompatibilità."
+
+#. Update check - banner asking once: button that turns the check on.
+msgid "update_check_ask_accept"
+msgstr "Attiva"
+
+#. Update check - banner asking once: button that declines.
+msgid "update_check_ask_refuse"
+msgstr "No, grazie"
+
+#. Update notice - a newer version is published. {version} is its number.
+msgid "update_available_text"
+msgstr "La versione {version} è disponibile. Gli aggiornamenti correggono falle di sicurezza e mantengono l'app compatibile con gli altri dispositivi."
+
+#. Update notice - the installed version is no longer supported. {version} is the latest version.
+msgid "update_unsupported_text"
+msgstr "Questa versione non è più supportata: le mancano correzioni di sicurezza e potrebbe smettere di funzionare con gli altri dispositivi. Passa alla versione {version}."
+
+#. Update notice - button opening the store or the download page.
+msgid "update_action"
+msgstr "Aggiorna"
+
+#. Settings, Advanced - switch for the update check: title.
+msgid "update_check_setting_title"
+msgstr "Controlla gli aggiornamenti"
+
+#. Settings, Advanced - switch for the update check: description.
+msgid "update_check_setting_desc"
+msgstr "Una volta al giorno, legge un file pubblico su bibliogenius.org per avvisarti quando esce una nuova versione. Nulla della tua biblioteca viene inviato."
+
+#. Update check - settings card that checks once on demand.
+msgid "update_check_now_title"
+msgstr "Controlla ora"
+
+#. Update check - what the on-demand check does, shown before any result.
+msgid "update_check_now_desc"
+msgstr "Consulta bibliogenius.org una sola volta, senza inviare nulla della tua biblioteca."
+
+#. Update check - result: the installed version is the latest.
+msgid "update_check_now_up_to_date"
+msgstr "Hai l'ultima versione."
+
+#. Update check - result: a newer version exists. {version} is the latest version.
+msgid "update_check_now_available"
+msgstr "La versione {version} è disponibile."
+
+#. Update check - result: the check could not be done (offline, site unreachable).
+msgid "update_check_now_failed"
+msgstr "Controllo non riuscito. Verifica la connessione e riprova."
+
+#. Update check - banner asking once: link to the settings, where the check is described.
+msgid "update_check_ask_more"
+msgstr "Scopri di più"

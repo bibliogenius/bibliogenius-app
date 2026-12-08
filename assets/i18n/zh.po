@@ -13186,3 +13186,63 @@ msgstr "已撤销自动添加。"
 #. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
 msgid "book_auto_added_undo_hint"
 msgstr "撤销自动添加"
+
+#. Update check - banner asking once whether the app may look for updates: title.
+msgid "update_check_ask_title"
+msgstr "接收更新通知？"
+
+#. Update check - banner asking once: why updates matter, in one sentence. What the check does is said by the settings switch.
+msgid "update_check_ask_body"
+msgstr "更新可修复安全漏洞和不兼容问题。"
+
+#. Update check - banner asking once: button that turns the check on.
+msgid "update_check_ask_accept"
+msgstr "开启"
+
+#. Update check - banner asking once: button that declines.
+msgid "update_check_ask_refuse"
+msgstr "不用了"
+
+#. Update notice - a newer version is published. {version} is its number.
+msgid "update_available_text"
+msgstr "版本 {version} 已发布。更新可修复安全漏洞，并保持应用与其他设备兼容。"
+
+#. Update notice - the installed version is no longer supported. {version} is the latest version.
+msgid "update_unsupported_text"
+msgstr "此版本已不再受支持：它缺少安全修复，可能无法再与其他设备配合使用。请更新到版本 {version}。"
+
+#. Update notice - button opening the store or the download page.
+msgid "update_action"
+msgstr "更新"
+
+#. Settings, Advanced - switch for the update check: title.
+msgid "update_check_setting_title"
+msgstr "检查更新"
+
+#. Settings, Advanced - switch for the update check: description.
+msgid "update_check_setting_desc"
+msgstr "每天读取一次 bibliogenius.org 上的公开文件，以便在新版本发布时通知您。不会发送您书库中的任何内容。"
+
+#. Update check - settings card that checks once on demand.
+msgid "update_check_now_title"
+msgstr "立即检查"
+
+#. Update check - what the on-demand check does, shown before any result.
+msgid "update_check_now_desc"
+msgstr "仅查看一次 bibliogenius.org，不会发送您书库中的任何内容。"
+
+#. Update check - result: the installed version is the latest.
+msgid "update_check_now_up_to_date"
+msgstr "您使用的是最新版本。"
+
+#. Update check - result: a newer version exists. {version} is the latest version.
+msgid "update_check_now_available"
+msgstr "版本 {version} 现已可用。"
+
+#. Update check - result: the check could not be done (offline, site unreachable).
+msgid "update_check_now_failed"
+msgstr "无法检查。请检查网络连接后重试。"
+
+#. Update check - banner asking once: link to the settings, where the check is described.
+msgid "update_check_ask_more"
+msgstr "了解更多"

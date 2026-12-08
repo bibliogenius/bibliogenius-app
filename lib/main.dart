@@ -122,6 +122,7 @@ import 'providers/household_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/sort_preference_provider.dart';
 import 'providers/ownership_preference_provider.dart';
+import 'providers/update_check_provider.dart';
 import 'package:app_links/app_links.dart';
 
 import 'services/wizard_service.dart';
@@ -135,6 +136,7 @@ import 'package:flutter/gestures.dart';
 import 'screens/collection/collection_detail_screen.dart';
 import 'models/collection.dart';
 import 'widgets/online_services_consent_dialog.dart';
+import 'widgets/update_check_flashes.dart';
 
 /// Lets a mouse drag scroll lists on desktop, on top of the SDK's default
 /// drag devices.
@@ -936,6 +938,9 @@ class MyApp extends StatelessWidget {
         Provider<CoverEnrichmentCoordinator>.value(value: coverEnrichment),
         ChangeNotifierProvider<FlashMessageProvider>(
           create: (_) => FlashMessageProvider(),
+        ),
+        ChangeNotifierProvider<UpdateCheckProvider>(
+          create: (_) => UpdateCheckProvider(),
         ),
         // Readers of the account (FFI only; the load leaves the list empty
         // elsewhere). Loaded at start so the "pick your reader" flash can
@@ -1754,6 +1759,12 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
         listen: false,
       );
 
+      // The update question goes first: while it waits for an answer, the
+      // two welcome banners below stay out, so they never pile up with it.
+      bool updateQuestionPending(BuildContext ctx) =>
+          !flashProvider.isDismissed(kUpdateCheckAskFlashKey) &&
+          ctx.select<UpdateCheckProvider, bool>((updates) => updates.shouldAsk);
+
       // Flash A: Inline library name editor
       // Only shown after the user has added at least one book
       flashProvider.register(
@@ -1764,6 +1775,7 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
           fullWidthContent: true,
           condition: (ctx) {
             if (!flashProvider.hasBooks) return false;
+            if (updateQuestionPending(ctx)) return false;
             final tp = Provider.of<ThemeProvider>(ctx, listen: false);
             return !tp.libraryNameCustomized;
           },
@@ -1783,6 +1795,7 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
           fullWidthContent: true,
           condition: (ctx) {
             if (!flashProvider.hasBooks) return false;
+            if (updateQuestionPending(ctx)) return false;
             // Show when Flash A is done: either explicitly dismissed,
             // or its purpose already fulfilled (name was customized externally)
             if (flashProvider.isDismissed('flash_customize_library_name')) {
@@ -1885,6 +1898,44 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
           contentBuilder: (ctx, dismiss) => const OnlineServicesNotice(),
         ),
       );
+
+      // App updates. Asked once: nothing is fetched until the user says
+      // yes, and the switch stays in the advanced settings either way.
+      final updateCheck = Provider.of<UpdateCheckProvider>(
+        context,
+        listen: false,
+      );
+      flashProvider.register(
+        FlashMessageDefinition(
+          key: kUpdateCheckAskFlashKey,
+          textKey: 'update_check_ask_title',
+          icon: Icons.system_update_alt_outlined,
+          // Watched on purpose: the choice is read after startup, and the
+          // flash bar only rebuilds for providers it depends on.
+          condition: (ctx) => ctx.select<UpdateCheckProvider, bool>(
+            (updates) => updates.shouldAsk,
+          ),
+          excludedRoutes: ['/onboarding'],
+          contentBuilder: (ctx, dismiss) => const UpdateCheckAsk(),
+        ),
+      );
+      // Closing it is remembered by the provider, per announced version;
+      // an unsupported version comes back at the next launch.
+      flashProvider.register(
+        FlashMessageDefinition(
+          key: kUpdateAvailableFlashKey,
+          textKey: 'update_available_text',
+          icon: Icons.system_update_alt_outlined,
+          persistDismissal: false,
+          onDismissed: updateCheck.dismissNotice,
+          condition: (ctx) => ctx.select<UpdateCheckProvider, bool>(
+            (updates) => updates.noticeVisible,
+          ),
+          excludedRoutes: ['/onboarding'],
+          contentBuilder: (ctx, dismiss) => const UpdateAvailableNotice(),
+        ),
+      );
+      updateCheck.load().then((_) => updateCheck.checkIfDue());
 
       flashProvider.loadDismissedFlags();
 
@@ -2038,6 +2089,14 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
           debugPrint('Server unavailable after app resume');
         }
       });
+
+      // An app left open for days still learns about an update (at most
+      // one request a day, and only when the user allowed the check).
+      try {
+        context.read<UpdateCheckProvider>().checkIfDue();
+      } catch (e) {
+        debugPrint('Update check on resume skipped: $e');
+      }
 
       // Push catalog to hub if books changed since last sync
       try {

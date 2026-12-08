@@ -9,6 +9,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../../services/api_service.dart';
 import '../../services/translation_service.dart';
 import '../../providers/theme_provider.dart';
+import '../../providers/update_check_provider.dart';
+import '../../widgets/update_check_now_tile.dart';
 import '../../utils/app_constants.dart';
 import '../../utils/backup_actions.dart';
 import 'settings_scope.dart';
@@ -27,10 +29,33 @@ class AdvancedSettingsSection extends StatefulWidget {
 class _AdvancedSettingsSectionState extends State<AdvancedSettingsSection> {
   String _appVersion = '';
 
+  /// The update card, scrolled into view when the page is opened for it
+  /// (`/settings/advanced?anchor=updates`).
+  final _updatesCardKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     _initPackageInfo();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToAnchor());
+  }
+
+  void _scrollToAnchor() {
+    if (!mounted) return;
+    String? anchor;
+    try {
+      anchor = GoRouterState.of(context).uri.queryParameters['anchor'];
+    } catch (_) {
+      // Built outside a route (the section list, a test): no anchor.
+      return;
+    }
+    final card = _updatesCardKey.currentContext;
+    if (anchor != 'updates' || card == null) return;
+    Scrollable.ensureVisible(
+      card,
+      alignment: 0.1,
+      duration: const Duration(milliseconds: 300),
+    );
   }
 
   Future<void> _initPackageInfo() async {
@@ -61,6 +86,10 @@ class _AdvancedSettingsSectionState extends State<AdvancedSettingsSection> {
           'mcp_description',
           'module_operation_log_viewer',
           'module_operation_log_desc',
+          'update_check_setting_title',
+          'update_check_setting_desc',
+          'update_check_now_title',
+          'update_check_now_desc',
           'enable_taxonomy',
           'enable_taxonomy_desc',
           'system_reset_title',
@@ -136,6 +165,46 @@ class _AdvancedSettingsSectionState extends State<AdvancedSettingsSection> {
                   );
                 }
               },
+            ),
+          ),
+        // On every platform that has something to update: the answer given
+        // to the question asked once can be changed here at any time.
+        // One card for both: the daily check and the check on demand are two
+        // ways to the same answer.
+        if (defaultAppUpdatePlatform() != null &&
+            settingsMatches(context, [
+              'update_check_setting_title',
+              'update_check_setting_desc',
+              'update_check_now_title',
+              'update_check_now_desc',
+            ]))
+          Card(
+            key: _updatesCardKey,
+            margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(
+              children: [
+                Consumer<UpdateCheckProvider>(
+                  builder: (context, updates, _) => SwitchListTile(
+                    secondary: const Icon(Icons.system_update_alt_outlined),
+                    title: Text(
+                      TranslationService.translate(
+                        context,
+                        'update_check_setting_title',
+                      ),
+                    ),
+                    subtitle: Text(
+                      TranslationService.translate(
+                        context,
+                        'update_check_setting_desc',
+                      ),
+                    ),
+                    value: updates.isEnabled,
+                    onChanged: updates.setEnabled,
+                  ),
+                ),
+                const Divider(height: 1),
+                const UpdateCheckNowTile(),
+              ],
             ),
           ),
         if (showVersion)

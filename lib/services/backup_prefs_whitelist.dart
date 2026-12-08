@@ -266,6 +266,13 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   // Names the registration of THIS device still to delete on the hub.
   'online_services_removal_pending', // OnlineServicesConsent.removalPendingPrefKey
   'online_services_removal_unconfirmed', // OnlineServicesConsent.removalUnconfirmedPrefKey
+  // Whether this device may look for app updates is asked per device, like
+  // the consent above; the rest is what its own last check found.
+  'update_check_choice', // UpdateCheckProvider.choicePrefKey
+  'update_check_last_at', // UpdateCheckProvider.lastCheckedPrefKey
+  'update_check_latest', // UpdateCheckProvider.latestPrefKey
+  'update_check_min_supported', // UpdateCheckProvider.minSupportedPrefKey
+  'update_check_dismissed_version', // UpdateCheckProvider.dismissedVersionPrefKey
 };
 
 /// Encode the user-meaningful subset of the caller's preferences store

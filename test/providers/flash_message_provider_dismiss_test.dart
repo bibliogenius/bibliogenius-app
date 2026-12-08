@@ -31,7 +31,9 @@ void main() {
 
   test('persistDismissal: false hides for the session only', () async {
     final provider = FlashMessageProvider();
-    provider.register(_definition('flash_port_conflict', persistDismissal: false));
+    provider.register(
+      _definition('flash_port_conflict', persistDismissal: false),
+    );
 
     await provider.dismiss('flash_port_conflict');
 
@@ -48,5 +50,25 @@ void main() {
     );
     await nextLaunch.loadDismissedFlags();
     expect(nextLaunch.isDismissed('flash_port_conflict'), isFalse);
+  });
+
+  test('onDismissed lets a definition keep its own record', () async {
+    final provider = FlashMessageProvider();
+    var closed = 0;
+    provider.register(
+      FlashMessageDefinition(
+        key: 'flash_update_available',
+        textKey: 'flash_update_available',
+        condition: (_) => true,
+        persistDismissal: false,
+        onDismissed: () => closed++,
+      ),
+    );
+
+    await provider.dismiss('flash_update_available');
+
+    expect(closed, 1);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('flash_update_available_dismissed'), isNull);
   });
 }

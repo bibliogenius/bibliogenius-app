@@ -13186,3 +13186,63 @@ msgstr "自動追加を元に戻しました。"
 #. Book page - spoken name of the Undo button under an automatically added summary (screen readers only).
 msgid "book_auto_added_undo_hint"
 msgstr "自動追加を元に戻す"
+
+#. Update check - banner asking once whether the app may look for updates: title.
+msgid "update_check_ask_title"
+msgstr "アップデートの通知を受け取りますか？"
+
+#. Update check - banner asking once: why updates matter, in one sentence. What the check does is said by the settings switch.
+msgid "update_check_ask_body"
+msgstr "アップデートはセキュリティ上の欠陥と非互換性を修正します。"
+
+#. Update check - banner asking once: button that turns the check on.
+msgid "update_check_ask_accept"
+msgstr "有効にする"
+
+#. Update check - banner asking once: button that declines.
+msgid "update_check_ask_refuse"
+msgstr "いいえ"
+
+#. Update notice - a newer version is published. {version} is its number.
+msgid "update_available_text"
+msgstr "バージョン {version} が利用可能です。アップデートはセキュリティ上の欠陥を修正し、他の端末との互換性を保ちます。"
+
+#. Update notice - the installed version is no longer supported. {version} is the latest version.
+msgid "update_unsupported_text"
+msgstr "このバージョンはサポートが終了しました。セキュリティ修正が含まれておらず、他の端末と連携できなくなる可能性があります。バージョン {version} に更新してください。"
+
+#. Update notice - button opening the store or the download page.
+msgid "update_action"
+msgstr "更新する"
+
+#. Settings, Advanced - switch for the update check: title.
+msgid "update_check_setting_title"
+msgstr "アップデートを確認"
+
+#. Settings, Advanced - switch for the update check: description.
+msgid "update_check_setting_desc"
+msgstr "新しいバージョンが出たときにお知らせするため、1日1回 bibliogenius.org の公開ファイルを読み込みます。ライブラリの内容は一切送信されません。"
+
+#. Update check - settings card that checks once on demand.
+msgid "update_check_now_title"
+msgstr "今すぐ確認"
+
+#. Update check - what the on-demand check does, shown before any result.
+msgid "update_check_now_desc"
+msgstr "bibliogenius.org を1回だけ確認します。ライブラリの内容は一切送信しません。"
+
+#. Update check - result: the installed version is the latest.
+msgid "update_check_now_up_to_date"
+msgstr "最新バージョンをお使いです。"
+
+#. Update check - result: a newer version exists. {version} is the latest version.
+msgid "update_check_now_available"
+msgstr "バージョン {version} が利用可能です。"
+
+#. Update check - result: the check could not be done (offline, site unreachable).
+msgid "update_check_now_failed"
+msgstr "確認できませんでした。接続を確認して、もう一度お試しください。"
+
+#. Update check - banner asking once: link to the settings, where the check is described.
+msgid "update_check_ask_more"
+msgstr "詳しく見る"

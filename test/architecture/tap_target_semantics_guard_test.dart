@@ -84,6 +84,7 @@ import 'package:bibliogenius/providers/pending_peers_provider.dart';
 import 'package:bibliogenius/providers/recommendation_provider.dart';
 import 'package:bibliogenius/providers/sort_preference_provider.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
+import 'package:bibliogenius/providers/update_check_provider.dart';
 import 'package:bibliogenius/screens/add_book_screen.dart';
 import 'package:bibliogenius/theme/app_design.dart';
 import 'package:bibliogenius/screens/book_list_screen.dart';
@@ -741,6 +742,10 @@ class _Harness {
         ),
         ChangeNotifierProvider<BackupSchedulerService>.value(value: backups),
         ChangeNotifierProvider<SettingsData>(create: (_) => SettingsData()),
+        // Never reaches the network: the choice is unset in these tests.
+        ChangeNotifierProvider<UpdateCheckProvider>(
+          create: (_) => UpdateCheckProvider(fetchManifest: () async => null),
+        ),
       ],
       child: MaterialApp.router(routerConfig: router),
     );

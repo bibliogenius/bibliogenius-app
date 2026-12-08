@@ -103,6 +103,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       case 'backup':
         _showBackupSheet(context);
+      case 'updates':
+        // A section page is only reachable through this list, which loads
+        // what the sections share.
+        context.push('/settings/advanced?anchor=updates');
       case 'language':
         _showCapabilitySheet(
           context,

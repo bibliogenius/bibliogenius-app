@@ -33,6 +33,7 @@ import 'package:bibliogenius/providers/hub_directory_provider.dart';
 import 'package:bibliogenius/providers/notification_provider.dart';
 import 'package:bibliogenius/providers/ownership_preference_provider.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
+import 'package:bibliogenius/providers/update_check_provider.dart';
 import 'package:bibliogenius/screens/settings/settings_scope.dart';
 import 'package:bibliogenius/screens/settings/settings_section_screen.dart';
 import 'package:bibliogenius/screens/settings/settings_sections.dart';
@@ -258,6 +259,10 @@ Future<ThemeProvider> _pumpSettings(
           create: (_) => FlashMessageProvider(),
         ),
         ChangeNotifierProvider<SettingsData>(create: (_) => SettingsData()),
+        // Never reaches the network: the choice is unset in these tests.
+        ChangeNotifierProvider<UpdateCheckProvider>(
+          create: (_) => UpdateCheckProvider(fetchManifest: () async => null),
+        ),
         ChangeNotifierProvider<BackupSchedulerService>(
           create: (_) => BackupSchedulerService(
             prefs: prefs,
@@ -649,6 +654,8 @@ void main() {
       ('settings_account_devices_title', 'account_share_access_title'),
       ('modules_group_advanced', 'mcp_integration'),
       ('modules_group_advanced', 'system_reset_title'),
+      ('modules_group_advanced', 'update_check_setting_title'),
+      ('modules_group_advanced', 'update_check_now_title'),
     ]) {
       testWidgets('$settingKey sits in $sectionKey', (tester) async {
         await _pumpSettings(tester);
