@@ -1987,101 +1987,17 @@ msgstr "Статистика"
 msgid "feature_track"
 msgstr "Следене на заеми"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "Автоматично събрана информация:"
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "Използвате бета версия. Вашите отзиви ни помагат да се подобряваме!"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "Копирано в клипборда"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "Копиране"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "Опишете какво се е случило..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "Описание"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "Моля, въведете описание"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "Не може да се отвори GitHub"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "Неуспешно изпращане на отзив"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "Отваряне на GitHub проблем"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "GitHub е отворен в браузъра"
-
-#. Share
-msgid "feedback_share"
-msgstr "Споделяне"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "Опишете какво бихте искали..."
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "Предложено решение"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. Отидете на...\\n2. Кликнете върху..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "Стъпки за възпроизвеждане"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "Изпращане на отзив"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "Благодаря! Проблемът е създаден"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "Докладване на отзив"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "Кратко резюме на проблема"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "Заглавие"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "Моля, въведете заглавие"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "Грешка"
+msgstr "Проблем"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "Функция"
+msgstr "Идея"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -10246,7 +10162,6 @@ msgstr "{n} празни полета за попълване"
 msgid "completeness_empty_fields_field"
 msgstr "{n} книги без {field}"
 
-
 msgid "completeness_last_run_done"
 msgstr "Последно изпълнение: {filled} обогатени книги, {skipped} без нови данни, {errored} грешки."
 
@@ -10412,7 +10327,6 @@ msgstr "Корица може да дойде само от източник, к
 msgid "completeness_scope_all_done"
 msgstr "Няма книга за автоматично допълване в този филтър ({field})."
 
-
 #. --- Design refinement: library view modes ---
 #. Library view mode: cover grid
 msgid "view_mode_cover_grid"
@@ -10421,7 +10335,6 @@ msgstr "Изглед в мрежа"
 #. Library view mode: bookshelf spines
 msgid "view_mode_spine_shelf"
 msgstr "Изглед на рафт"
-
 
 #. --- Account sync: remove/soft-revoke a device ---
 #. Label above the account email on the sync screen
@@ -10441,7 +10354,6 @@ msgstr "„{name}“ ще спре да се синхронизира с ваш�
 
 msgid "account_sync_remove_device_error"
 msgstr "Устройството не можа да бъде премахнато. Проверете връзката си и опитайте отново."
-
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
@@ -10721,7 +10633,6 @@ msgstr "Показване на тайната фраза"
 
 msgid "account_sync_hide_passphrase"
 msgstr "Скриване на тайната фраза"
-
 
 #. Badge on a book the user has read or borrowed but does not own.
 msgid "not_owned"
@@ -11198,7 +11109,6 @@ msgstr "Приемани формати"
 msgid "import_supported_formats_detail"
 msgstr "• файл .bibliogenius.yml, както го изпраща „Споделяне“\n• файл .yaml или .yml\n• списък, поставен от клипборда"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -11289,7 +11199,6 @@ msgstr "{title} от {contributor}"
 msgid "import_file_too_large"
 msgstr "Този файл е твърде голям, за да е списък за четене."
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -11365,7 +11274,6 @@ msgstr "Кажете ми и какво бихте искали да заеме�
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "Благодаря предварително,"
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11820,7 +11728,6 @@ msgstr "Име"
 #. Snackbar when a sale cannot be recorded for lack of contacts.
 msgid "no_contacts"
 msgstr "Все още няма контакти"
-
 
 #. Dismiss button of a confirmation dialog.
 msgid "ok"
@@ -13241,3 +13148,55 @@ msgstr "Проверката не е възможна. Проверете връ
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "Научете повече"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "Приложението подготвя имейл до екипа на BiblioGenius. Вие го допълвате и изпращате от пощенското си приложение: нищо не се изпраща без вас."
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "Текст на имейла"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius: сигнал за проблем"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius: идея"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "Версия: {version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "Система: {system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "Език: {language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "Опишете проблема:"
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "Опишете идеята си:"
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "Напишете имейла"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "Не се отвори пощенско приложение. Пишете на този адрес:"
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "Копирайте адреса и текста"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "Адресът и текстът са копирани"

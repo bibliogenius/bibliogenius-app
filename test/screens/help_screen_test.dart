@@ -1,6 +1,7 @@
 import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/rendering.dart' show SemanticsData;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,6 +14,7 @@ import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/screens/help_screen.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/utils/accessible_color.dart';
+import 'package:bibliogenius/utils/support_mail.dart';
 
 /// The help screen as a screen reader and a keyboard meet it: section titles
 /// are headings, every card says it is a button, the FAQ entries say whether
@@ -32,6 +34,11 @@ const _catalogue = {
     'help_import_app': 'Import from another app',
     'help_online_docs': 'Online guides',
     'open_in_browser': 'Open in browser',
+    'help_contact_subject': 'BiblioGenius Contact',
+    'support_mail_no_app': 'No mail app opened. Write to this address:',
+    'support_mail_copy': 'Copy the address and the text',
+    'support_mail_copied': 'Address and text copied',
+    'close': 'Close',
   },
 };
 
@@ -47,7 +54,7 @@ void main() {
 
   tearDown(() => TranslationService.setPoTranslationsForTest({}));
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(WidgetTester tester, {UriLauncher? mailLauncher}) async {
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -63,7 +70,14 @@ void main() {
         ],
         child: MaterialApp.router(
           routerConfig: GoRouter(
-            routes: [GoRoute(path: '/', builder: (_, _) => const HelpScreen())],
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (_, _) => mailLauncher == null
+                    ? const HelpScreen()
+                    : HelpScreen(mailLauncher: mailLauncher),
+              ),
+            ],
           ),
         ),
       ),
@@ -186,5 +200,44 @@ void main() {
     ]) {
       expectReadable(label);
     }
+  });
+
+  testWidgets('contact us without a mail app shows the address to copy', (
+    tester,
+  ) async {
+    final launched = <Uri>[];
+    String? clipboard;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String?;
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await pump(
+      tester,
+      mailLauncher: (uri) async {
+        launched.add(uri);
+        return false;
+      },
+    );
+    await scrollToQuickActions(tester);
+    await tester.tap(find.text('Contact us'));
+    await tester.pumpAndSettle();
+
+    expect(launched.single.path, supportEmail);
+    expect(launched.single.query, 'subject=BiblioGenius%20Contact');
+    expect(find.text(supportEmail), findsOneWidget);
+
+    await tester.tap(find.text('Copy the address and the text'));
+    await tester.pumpAndSettle();
+    expect(clipboard, '$supportEmail\n\nBiblioGenius Contact');
+    expect(find.text('Address and text copied'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 }

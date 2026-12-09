@@ -1392,9 +1392,6 @@ msgstr "Tomar una foto"
 msgid "cover_take_photo_tooltip"
 msgstr "Fotografiar la portada"
 
-
-
-
 #. Use
 msgid "cover_use_button"
 msgstr "Usar esta portada"
@@ -2150,101 +2147,17 @@ msgstr "Estadísticas"
 msgid "feature_track"
 msgstr "Seguimiento"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "Información recopilada automáticamente"
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "Aviso beta"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "Copiado al portapapeles"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "Copiar"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "Describa el problema o la sugerencia..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "Descripción"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "La descripción es obligatoria"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "Error al abrir"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "Error al enviar comentarios"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "Abrir en GitHub"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "Abierto en GitHub"
-
-#. Share
-msgid "feedback_share"
-msgstr "Compartir comentarios"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "¿Tiene alguna sugerencia de solución?"
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "Solución propuesta"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. Ir a...\\n2. Hacer clic en..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "Pasos para reproducir"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "Enviar"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "Comentarios enviados con éxito"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "Comentarios"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "Resumen breve del problema"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "Título"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "El título es obligatorio"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "Error"
+msgstr "Problema"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "Sugerencia"
+msgstr "Idea"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -3926,7 +3839,6 @@ msgstr "Formatos digitales"
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
 msgstr "Gestiona ebooks y audiolibros"
-
 
 #. Gamification
 msgid "module_gamification"
@@ -5635,7 +5547,6 @@ msgstr "Cuándo empezaste este libro"
 #. Started Reading
 msgid "started_reading_label"
 msgstr "Empezado a leer"
-
 
 #. Avg. Completion
 msgid "stat_avg_collection_completion"
@@ -8659,7 +8570,6 @@ msgstr "Paginas leidas"
 msgid "total_pages_read_desc"
 msgstr "Total de paginas de los libros terminados"
 
-
 #. Add a note placeholder
 msgid "add_note_placeholder"
 msgstr "Agregar una nota..."
@@ -8739,7 +8649,6 @@ msgstr "Duracion por defecto"
 #. Per-book loan duration description
 msgid "loan_duration_per_book_desc"
 msgstr "Permite definir una duracion de prestamo diferente para cada libro"
-
 
 #. Label for the reminder days stepper (how many days before due date to send a first alert)
 msgid "loan_reminder_days_label"
@@ -10090,7 +9999,6 @@ msgstr "Exportar ahora"
 msgid "auto_backup_clone_nudge_snooze"
 msgstr "Más tarde"
 
-
 msgid "monthly_progress_empty"
 msgstr "Aún no se han terminado libros en los últimos 12 meses."
 
@@ -10123,7 +10031,6 @@ msgstr "{n} campos vacíos por rellenar"
 
 msgid "completeness_empty_fields_field"
 msgstr "{n} libros sin {field}"
-
 
 msgid "completeness_last_run_done"
 msgstr "Última ejecución: {filled} libros enriquecidos, {skipped} sin datos nuevos, {errored} errores."
@@ -10290,7 +10197,6 @@ msgstr "Una portada solo puede venir de una fuente que la publique. Las que siga
 msgid "completeness_scope_all_done"
 msgstr "Ningún libro que completar automáticamente en este filtro ({field})."
 
-
 #. --- Account sync: remove/soft-revoke a device ---
 #. Label above the account email on the sync screen
 msgid "account_sync_signed_in_label"
@@ -10309,7 +10215,6 @@ msgstr "«{name}» dejará de sincronizarse con tu biblioteca. Conserva los dato
 
 msgid "account_sync_remove_device_error"
 msgstr "No se pudo quitar el dispositivo. Comprueba tu conexión e inténtalo de nuevo."
-
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
@@ -10589,7 +10494,6 @@ msgstr "Mostrar la frase de contraseña"
 
 msgid "account_sync_hide_passphrase"
 msgstr "Ocultar la frase de contraseña"
-
 
 #. Badge on a book the user has read or borrowed but does not own.
 msgid "not_owned"
@@ -11066,7 +10970,6 @@ msgstr "Formatos aceptados"
 msgid "import_supported_formats_detail"
 msgstr "• un archivo .bibliogenius.yml, tal como lo envía «Compartir»\n• un archivo .yaml o .yml\n• una lista pegada desde el portapapeles"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -11157,7 +11060,6 @@ msgstr "{title} de {contributor}"
 msgid "import_file_too_large"
 msgstr "Este archivo es demasiado grande para ser una lista de lectura."
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -11233,7 +11135,6 @@ msgstr "Y dime qué te gustaría tomar prestado de mis estanterías a cambio."
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "Gracias de antemano,"
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11688,7 +11589,6 @@ msgstr "Nombre"
 #. Snackbar when a sale cannot be recorded for lack of contacts.
 msgid "no_contacts"
 msgstr "Sin contactos"
-
 
 #. Dismiss button of a confirmation dialog.
 msgid "ok"
@@ -13109,3 +13009,55 @@ msgstr "No se pudo comprobar. Revisa tu conexión e inténtalo de nuevo."
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "Más información"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "La app prepara un correo para el equipo de BiblioGenius. Lo completas y lo envías desde tu aplicación de correo: nada sale sin ti."
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "Texto del correo"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius: informe de un problema"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius: una idea"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "Versión: {version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "Sistema: {system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "Idioma: {language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "Describe el problema:"
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "Describe tu idea:"
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "Escribir el correo"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "No se abrió ninguna aplicación de correo. Escribe a esta dirección:"
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "Copiar la dirección y el texto"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "Dirección y texto copiados"

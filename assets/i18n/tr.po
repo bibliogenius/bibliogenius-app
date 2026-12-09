@@ -2043,101 +2043,17 @@ msgstr "İstatistikler"
 msgid "feature_track"
 msgstr "Ödünç Takibi"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "Otomatik toplanan bilgiler:"
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "Bir beta sürümü kullanıyorsunuz. Geri bildiriminiz gelişmemize yardımcı olur!"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "Panoya kopyalandı"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "Kopyala"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "Ne olduğunu açıklayın..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "Açıklama"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "Lütfen bir açıklama girin"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "GitHub açılamadı"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "Geri bildirim gönderilemedi"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "GitHub Sorunu Aç"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "GitHub tarayıcıda açıldı"
-
-#. Share
-msgid "feedback_share"
-msgstr "Paylaş"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "Nasıl olmasını istediğinizi açıklayın..."
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "Önerilen çözüm"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. Şuraya git...\n2. Şuna tıkla..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "Yeniden oluşturma adımları"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "Geri Bildirimi Gönder"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "Teşekkürler! Sorun oluşturuldu"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "Geri Bildirim Bildir"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "Sorunun kısa bir özeti"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "Başlık"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "Lütfen bir başlık girin"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "Hata"
+msgstr "Sorun"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "Özellik"
+msgstr "Fikir"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -3767,7 +3683,6 @@ msgstr "Formatlar"
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
 msgstr "Fiziksel ve dijital formatları yönetme desteğini etkinleştirin."
-
 
 #. Gamification
 msgid "module_gamification"
@@ -6040,7 +5955,6 @@ msgstr "Okuma durumu"
 #. Quick actions button (short label for mobile)
 msgid "quick_actions_short"
 msgstr "İşlemler"
-
 
 #. Default library name with device name (e.g. "Library of iPhone")
 msgid "library_of_device"
@@ -10246,7 +10160,6 @@ msgstr "Doldurulacak {n} boş alan"
 msgid "completeness_empty_fields_field"
 msgstr "{field} olmayan {n} kitap"
 
-
 msgid "completeness_last_run_done"
 msgstr "Son çalıştırma: {filled} kitap zenginleştirildi, {skipped} yeni veri yok, {errored} hata."
 
@@ -10412,7 +10325,6 @@ msgstr "Kapak yalnızca onu yayımlayan bir kaynaktan gelebilir. İşlemden sonr
 msgid "completeness_scope_all_done"
 msgstr "Bu filtrede ({field}) otomatik olarak tamamlanacak kitap yok."
 
-
 #. --- Design refinement: library view modes ---
 #. Library view mode: cover grid
 msgid "view_mode_cover_grid"
@@ -10421,7 +10333,6 @@ msgstr "Izgara görünümü"
 #. Library view mode: bookshelf spines
 msgid "view_mode_spine_shelf"
 msgstr "Raf görünümü"
-
 
 #. --- Account sync: remove/soft-revoke a device ---
 #. Label above the account email on the sync screen
@@ -10441,7 +10352,6 @@ msgstr "“{name}” kitaplığınızla eşitlenmeyi durduracak. Cihazda zaten i
 
 msgid "account_sync_remove_device_error"
 msgstr "Cihaz kaldırılamadı. Bağlantınızı kontrol edip tekrar deneyin."
-
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
@@ -10721,7 +10631,6 @@ msgstr "Gizli ifadeyi göster"
 
 msgid "account_sync_hide_passphrase"
 msgstr "Gizli ifadeyi gizle"
-
 
 #. Badge on a book the user has read or borrowed but does not own.
 msgid "not_owned"
@@ -11198,7 +11107,6 @@ msgstr "Kabul edilen biçimler"
 msgid "import_supported_formats_detail"
 msgstr "• “Paylaş” ile gönderilen bir .bibliogenius.yml dosyası\n• bir .yaml veya .yml dosyası\n• panodan yapıştırılan bir liste"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -11289,7 +11197,6 @@ msgstr "{contributor} kullanıcısından {title}"
 msgid "import_file_too_large"
 msgstr "Bu dosya bir okuma listesi olamayacak kadar büyük."
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -11365,7 +11272,6 @@ msgstr "Karşılığında benim raflarımdan ne ödünç almak istediğinizi de 
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "Şimdiden teşekkürler,"
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11820,7 +11726,6 @@ msgstr "Ad"
 #. Snackbar when a sale cannot be recorded for lack of contacts.
 msgid "no_contacts"
 msgstr "Henüz kişi yok"
-
 
 #. Dismiss button of a confirmation dialog.
 msgid "ok"
@@ -13241,3 +13146,55 @@ msgstr "Denetlenemedi. Bağlantınızı kontrol edip yeniden deneyin."
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "Daha fazla bilgi"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "Uygulama, BiblioGenius ekibine bir e-posta hazırlar. Siz tamamlayıp e-posta uygulamanızdan gönderirsiniz: siz göndermeden hiçbir şey gitmez."
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "E-posta metni"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius: sorun bildirimi"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius: bir fikir"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "Sürüm: {version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "Sistem: {system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "Dil: {language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "Sorunu açıklayın:"
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "Fikrinizi açıklayın:"
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "E-postayı yaz"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "Hiçbir e-posta uygulaması açılmadı. Bu adrese yazın:"
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "Adresi ve metni kopyala"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "Adres ve metin kopyalandı"

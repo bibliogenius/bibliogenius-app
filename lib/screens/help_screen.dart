@@ -11,12 +11,21 @@ import '../services/translation_service.dart';
 import '../theme/app_design.dart';
 import '../utils/accessible_color.dart';
 import '../utils/scan_to_add_book.dart';
+import '../utils/support_mail.dart';
+import '../widgets/support_mail_fallback.dart';
 
 class HelpScreen extends StatefulWidget {
   /// Optional topic id to expand on first display (deep link target).
   final String? initialTopicId;
 
-  const HelpScreen({super.key, this.initialTopicId});
+  /// Opens the "Contact us" `mailto:` link; replaced in tests.
+  final UriLauncher mailLauncher;
+
+  const HelpScreen({
+    super.key,
+    this.initialTopicId,
+    this.mailLauncher = launchExternalUri,
+  });
 
   @override
   State<HelpScreen> createState() => _HelpScreenState();
@@ -26,6 +35,36 @@ class _HelpScreenState extends State<HelpScreen> {
   int? _expandedIndex;
   late List<HelpTopic> _topics;
   final ScrollController _scrollController = ScrollController();
+
+  /// Opens a mail to [supportEmail]; when no mail app takes it, shows the
+  /// address with a copy button instead of doing nothing.
+  Future<void> _contactUs() async {
+    final mail = SupportMail(
+      subject: TranslationService.translate(context, 'help_contact_subject'),
+    );
+    if (await widget.mailLauncher(mail.uri) || !mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(TranslationService.translate(context, 'help_contact_us')),
+        content: SupportMailFallback(
+          mail: mail,
+          onCopy: () {
+            // Close first: the confirmation would sit behind the barrier.
+            Navigator.of(dialogContext).pop();
+            copySupportMail(context, mail);
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(TranslationService.translate(context, 'close')),
+          ),
+        ],
+      ),
+    );
+  }
+
   final Map<int, GlobalKey> _cardKeys = {};
   bool _initialScrollScheduled = false;
 
@@ -392,23 +431,7 @@ class _HelpScreenState extends State<HelpScreen> {
                     'help_contact_us',
                   ),
                   gradient: AppDesign.oceanGradient,
-                  onTap: () async {
-                    final String subject = TranslationService.translate(
-                      context,
-                      'help_contact_subject',
-                    );
-                    // Build the query manually so the space encodes as %20, not
-                    // the form-style '+' that Uri.queryParameters produces (mail
-                    // clients render that literally, e.g. 'BiblioGenius+-+Contact').
-                    final Uri emailUri = Uri(
-                      scheme: 'mailto',
-                      path: 'contact@bibliogenius.org',
-                      query: 'subject=${Uri.encodeComponent(subject)}',
-                    );
-                    if (await canLaunchUrl(emailUri)) {
-                      await launchUrl(emailUri);
-                    }
-                  },
+                  onTap: _contactUs,
                 ),
               ),
             ],

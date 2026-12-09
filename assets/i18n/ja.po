@@ -1984,101 +1984,17 @@ msgstr "統計"
 msgid "feature_track"
 msgstr "貸出を管理"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "自動収集された情報："
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "ベータ版をご利用中です。フィードバックが改善に役立ちます！"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "クリップボードにコピーしました"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "コピー"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "何が起きたかを説明してください..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "説明"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "説明を入力してください"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "GitHub を開けませんでした"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "フィードバックの送信に失敗しました"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "GitHub で Issue を開く"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "ブラウザで GitHub を開きました"
-
-#. Share
-msgid "feedback_share"
-msgstr "共有"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "ご希望の内容を説明してください..."
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "提案する解決策"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. ○○を開く...\n2. ○○をクリック..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "再現手順"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "フィードバックを送信"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "ありがとうございます！Issue を作成しました"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "フィードバックを報告"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "問題の簡単な概要"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "タイトル"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "タイトルを入力してください"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "バグ"
+msgstr "問題"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "機能"
+msgstr "アイデア"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -3468,7 +3384,6 @@ msgstr "フォーマット"
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
 msgstr "物理フォーマットとデジタルフォーマットの管理を有効にします。"
-
 
 #. Gamification
 msgid "module_gamification"
@@ -5706,7 +5621,6 @@ msgstr "読書ステータス"
 msgid "quick_actions_short"
 msgstr "アクション"
 
-
 #. Default library name with device name (e.g. "Library of iPhone")
 msgid "library_of_device"
 msgstr "%sの本棚"
@@ -5749,7 +5663,6 @@ msgstr "未入力の項目が{n}件"
 
 msgid "completeness_empty_fields_field"
 msgstr "{field}がない本 {n} 冊"
-
 
 msgid "completeness_last_run_done"
 msgstr "前回の実行: {filled}冊を補完、{skipped}冊は新しいデータなし、{errored}件のエラー。"
@@ -5916,7 +5829,6 @@ msgstr "表紙は、それを公開しているソースからしか取得でき
 msgid "completeness_scope_all_done"
 msgstr "このフィルター（{field}）に自動補完できる本はありません。"
 
-
 #. --- Design refinement: library view modes ---
 #. Library view mode: cover grid
 msgid "view_mode_cover_grid"
@@ -5925,7 +5837,6 @@ msgstr "グリッド表示"
 #. Library view mode: bookshelf spines
 msgid "view_mode_spine_shelf"
 msgstr "本棚表示"
-
 
 #. --- Account sync: remove/soft-revoke a device ---
 #. Label above the account email on the sync screen
@@ -5945,7 +5856,6 @@ msgstr "「{name}」はライブラリとの同期を停止します。すでに
 
 msgid "account_sync_remove_device_error"
 msgstr "デバイスを削除できませんでした。接続を確認してもう一度お試しください。"
-
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
@@ -6183,7 +6093,6 @@ msgstr "パスフレーズを表示"
 
 msgid "account_sync_hide_passphrase"
 msgstr "パスフレーズを非表示"
-
 
 #. === Catalogue completion: parity with en/fr ===
 #. 10 Books Collected
@@ -10294,7 +10203,6 @@ msgstr "今すぐエクスポート"
 msgid "auto_backup_clone_nudge_snooze"
 msgstr "後で"
 
-
 #. Badge on a book the user has read or borrowed but does not own.
 msgid "not_owned"
 msgstr "未所有"
@@ -10720,7 +10628,6 @@ msgstr "対応する形式"
 msgid "import_supported_formats_detail"
 msgstr "•「共有」で送られた .bibliogenius.yml ファイル\n• .yaml または .yml ファイル\n• クリップボードから貼り付けたリスト"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -10811,7 +10718,6 @@ msgstr "{contributor} の{title}"
 msgid "import_file_too_large"
 msgstr "このファイルは読書リストにしては大きすぎます。"
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -10887,7 +10793,6 @@ msgstr "こちらの蔵書で気になるものがあれば、そちらもぜひ
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "よろしくお願いします。"
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11186,7 +11091,6 @@ msgstr "自分に関係する年は避けてください。"
 #. zxcvbn suggestion: avoid personal dates
 msgid "zxcvbn_suggestion_avoid_personal_dates"
 msgstr "自分に関係する日付や年は避けてください。"
-
 
 #. Dashboard section listing the books most recently finished, ordered by finish date.
 msgid "recently_finished_books"
@@ -13250,3 +13154,55 @@ msgstr "確認できませんでした。接続を確認して、もう一度お
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "詳しく見る"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "アプリが BiblioGenius チームへのメールを用意します。メールアプリで内容を書き足して送信してください。あなたが送るまで何も送信されません。"
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "メールの本文"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius：問題の報告"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius：アイデア"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "バージョン：{version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "システム：{system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "言語：{language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "問題の内容を書いてください："
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "アイデアを書いてください："
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "メールを書く"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "メールアプリが開きませんでした。次のアドレスに送ってください："
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "アドレスと本文をコピー"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "アドレスと本文をコピーしました"

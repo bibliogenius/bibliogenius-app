@@ -1984,101 +1984,17 @@ msgstr "统计"
 msgid "feature_track"
 msgstr "跟踪借阅"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "自动收集的信息："
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "您正在使用测试版。您的反馈有助于我们改进！"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "已复制到剪贴板"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "复制"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "描述发生了什么……"
-
-#. Description
-msgid "feedback_description_label"
-msgstr "描述"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "请输入描述"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "无法打开 GitHub"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "反馈发送失败"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "在 GitHub 上提交问题"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "已在浏览器中打开 GitHub"
-
-#. Share
-msgid "feedback_share"
-msgstr "分享"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "描述您希望实现的功能……"
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "建议方案"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. 前往……\n2. 点击……"
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "复现步骤"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "提交反馈"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "谢谢！问题已创建"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "问题反馈"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "问题的简要概述"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "标题"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "请输入标题"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "缺陷"
+msgstr "问题"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "功能"
+msgstr "想法"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -3468,7 +3384,6 @@ msgstr "格式"
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
 msgstr "启用对实体和数字格式的管理支持。"
-
 
 #. Gamification
 msgid "module_gamification"
@@ -5706,7 +5621,6 @@ msgstr "阅读状态"
 msgid "quick_actions_short"
 msgstr "操作"
 
-
 #. Default library name with device name (e.g. "Library of iPhone")
 msgid "library_of_device"
 msgstr "%s的书房"
@@ -5749,7 +5663,6 @@ msgstr "有 {n} 个空白字段待填写"
 
 msgid "completeness_empty_fields_field"
 msgstr "{n} 本书缺少{field}"
-
 
 msgid "completeness_last_run_done"
 msgstr "上次运行：{filled} 本书已补全，{skipped} 本无新数据，{errored} 个错误。"
@@ -5916,7 +5829,6 @@ msgstr "封面只能来自提供封面的数据源。跑完之后仍然缺失的
 msgid "completeness_scope_all_done"
 msgstr "该筛选（{field}）中没有可自动补全的图书。"
 
-
 #. --- Design refinement: library view modes ---
 #. Library view mode: cover grid
 msgid "view_mode_cover_grid"
@@ -5925,7 +5837,6 @@ msgstr "网格视图"
 #. Library view mode: bookshelf spines
 msgid "view_mode_spine_shelf"
 msgstr "书架视图"
-
 
 #. --- Account sync: remove/soft-revoke a device ---
 #. Label above the account email on the sync screen
@@ -5945,7 +5856,6 @@ msgstr "“{name}”将停止与您的图书馆同步。已下载到该设备的
 
 msgid "account_sync_remove_device_error"
 msgstr "无法移除该设备。请检查网络连接后重试。"
-
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
@@ -6183,7 +6093,6 @@ msgstr "显示密码短语"
 
 msgid "account_sync_hide_passphrase"
 msgstr "隐藏密码短语"
-
 
 #. === Catalogue completion: parity with en/fr ===
 #. 10 Books Collected
@@ -10294,7 +10203,6 @@ msgstr "立即导出"
 msgid "auto_backup_clone_nudge_snooze"
 msgstr "稍后"
 
-
 #. Badge on a book the user has read or borrowed but does not own.
 msgid "not_owned"
 msgstr "未拥有"
@@ -10720,7 +10628,6 @@ msgstr "支持的格式"
 msgid "import_supported_formats_detail"
 msgstr "• 由「分享」发送的 .bibliogenius.yml 文件\n• .yaml 或 .yml 文件\n• 从剪贴板粘贴的书单"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -10811,7 +10718,6 @@ msgstr "{contributor} 的{title}"
 msgid "import_file_too_large"
 msgstr "这个文件太大了，不像是一份书单。"
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -10887,7 +10793,6 @@ msgstr "也请告诉我，您想从我的书架上借些什么。"
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "先谢谢您，"
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11186,7 +11091,6 @@ msgstr "避免与你相关的年份。"
 #. zxcvbn suggestion: avoid personal dates
 msgid "zxcvbn_suggestion_avoid_personal_dates"
 msgstr "避免与你相关的日期和年份。"
-
 
 #. Dashboard section listing the books most recently finished, ordered by finish date.
 msgid "recently_finished_books"
@@ -13250,3 +13154,55 @@ msgstr "无法检查。请检查网络连接后重试。"
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "了解更多"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "应用会准备一封发给 BiblioGenius 团队的邮件。请在邮件应用中补充内容并发送：未经您操作，不会发送任何内容。"
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "邮件正文"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius：问题反馈"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius：一个想法"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "版本：{version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "系统：{system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "语言：{language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "请描述问题："
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "请描述您的想法："
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "写邮件"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "未能打开邮件应用。请发送至此地址："
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "复制地址和正文"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "已复制地址和正文"

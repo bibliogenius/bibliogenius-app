@@ -1984,101 +1984,17 @@ msgstr "통계"
 msgid "feature_track"
 msgstr "대출 관리"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "자동 수집 정보:"
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "베타 버전을 사용 중입니다. 여러분의 피드백이 개선에 도움이 됩니다!"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "클립보드에 복사되었습니다"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "복사"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "무슨 일이 있었는지 설명해 주세요..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "설명"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "설명을 입력해 주세요"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "GitHub를 열 수 없습니다"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "피드백 전송에 실패했습니다"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "GitHub 이슈 열기"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "브라우저에서 GitHub를 열었습니다"
-
-#. Share
-msgid "feedback_share"
-msgstr "공유"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "원하는 내용을 설명해 주세요..."
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "제안하는 해결책"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. 이동...\\n2. 클릭..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "재현 단계"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "피드백 보내기"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "감사합니다! 이슈가 생성되었습니다"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "문제 신고"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "문제에 대한 간단한 요약"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "제목"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "제목을 입력해 주세요"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "버그"
+msgstr "문제"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "기능"
+msgstr "아이디어"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -3468,7 +3384,6 @@ msgstr "형식"
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
 msgstr "종이책 및 디지털 형식 관리를 활성화합니다."
-
 
 #. Gamification
 msgid "module_gamification"
@@ -5706,7 +5621,6 @@ msgstr "읽기 상태"
 msgid "quick_actions_short"
 msgstr "작업"
 
-
 #. Default library name with device name (e.g. "Library of iPhone")
 msgid "library_of_device"
 msgstr "%s의 서재"
@@ -5749,7 +5663,6 @@ msgstr "채울 빈 항목 {n}개"
 
 msgid "completeness_empty_fields_field"
 msgstr "{field}이(가) 없는 책 {n}권"
-
 
 msgid "completeness_last_run_done"
 msgstr "마지막 실행: {filled}권 보강, {skipped}권 새 데이터 없음, {errored}건 오류."
@@ -5916,7 +5829,6 @@ msgstr "표지는 그것을 제공하는 소스에서만 올 수 있습니다. �
 msgid "completeness_scope_all_done"
 msgstr "이 필터({field})에서 자동으로 채울 수 있는 책이 없습니다."
 
-
 #. --- Design refinement: library view modes ---
 #. Library view mode: cover grid
 msgid "view_mode_cover_grid"
@@ -5925,7 +5837,6 @@ msgstr "그리드 보기"
 #. Library view mode: bookshelf spines
 msgid "view_mode_spine_shelf"
 msgstr "책장 보기"
-
 
 #. --- Account sync: remove/soft-revoke a device ---
 #. Label above the account email on the sync screen
@@ -5945,7 +5856,6 @@ msgstr "'{name}'이(가) 라이브러리와 동기화를 중지합니다. 이미
 
 msgid "account_sync_remove_device_error"
 msgstr "기기를 제거할 수 없습니다. 연결을 확인한 후 다시 시도하세요."
-
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
@@ -6183,7 +6093,6 @@ msgstr "암호 구문 표시"
 
 msgid "account_sync_hide_passphrase"
 msgstr "암호 구문 숨기기"
-
 
 #. === Catalogue completion: parity with en/fr ===
 #. 10 Books Collected
@@ -10294,7 +10203,6 @@ msgstr "지금 내보내기"
 msgid "auto_backup_clone_nudge_snooze"
 msgstr "나중에"
 
-
 #. Badge on a book the user has read or borrowed but does not own.
 msgid "not_owned"
 msgstr "미소장"
@@ -10720,7 +10628,6 @@ msgstr "지원하는 형식"
 msgid "import_supported_formats_detail"
 msgstr "• ‘공유’로 보낸 .bibliogenius.yml 파일\n• .yaml 또는 .yml 파일\n• 클립보드에서 붙여넣은 목록"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -10811,7 +10718,6 @@ msgstr "{contributor}의 {title}"
 msgid "import_file_too_large"
 msgstr "이 파일은 독서 목록이라기에 너무 큽니다."
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -10887,7 +10793,6 @@ msgstr "제 서재에서 빌리고 싶은 책이 있으면 그것도 알려주�
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "감사합니다."
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11186,7 +11091,6 @@ msgstr "본인과 관련된 연도는 피하세요."
 #. zxcvbn suggestion: avoid personal dates
 msgid "zxcvbn_suggestion_avoid_personal_dates"
 msgstr "본인과 관련된 날짜와 연도는 피하세요."
-
 
 #. Dashboard section listing the books most recently finished, ordered by finish date.
 msgid "recently_finished_books"
@@ -13250,3 +13154,55 @@ msgstr "확인할 수 없습니다. 연결 상태를 확인한 후 다시 시도
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "자세히 알아보기"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "앱이 BiblioGenius 팀에게 보낼 메일을 준비합니다. 메일 앱에서 내용을 마저 쓰고 보내세요. 직접 보내기 전에는 아무것도 전송되지 않습니다."
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "메일 본문"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius: 문제 신고"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius: 아이디어"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "버전: {version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "시스템: {system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "언어: {language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "문제를 설명해 주세요:"
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "아이디어를 설명해 주세요:"
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "메일 쓰기"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "메일 앱이 열리지 않았습니다. 이 주소로 보내 주세요:"
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "주소와 본문 복사"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "주소와 본문을 복사했습니다"

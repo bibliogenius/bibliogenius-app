@@ -2355,101 +2355,17 @@ msgstr "Statistics"
 msgid "feature_track"
 msgstr "Track Loans"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "Auto-collected info:"
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "You are using a beta version. Your feedback helps us improve!"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "Copied to clipboard"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "Copy"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "Describe what happened..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "Description"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "Please enter a description"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "Could not open GitHub"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "Failed to send feedback"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "Open GitHub Issue"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "GitHub opened in browser"
-
-#. Share
-msgid "feedback_share"
-msgstr "Share"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "Describe what you would like..."
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "Proposed solution"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. Go to...\\n2. Click on..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "Steps to reproduce"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "Submit Feedback"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "Thank you! Issue created"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "Report Feedback"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "Brief summary of the issue"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "Title"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "Please enter a title"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "Bug"
+msgstr "Problem"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "Feature"
+msgstr "Idea"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -4211,7 +4127,6 @@ msgstr "Formats"
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
 msgstr "Enable support for managing physical and digital formats."
-
 
 #. Gamification
 msgid "module_gamification"
@@ -8314,7 +8229,6 @@ msgstr "Back to library"
 msgid "refreshing_library"
 msgstr "Refreshing..."
 
-
 #. Collection grouped view - stacked covers widget
 msgid "collection_group_uncollected"
 msgstr "Uncollected"
@@ -10294,7 +10208,6 @@ msgstr "{n} empty fields to fill"
 msgid "completeness_empty_fields_field"
 msgstr "{n} books without {field}"
 
-
 msgid "completeness_last_run_done"
 msgstr "Last run: {filled} books enriched, {skipped} with no new data, {errored} errors."
 
@@ -10421,7 +10334,6 @@ msgstr "Year"
 msgid "field_cover_url"
 msgstr "Cover"
 
-
 msgid "completeness_batch_label"
 msgstr "In batches of:"
 
@@ -10463,7 +10375,6 @@ msgstr "A cover can only come from a source that publishes one. Those still miss
 
 msgid "completeness_scope_all_done"
 msgstr "No book to complete automatically in this filter ({field})."
-
 
 # ============ Multi-device account sync (ST-05 Phase F) ============
 
@@ -11238,7 +11149,6 @@ msgstr "Accepted formats"
 msgid "import_supported_formats_detail"
 msgstr "• a .bibliogenius.yml file, as sent by “Share”\n• a .yaml or .yml file\n• a list pasted from the clipboard"
 
-
 #. --- Contact card and contact channels (ADR-067) ---
 
 #. Hub contact card: email field label
@@ -11329,7 +11239,6 @@ msgstr "{title} from {contributor}"
 msgid "import_file_too_large"
 msgstr "This file is too large to be a reading list."
 
-
 #. --- Contact card prompt (ADR-067 D9) ---
 
 #. Contact prompt: title, on the banner and its sheet
@@ -11405,7 +11314,6 @@ msgstr "And tell me what you would like to borrow from my shelves in return."
 #. Sign-off line of the prefilled message
 msgid "contact_message_closing"
 msgstr "Thank you,"
-
 
 #. --- Help topics for the 1.1.4 features ---
 
@@ -11861,7 +11769,6 @@ msgstr "Name"
 msgid "no_contacts"
 msgstr "No contacts yet"
 
-
 #. Dismiss button of a confirmation dialog.
 msgid "ok"
 msgstr "OK"
@@ -11961,7 +11868,6 @@ msgstr "Rename collection"
 #. Error shown when renaming a collection fails.
 msgid "error_renaming_collection"
 msgstr "Error renaming the collection"
-
 
 #. Field label for the ISBN in the completeness lists (ADR-071).
 msgid "field_isbn"
@@ -13256,3 +13162,55 @@ msgstr "Could not check. Check your connection and try again."
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "Learn more"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "The app prepares an email to the BiblioGenius team. You finish writing it and send it from your mail app: nothing leaves without you."
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "Text of the email"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius: problem report"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius: an idea"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "Version: {version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "System: {system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "Language: {language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "Describe the problem:"
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "Describe your idea:"
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "Write the email"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "No mail app opened. Write to this address:"
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "Copy the address and the text"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "Address and text copied"

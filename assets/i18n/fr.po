@@ -2353,101 +2353,17 @@ msgstr "Statistiques"
 msgid "feature_track"
 msgstr "Suivre les prêts"
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr "Infos collectées automatiquement :"
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr "Vous utilisez une version bêta. Votre feedback nous aide à nous améliorer !"
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr "Copié dans le presse-papiers"
-
-#. Copy
-msgid "feedback_copy"
-msgstr "Copier"
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr "Décrivez ce qui s'est passé..."
-
-#. Description
-msgid "feedback_description_label"
-msgstr "Description"
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr "Veuillez entrer une description"
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr "Impossible d'ouvrir GitHub"
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr "Échec de l'envoi"
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr "Ouvrir sur GitHub"
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr "GitHub ouvert dans le navigateur"
-
-#. Share
-msgid "feedback_share"
-msgstr "Partager"
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr "Décrivez ce que vous aimeriez..."
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr "Solution proposée"
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr "1. Aller sur...\\n2. Cliquer sur..."
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr "Étapes pour reproduire"
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr "Envoyer le signalement"
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr "Merci ! Ticket créé"
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr "Signaler un problème"
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr "Résumé bref du problème"
-
-#. Title
-msgid "feedback_title_label"
-msgstr "Titre"
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr "Veuillez entrer un titre"
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
-msgstr "Bug"
+msgstr "Problème"
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
-msgstr "Fonctionnalité"
+msgstr "Idée"
 
 #. Please fill in all fields
 msgid "fill_all_fields"
@@ -13226,3 +13142,55 @@ msgstr "Vérification impossible. Vérifiez votre connexion et réessayez."
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
 msgstr "En savoir plus"
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr "L'application prépare un mail pour l'équipe BiblioGenius. Vous le complétez et l'envoyez depuis votre messagerie : rien ne part sans vous."
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr "Texte du mail"
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr "BiblioGenius : signalement d'un problème"
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr "BiblioGenius : une idée"
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr "Version : {version}"
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr "Système : {system}"
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr "Langue : {language}"
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr "Décrivez le problème :"
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr "Décrivez votre idée :"
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr "Écrire le mail"
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr "Aucune application de mail ne s'est ouverte. Écrivez à cette adresse :"
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr "Copier l'adresse et le texte"
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
+msgstr "Adresse et texte copiés"

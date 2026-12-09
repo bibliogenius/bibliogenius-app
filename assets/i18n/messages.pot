@@ -2237,99 +2237,15 @@ msgstr ""
 msgid "feature_track"
 msgstr ""
 
-#. Auto-collected info:
-msgid "feedback_auto_collected"
-msgstr ""
-
-#. You are using a beta version. Your feedback helps us improve!
-msgid "feedback_beta_notice"
-msgstr ""
-
-#. Copied to clipboard
-msgid "feedback_copied"
-msgstr ""
-
-#. Copy
-msgid "feedback_copy"
-msgstr ""
-
-#. Describe what happened...
-msgid "feedback_description_hint"
-msgstr ""
-
-#. Description
-msgid "feedback_description_label"
-msgstr ""
-
-#. Please enter a description
-msgid "feedback_description_required"
-msgstr ""
-
-#. Could not open GitHub
-msgid "feedback_error_opening"
-msgstr ""
-
-#. Failed to send feedback
-msgid "feedback_error_sending"
-msgstr ""
-
-#. Open GitHub Issue
-msgid "feedback_open_github"
-msgstr ""
-
-#. GitHub opened in browser
-msgid "feedback_opened_github"
-msgstr ""
-
-#. Share
-msgid "feedback_share"
-msgstr ""
-
-#. Describe what you would like...
-msgid "feedback_solution_hint"
-msgstr ""
-
-#. Proposed solution
-msgid "feedback_solution_label"
-msgstr ""
-
-#. 1. Go to...\\n2. Click on...
-msgid "feedback_steps_hint"
-msgstr ""
-
-#. Steps to reproduce
-msgid "feedback_steps_label"
-msgstr ""
-
-#. Submit Feedback
-msgid "feedback_submit"
-msgstr ""
-
-#. Thank you! Issue created
-msgid "feedback_success"
-msgstr ""
-
 #. Report Feedback
 msgid "feedback_title"
 msgstr ""
 
-#. Brief summary of the issue
-msgid "feedback_title_hint"
-msgstr ""
-
-#. Title
-msgid "feedback_title_label"
-msgstr ""
-
-#. Please enter a title
-msgid "feedback_title_required"
-msgstr ""
-
-#. Bug
+#. Report a problem - choice: a problem
 msgid "feedback_type_bug"
 msgstr ""
 
-#. Feature
+#. Report a problem - choice: an idea
 msgid "feedback_type_feature"
 msgstr ""
 
@@ -8426,7 +8342,6 @@ msgstr ""
 msgid "completeness_scope_all_done"
 msgstr ""
 
-
 #. Full backup export dialog - include identity checkbox
 msgid "backup_include_identity"
 msgstr ""
@@ -10991,7 +10906,6 @@ msgstr ""
 msgid "completeness_empty_fields_field"
 msgstr ""
 
-
 msgid "completeness_last_run_done"
 msgstr ""
 
@@ -11698,7 +11612,6 @@ msgstr ""
 #. Snackbar when a sale cannot be recorded for lack of contacts.
 msgid "no_contacts"
 msgstr ""
-
 
 #. Dismiss button of a confirmation dialog.
 msgid "ok"
@@ -13185,4 +13098,56 @@ msgstr ""
 
 #. Update check - banner asking once: link to the settings, where the check is described.
 msgid "update_check_ask_more"
+msgstr ""
+
+#. Report a problem - intro: the app prepares an email, the user sends it
+msgid "feedback_intro"
+msgstr ""
+
+#. Report a problem - heading above the prepared email
+msgid "feedback_preview_label"
+msgstr ""
+
+#. Report a problem - email subject for a problem
+msgid "feedback_mail_subject_bug"
+msgstr ""
+
+#. Report a problem - email subject for an idea
+msgid "feedback_mail_subject_idea"
+msgstr ""
+
+#. Report a problem - email line, {version} = app version
+msgid "feedback_mail_version"
+msgstr ""
+
+#. Report a problem - email line, {system} = Android, iOS, macOS...
+msgid "feedback_mail_system"
+msgstr ""
+
+#. Report a problem - email line, {language} = interface language code
+msgid "feedback_mail_language"
+msgstr ""
+
+#. Report a problem - email line inviting the user to write
+msgid "feedback_mail_prompt_bug"
+msgstr ""
+
+#. Report a problem - email line inviting the user to write an idea
+msgid "feedback_mail_prompt_idea"
+msgstr ""
+
+#. Report a problem - button opening the mail app
+msgid "feedback_write_mail"
+msgstr ""
+
+#. Contact by email - no mail app opened; the address follows
+msgid "support_mail_no_app"
+msgstr ""
+
+#. Contact by email - button copying the address and the prepared text
+msgid "support_mail_copy"
+msgstr ""
+
+#. Contact by email - confirmation after copying
+msgid "support_mail_copied"
 msgstr ""
