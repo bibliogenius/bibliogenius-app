@@ -12463,6 +12463,10 @@ msgstr "Ein Buch kann in mehreren Regalen stehen: Wählen Sie Krimi und Wohnzimm
 msgid "recent_shelves"
 msgstr "Zuletzt verwendet"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "Unterregale von „{name}“"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "Regal {name} hinzufügen"

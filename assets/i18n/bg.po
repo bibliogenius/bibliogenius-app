@@ -12594,6 +12594,10 @@ msgstr "Една книга може да е на няколко полици: �
 msgid "recent_shelves"
 msgstr "Последни"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "Подполици на „{name}“"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "Добавяне на полицата {name}"

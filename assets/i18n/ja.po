@@ -12603,6 +12603,10 @@ msgstr "1冊の本を複数の本棚に置けます。「ミステリー」と�
 msgid "recent_shelves"
 msgstr "最近使用"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "「{name}」の下位の本棚"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "本棚「{name}」を追加"

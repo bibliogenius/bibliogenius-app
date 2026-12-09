@@ -12603,6 +12603,10 @@ msgstr "책 한 권을 여러 책장에 둘 수 있습니다. ‘추리’와 �
 msgid "recent_shelves"
 msgstr "최근"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "‘{name}’의 하위 책장"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "책장 ‘{name}’ 추가"

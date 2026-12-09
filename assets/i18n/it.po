@@ -12587,6 +12587,10 @@ msgstr "Un libro può stare su più scaffali: scegli Gialli e Salotto, sarà su 
 msgid "recent_shelves"
 msgstr "Recenti"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "Sottoscaffali di «{name}»"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "Aggiungi lo scaffale {name}"

@@ -12597,6 +12597,10 @@ msgstr "Um livro pode estar em várias prateleiras: escolha Policial e Sala, e e
 msgid "recent_shelves"
 msgstr "Recentes"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "Subprateleiras de “{name}”"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "Adicionar a prateleira {name}"

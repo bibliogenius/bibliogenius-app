@@ -12539,6 +12539,10 @@ msgstr ""
 msgid "recent_shelves"
 msgstr ""
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr ""
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr ""

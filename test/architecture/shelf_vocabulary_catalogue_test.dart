@@ -97,6 +97,7 @@ void main() {
     'shelf_in_path',
     'shelf_name_taken_hint',
     'recent_shelves',
+    'sub_shelves_of',
     'all_shelves',
     'matching_shelves',
     'add_shelf_named',

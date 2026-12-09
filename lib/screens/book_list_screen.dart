@@ -2858,6 +2858,7 @@ class _BookListScreenState extends State<BookListScreen>
       return BulkShelvingSource.shelf(
         label: shelf.name,
         shelfPaths: {shelf.fullPath, shelf.name}.toList(),
+        shelfId: shelf.isPersisted ? shelf.id : null,
       );
     }
     final tag = _tagFilter;

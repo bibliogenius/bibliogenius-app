@@ -23,11 +23,17 @@ class HierarchicalTagSelector extends StatefulWidget {
   /// selection, and the picker shows it checked.
   final bool genresShownAbove;
 
+  /// Id of the shelf the form was opened from, if any: its direct
+  /// sub-shelves are offered first, one tap each, as the likeliest
+  /// destinations.
+  final String? subShelvesOf;
+
   const HierarchicalTagSelector({
     super.key,
     required this.selectedTags,
     required this.onTagsChanged,
     this.genresShownAbove = false,
+    this.subShelvesOf,
   });
 
   @override
@@ -92,6 +98,13 @@ class _HierarchicalTagSelectorState extends State<HierarchicalTagSelector> {
     for (final name in _recentNames)
       if (_shelfNamed(_allTags, name) case final tag?) tag,
   ];
+
+  /// Direct sub-shelves of [HierarchicalTagSelector.subShelvesOf].
+  List<Tag> get _subShelves {
+    final parentId = widget.subShelvesOf;
+    if (parentId == null || _allTags.isEmpty) return const [];
+    return Tag.getDirectChildren(parentId, _allTags);
+  }
 
   void _removeTag(String tag) {
     setState(() {
@@ -160,7 +173,26 @@ class _HierarchicalTagSelectorState extends State<HierarchicalTagSelector> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final recent = _recentShelves.where((t) => !_isSelected(t.name)).toList();
+    // One spelling index per build, as [_isSelected] would rebuild it for
+    // every shelf offered.
+    final spelling = ShelfSpelling(_allTags.map((tag) => tag.name));
+    final chosen = {for (final s in _currentSelection) spelling.shelfOf(s)};
+    bool offerable(Tag t) => !chosen.contains(t.name.trim());
+    final subShelves = _subShelves.where(offerable).toList();
+    // A shelf is offered in one row only, and never the one the books are
+    // already on.
+    final offered = {for (final t in subShelves) t.id};
+    final recent = _recentShelves
+        .where(
+          (t) =>
+              offerable(t) &&
+              !offered.contains(t.id) &&
+              t.id != widget.subShelvesOf,
+        )
+        .toList();
+    final parentName = subShelves.isEmpty
+        ? null
+        : _allTags.where((t) => t.id == widget.subShelvesOf).firstOrNull?.name;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,44 +282,70 @@ class _HierarchicalTagSelectorState extends State<HierarchicalTagSelector> {
           ],
         ),
 
+        // Sub-shelves of the shelf the form was opened from.
+        if (parentName != null)
+          ..._quickAddRow(
+            theme,
+            title: TranslationService.translate(
+              context,
+              'sub_shelves_of',
+            ).replaceAll('{name}', parentName),
+            shelves: subShelves,
+            keyPrefix: 'subShelf',
+          ),
+
         // Recent shelves: one tap files the book where the last ones went.
-        if (recent.isNotEmpty) ...[
-          ShelfSectionLabel(
-            TranslationService.translate(context, 'recent_shelves'),
-            padding: const EdgeInsets.only(top: 12, bottom: 6),
+        if (recent.isNotEmpty)
+          ..._quickAddRow(
+            theme,
+            title: TranslationService.translate(context, 'recent_shelves'),
+            shelves: recent,
+            keyPrefix: 'recentShelf',
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final tag in recent)
-                // The "+" says it visually; a screen reader hears the
-                // action, not just the name.
-                Semantics(
-                  key: ValueKey('recentShelf:${tag.name}'),
-                  button: true,
-                  label: TranslationService.translate(
-                    context,
-                    'add_shelf_named',
-                  ).replaceAll('{name}', tag.name),
-                  onTap: () => _addTag(tag),
-                  excludeSemantics: true,
-                  child: ActionChip(
-                    avatar: Icon(
-                      Icons.add,
-                      size: 16,
-                      color: theme.colorScheme.primary,
-                    ),
-                    label: Text(tag.name),
-                    onPressed: () => _addTag(tag),
-                  ),
-                ),
-            ],
-          ),
-        ],
       ],
     );
   }
+
+  /// A titled row of shelves, each added to the selection in one tap.
+  List<Widget> _quickAddRow(
+    ThemeData theme, {
+    required String title,
+    required List<Tag> shelves,
+    required String keyPrefix,
+  }) => [
+    ShelfSectionLabel(
+      title,
+      padding: const EdgeInsets.only(top: 12, bottom: 6),
+    ),
+    Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final tag in shelves)
+          // The "+" says it visually; a screen reader hears the action, not
+          // just the name.
+          Semantics(
+            key: ValueKey('$keyPrefix:${tag.name}'),
+            button: true,
+            label: TranslationService.translate(
+              context,
+              'add_shelf_named',
+            ).replaceAll('{name}', tag.name),
+            onTap: () => _addTag(tag),
+            excludeSemantics: true,
+            child: ActionChip(
+              avatar: Icon(
+                Icons.add,
+                size: 16,
+                color: theme.colorScheme.primary,
+              ),
+              label: Text(tag.name),
+              onPressed: () => _addTag(tag),
+            ),
+          ),
+      ],
+    ),
+  ];
 }
 
 /// The shelf called exactly [name], if any.

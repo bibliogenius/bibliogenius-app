@@ -12462,6 +12462,10 @@ msgstr "Un libro puede estar en varias estanterías: elija Novela negra y Salón
 msgid "recent_shelves"
 msgstr "Recientes"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "Subestanterías de «{name}»"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "Añadir la estantería {name}"

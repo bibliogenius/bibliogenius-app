@@ -12594,6 +12594,10 @@ msgstr "Bir kitap birden fazla rafta olabilir: Polisiye ve Salon'u seçin, ikisi
 msgid "recent_shelves"
 msgstr "Son kullanılanlar"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "“{name}” alt rafları"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "{name} rafını ekle"

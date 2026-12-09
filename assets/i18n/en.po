@@ -12609,6 +12609,10 @@ msgstr "A book can be on several shelves: pick Crime and Living room, and it wil
 msgid "recent_shelves"
 msgstr "Recent"
 
+#. Sub-shelves of “{name}”
+msgid "sub_shelves_of"
+msgstr "Sub-shelves of “{name}”"
+
 #. Add the shelf {name}
 msgid "add_shelf_named"
 msgstr "Add the shelf {name}"

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../data/repositories/collection_repository.dart';
 import '../models/collection.dart';
 import '../providers/book_refresh_notifier.dart';
+import '../services/recent_shelves_store.dart';
 import '../services/translation_service.dart';
 import '../widgets/collection_selector.dart';
 import '../widgets/hierarchical_tag_selector.dart';
@@ -20,17 +21,23 @@ class BulkShelvingSource {
   /// became hierarchical: both spellings go.
   final List<String> shelfPaths;
 
+  /// Id of the shelf, when it has a row: its sub-shelves are then offered
+  /// as one-tap destinations.
+  final String? shelfId;
+
   final String? collectionId;
 
   const BulkShelvingSource.shelf({
     required this.label,
     required this.shelfPaths,
+    this.shelfId,
   }) : collectionId = null;
 
   const BulkShelvingSource.collection({
     required this.label,
     required String this.collectionId,
-  }) : shelfPaths = const [];
+  }) : shelfPaths = const [],
+       shelfId = null;
 }
 
 class _BulkShelvingChoice {
@@ -80,6 +87,8 @@ Future<bool> showBulkShelvingFlow(
         if (remove?.collectionId != null) remove!.collectionId!,
       ],
     );
+    // Offered as "Recent" next time, as after saving a book form.
+    await RecentShelvesStore.record(choice.shelves);
     if (!context.mounted) return true;
     // Shelf counts, collection stacks and the favorites cache all read from
     // what just changed.
@@ -158,6 +167,7 @@ class _BulkShelvingSheetState extends State<_BulkShelvingSheet> {
             const SizedBox(height: 20),
             HierarchicalTagSelector(
               selectedTags: _shelves,
+              subShelvesOf: source?.shelfId,
               onTagsChanged: (shelves) =>
                   setState(() => _shelves = List.of(shelves)),
             ),
