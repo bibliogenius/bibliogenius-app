@@ -3945,6 +3945,7 @@ sealed class FrbRegisterParams with _$FrbRegisterParams {
     String? relayMailboxId,
     String? relayWriteToken,
     String? avatarConfig,
+    required bool adoptHubVisibility,
   }) = _FrbRegisterParams;
 }
 

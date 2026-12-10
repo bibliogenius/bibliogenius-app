@@ -82,15 +82,31 @@ class _MockFfiService extends FfiService {
   Future<frb.FrbDirectoryConfig?> hubDirectoryRegister(
     frb.FrbRegisterParams params,
   ) async {
+    if (rejectNext > 0) {
+      rejectNext--;
+      throw Exception('Hub error 401: Valid write_token required');
+    }
     if (rejectStaleToken && config != null) {
       // The Rust side maps the hub's 401 to this message.
       throw Exception('Hub error 401: Valid write_token required');
     }
     registerParamsLog.add(params);
+    // The core's rule: the owner's flags (sent, otherwise the local copy)
+    // which the hub's answer may only close, unless the call adopts the
+    // hub's flags after a Keychain restore.
+    final adopt =
+        params.adoptHubVisibility &&
+        params.isListed == null &&
+        params.requiresApproval == null;
+    final ownerListed = params.isListed ?? config?.isListed ?? false;
+    final ownerApproval =
+        params.requiresApproval ?? config?.requiresApproval ?? true;
     config = frb.FrbDirectoryConfig(
       nodeId: params.nodeId,
-      isListed: params.isListed ?? hubIsListed,
-      requiresApproval: params.requiresApproval ?? hubRequiresApproval,
+      isListed: adopt ? hubIsListed : ownerListed && hubIsListed,
+      requiresApproval: adopt
+          ? hubRequiresApproval
+          : ownerApproval || hubRequiresApproval,
       acceptFrom: params.acceptFrom,
       allowBorrowing: params.allowBorrowing ?? false,
     );
@@ -100,8 +116,33 @@ class _MockFfiService extends FfiService {
   @override
   Future<String?> hubDirectoryExportWriteToken() async => issuedToken;
 
+  /// Registrations refused with a 401 before the next one passes.
+  int rejectNext = 0;
+
+  /// The recovery code the local database holds, if any.
+  String? recoveryCode;
+  int recoveries = 0;
+
   @override
-  Future<String?> hubDirectoryGetRecoveryCode() async => null;
+  Future<String?> hubDirectoryGetRecoveryCode() async => recoveryCode;
+
+  /// The core's recovery keeps the local flags closed whatever the hub
+  /// answers.
+  @override
+  Future<frb.FrbDirectoryConfig?> hubDirectoryRecover({
+    required String nodeId,
+    required String recoveryCode,
+  }) async {
+    recoveries++;
+    config = frb.FrbDirectoryConfig(
+      nodeId: nodeId,
+      isListed: config?.isListed ?? false,
+      requiresApproval: config?.requiresApproval ?? true,
+      acceptFrom: 'everyone',
+      allowBorrowing: false,
+    );
+    return config;
+  }
 }
 
 class _MockDeviceService extends DeviceService {
@@ -145,6 +186,13 @@ Future<void> _registerOn(String hub, _MockFfiService ffi, String token) async {
     allowBorrowing: false,
   );
   expect(ok, isTrue);
+}
+
+/// A reinstall: the app's preferences and database are gone, the Keychain
+/// survives.
+void _reinstall(_MockFfiService ffi) {
+  SharedPreferences.setMockInitialValues({'hub_directory_enabled': true});
+  ffi.config = null;
 }
 
 /// A fresh launch on [hub] whose local database lost its registration.
@@ -233,7 +281,7 @@ void main() {
       // startup brings the local copy in line before any catalog push.
       final ffi = _MockFfiService();
       await _registerOn(_hubA, ffi, 'token-a');
-      ffi.config = null;
+      _reinstall(ffi);
       ffi.hubIsListed = true;
       ffi.hubRequiresApproval = false;
       final provider = _provider(ffi);
@@ -245,8 +293,126 @@ void main() {
       expect(params.isListed, isNull);
       expect(params.requiresApproval, isNull);
       expect(params.allowBorrowing, isNull);
+      expect(params.adoptHubVisibility, isTrue);
       expect(provider.config?.isListed, isTrue);
       expect(provider.config?.requiresApproval, isFalse);
+    });
+
+    test('a restored token the hub refuses still adopts the hub flags after '
+        'the recovery', () async {
+      final ffi = _MockFfiService();
+      await _registerOn(_hubA, ffi, 'token-a');
+      _reinstall(ffi);
+      ffi.hubIsListed = true;
+      ffi.hubRequiresApproval = false;
+      ffi.recoveryCode = 'RC';
+      ffi.rejectNext = 1;
+      final provider = _provider(ffi);
+
+      await provider.initAndSyncCatalog();
+
+      expect(ffi.recoveries, 1);
+      expect(ffi.registerParamsLog.last.adoptHubVisibility, isTrue);
+      expect(provider.config?.isListed, isTrue);
+      expect(provider.config?.requiresApproval, isFalse);
+    });
+
+    test('a token restored after a purge on this installation never adopts '
+        'the hub flags', () async {
+      // Same installation: the local row was purged (a 401 the recovery
+      // did not cure), the Keychain still holds a token. That is no
+      // reinstall, and the hub's answer may only close the local flags.
+      final ffi = _MockFfiService();
+      await _registerOn(_hubA, ffi, 'token-a');
+      ffi.config = null;
+      ffi.hubIsListed = true;
+      ffi.hubRequiresApproval = false;
+      final provider = _provider(ffi);
+
+      await provider.initAndSyncCatalog();
+
+      expect(ffi.importedTokens, ['token-a']);
+      expect(
+        ffi.registerParamsLog.skip(1).any((p) => p.adoptHubVisibility),
+        isFalse,
+      );
+    });
+
+    test('a fresh registration after a refused restored token adopts nothing',
+        () async {
+      // The restored token is refused and cannot be recovered: the row is
+      // purged and a brand-new profile registered, which carries no choice
+      // of the owner.
+      final ffi = _MockFfiService();
+      await _registerOn(_hubA, ffi, 'token-a');
+      _reinstall(ffi);
+      ffi.rejectNext = 1;
+      final provider = _provider(ffi);
+
+      await provider.initAndSyncCatalog();
+
+      expect(ffi.purges, 1);
+      expect(ffi.registerParamsLog.skip(1), isNotEmpty);
+      expect(
+        ffi.registerParamsLog.skip(1).any((p) => p.adoptHubVisibility),
+        isFalse,
+      );
+    });
+
+    test('an installation registered before the mark never adopts after a '
+        'purge', () async {
+      // Registered by an older build: a local row, no mark, and a token
+      // left in the unscoped Keychain slot. The hub refuses the token and
+      // the fresh registration, the row is purged; the next launch finds
+      // the legacy token, which must not pass for a reinstall.
+      final ffi = _MockFfiService();
+      await _registerOn(_hubA, ffi, 'token-a');
+      SharedPreferences.setMockInitialValues({'hub_directory_enabled': true});
+      await AuthService.storage.write(key: 'hub_write_token', value: 'legacy');
+      ffi.hubIsListed = true;
+      ffi.hubRequiresApproval = false;
+
+      final upgraded = _provider(ffi);
+      await upgraded.loadConfig();
+      ffi.rejectNext = 2;
+      await upgraded.register(
+        nodeId: 'node-1',
+        displayName: 'Library',
+        bookCount: 1,
+        acceptFrom: 'everyone',
+      );
+      expect(ffi.purges, 1);
+      expect(ffi.config, isNull);
+
+      final before = ffi.registerParamsLog.length;
+      await _provider(ffi).initAndSyncCatalog();
+
+      expect(ffi.importedTokens, contains('legacy'));
+      expect(
+        ffi.registerParamsLog.skip(before).any((p) => p.adoptHubVisibility),
+        isFalse,
+      );
+    });
+
+    test('a startup without a Keychain restore never adopts the hub flags',
+        () async {
+      // The local registration survived: the hub's answer to the startup
+      // updates may close the local flags, never open them.
+      final ffi = _MockFfiService();
+      await _registerOn(_hubA, ffi, 'token-a');
+      ffi.hubIsListed = true;
+      ffi.hubRequiresApproval = false;
+      final provider = _provider(ffi);
+
+      await provider.initAndSyncCatalog();
+
+      expect(ffi.importedTokens, isEmpty);
+      expect(
+        ffi.registerParamsLog.skip(1).any((p) => p.adoptHubVisibility),
+        isFalse,
+      );
+      expect(provider.config?.isListed, isFalse);
+      expect(provider.config?.requiresApproval, isTrue);
     });
 
     test('an installation with the unscoped slot still restores its token',

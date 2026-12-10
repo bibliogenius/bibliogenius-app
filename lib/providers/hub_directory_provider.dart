@@ -46,6 +46,20 @@ const Duration _kRelayPublishCooldown = Duration(seconds: 90);
 /// under the hub's TTL.
 const String _kLastCatalogPushKey = 'hub_last_catalog_push_ms';
 
+/// Set once this installation has registered on the hub. The preferences
+/// go away with a reinstall, the Keychain does not: a write token restored
+/// from the Keychain without this mark comes from a previous installation,
+/// one restored with it follows a purge on this installation.
+const String _kRegisteredOnThisInstallKey = 'hub_registered_on_this_install';
+
+/// A write token restored from the Keychain after a reinstall, whose
+/// visibility flags are still to be taken from the hub: the local row the
+/// import writes is a default (unlisted, approval required), the hub holds
+/// what the owner chose on the previous installation. The first
+/// registration that succeeds without a visibility flag takes the hub's
+/// flags as the local copy, then clears this key.
+const String _kAdoptHubVisibilityPendingKey = 'hub_adopt_visibility_pending';
+
 /// Re-push the catalog when the last push is older than this, even if nothing
 /// changed locally. Kept well under the hub's 7-day catalog TTL so a stable
 /// library is refreshed before its hub copy is pruned (otherwise the directory
@@ -1796,10 +1810,12 @@ class HubDirectoryProvider extends ChangeNotifier {
       if (isRegistered) {
         // A registration restored from the Keychain wrote a default row
         // (unlisted, approval required): re-register once, without any
-        // visibility flag, so the local copy mirrors the hub before the
-        // catalog push decides between clear and encrypted. Without it a
-        // public library could push a ciphertext its visitors cannot open
-        // until some later profile update. The relay publication below may
+        // visibility flag, which adopts the hub's flags after a reinstall
+        // (see [_kAdoptHubVisibilityPendingKey]), so the local copy
+        // matches the hub before the catalog push decides between clear
+        // and encrypted. Without it a public library could push a
+        // ciphertext its visitors cannot open until some later profile
+        // update. The relay publication below may
         // upsert the profile again right after: two flag-less upserts, once
         // per reinstall, is the accepted price for a correct local copy
         // even when the relay is disabled.
@@ -2598,6 +2614,9 @@ class HubDirectoryProvider extends ChangeNotifier {
 
     try {
       var frbConfig = await _ffi.hubDirectoryGetConfig();
+      // A local row proves this is no reinstall, including on an
+      // installation that registered before the mark existed.
+      if (frbConfig != null) await _markRegisteredOnThisInstall();
       // Post-reinstall recovery: SQLite is gone but Keychain survives (iOS).
       // Restore the write_token so the next register() can authenticate.
       // Only with the consent (ADR-073): the import writes a local
@@ -2641,6 +2660,10 @@ class HubDirectoryProvider extends ChangeNotifier {
 
       debugPrint('HubDirectoryProvider: recovered write_token from Keychain');
       _tokenRecoveredFromKeychain = true;
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_kRegisteredOnThisInstallKey) != true) {
+        await prefs.setBool(_kAdoptHubVisibilityPendingKey, true);
+      }
       return await _ffi.hubDirectoryGetConfig();
     } catch (e) {
       debugPrint('HubDirectoryProvider: Keychain recovery failed: $e');
@@ -2865,6 +2888,16 @@ class HubDirectoryProvider extends ChangeNotifier {
       }
     }
 
+    // A write token restored after a reinstall: the first update that sets
+    // no visibility flag takes the hub's as the owner's (see
+    // [_kAdoptHubVisibilityPendingKey]). Every other answer may only close
+    // the local flags.
+    final prefs = await SharedPreferences.getInstance();
+    final adoptHubVisibility =
+        isListed == null &&
+        requiresApproval == null &&
+        (prefs.getBool(_kAdoptHubVisibilityPendingKey) ?? false);
+
     // Build params before try/catch so they're accessible in the 401 retry.
     final effectiveModel = deviceModel ?? await _deviceService.getDeviceModel();
     final effectiveFp =
@@ -2893,6 +2926,7 @@ class HubDirectoryProvider extends ChangeNotifier {
       relayMailboxId: relayMailboxId,
       relayWriteToken: relayWriteToken,
       avatarConfig: effectiveAvatar,
+      adoptHubVisibility: adoptHubVisibility,
     );
 
     try {
@@ -2901,6 +2935,7 @@ class HubDirectoryProvider extends ChangeNotifier {
           : await _registerOnHub(params);
       if (result != null) {
         _config = DirectoryConfig.fromFrb(result);
+        await _recordRegisteredOnThisInstall();
         // Registration succeeded: reset 401 back-off and recovery state.
         _consecutive401Count = 0;
         _last401At = null;
@@ -2960,11 +2995,29 @@ class HubDirectoryProvider extends ChangeNotifier {
                   ),
                 );
               }
+
               final recovered = ownerSetting
                   ? await _sendOwnerSetting(recover)
                   : await recover();
               if (recovered != null) {
                 _config = DirectoryConfig.fromFrb(recovered);
+                if (params.adoptHubVisibility) {
+                  // The recovery keeps the local flags closed; the
+                  // update that follows a Keychain restore still has to
+                  // adopt the hub's, now under the recovered token.
+                  try {
+                    final adopted = await _registerOnHub(params);
+                    if (adopted != null) {
+                      _config = DirectoryConfig.fromFrb(adopted);
+                      await _recordRegisteredOnThisInstall();
+                    }
+                  } catch (adoptErr) {
+                    debugPrint(
+                      'HubDirectoryProvider: adopting the hub flags after '
+                      'recovery failed: $adoptErr',
+                    );
+                  }
+                }
                 _consecutive401Count = 0;
                 _last401At = null;
                 _tokenRecoveredFromKeychain = false;
@@ -3000,16 +3053,23 @@ class HubDirectoryProvider extends ChangeNotifier {
           _config = null;
           _publishedKeys = null;
           _tokenRecoveredFromKeychain = false;
+          // A fresh profile carries no choice of the owner to adopt, and
+          // a token later found in the Keychain follows this purge, not
+          // a reinstall.
+          await _markRegisteredOnThisInstall();
+          await prefs.remove(_kAdoptHubVisibilityPendingKey);
+          final freshParams = params.copyWith(adoptHubVisibility: false);
           // Retry once: without local config, Rust sends no Bearer token
           // and the hub issues a fresh write_token.
           try {
             final retryResult = ownerSetting
               ? await _sendOwnerSetting(
-                  () => _registerOnHub(params),
+                  () => _registerOnHub(freshParams),
                 )
-              : await _registerOnHub(params);
+              : await _registerOnHub(freshParams);
             if (retryResult != null) {
               _config = DirectoryConfig.fromFrb(retryResult);
+              await _recordRegisteredOnThisInstall();
               _consecutive401Count = 0;
               _last401At = null;
               _keychainBackupPending = !await _tryBackupWriteToken();
@@ -4017,6 +4077,22 @@ class HubDirectoryProvider extends ChangeNotifier {
       requiresApproval: config.requiresApproval,
       followers: _followers,
     );
+  }
+
+  /// A registration succeeded on this installation: a later token restored
+  /// from the Keychain follows a purge, not a reinstall, and the pending
+  /// adoption of the hub's visibility flags, if any, is done.
+  Future<void> _recordRegisteredOnThisInstall() async {
+    await _markRegisteredOnThisInstall();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_kAdoptHubVisibilityPendingKey);
+  }
+
+  /// This installation holds or held a registration of its own. Leaves a
+  /// pending adoption alone: the row a Keychain import wrote counts too.
+  Future<void> _markRegisteredOnThisInstall() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_kRegisteredOnThisInstallKey, true);
   }
 
   /// Persist the wall-clock time of a successful catalog push so the keep-alive

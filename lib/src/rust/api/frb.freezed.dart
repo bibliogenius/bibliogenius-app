@@ -9517,7 +9517,7 @@ $FrbBookCopyWith<$Res> get book {
 /// @nodoc
 mixin _$FrbRegisterParams {
 
- String get nodeId; String get displayName; int get bookCount; bool? get isListed; bool? get requiresApproval; String get acceptFrom; String? get description; String? get locationCountry; PlatformInt64? get locationCityId; bool? get allowBorrowing; String? get x25519PublicKey; String? get website; String? get deviceModel; String? get deviceFingerprint; String? get appVersion; String? get relayUrl; String? get relayMailboxId; String? get relayWriteToken; String? get avatarConfig;
+ String get nodeId; String get displayName; int get bookCount; bool? get isListed; bool? get requiresApproval; String get acceptFrom; String? get description; String? get locationCountry; PlatformInt64? get locationCityId; bool? get allowBorrowing; String? get x25519PublicKey; String? get website; String? get deviceModel; String? get deviceFingerprint; String? get appVersion; String? get relayUrl; String? get relayMailboxId; String? get relayWriteToken; String? get avatarConfig; bool get adoptHubVisibility;
 /// Create a copy of FrbRegisterParams
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -9528,16 +9528,16 @@ $FrbRegisterParamsCopyWith<FrbRegisterParams> get copyWith => _$FrbRegisterParam
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FrbRegisterParams&&(identical(other.nodeId, nodeId) || other.nodeId == nodeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.bookCount, bookCount) || other.bookCount == bookCount)&&(identical(other.isListed, isListed) || other.isListed == isListed)&&(identical(other.requiresApproval, requiresApproval) || other.requiresApproval == requiresApproval)&&(identical(other.acceptFrom, acceptFrom) || other.acceptFrom == acceptFrom)&&(identical(other.description, description) || other.description == description)&&(identical(other.locationCountry, locationCountry) || other.locationCountry == locationCountry)&&(identical(other.locationCityId, locationCityId) || other.locationCityId == locationCityId)&&(identical(other.allowBorrowing, allowBorrowing) || other.allowBorrowing == allowBorrowing)&&(identical(other.x25519PublicKey, x25519PublicKey) || other.x25519PublicKey == x25519PublicKey)&&(identical(other.website, website) || other.website == website)&&(identical(other.deviceModel, deviceModel) || other.deviceModel == deviceModel)&&(identical(other.deviceFingerprint, deviceFingerprint) || other.deviceFingerprint == deviceFingerprint)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.relayUrl, relayUrl) || other.relayUrl == relayUrl)&&(identical(other.relayMailboxId, relayMailboxId) || other.relayMailboxId == relayMailboxId)&&(identical(other.relayWriteToken, relayWriteToken) || other.relayWriteToken == relayWriteToken)&&(identical(other.avatarConfig, avatarConfig) || other.avatarConfig == avatarConfig));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FrbRegisterParams&&(identical(other.nodeId, nodeId) || other.nodeId == nodeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.bookCount, bookCount) || other.bookCount == bookCount)&&(identical(other.isListed, isListed) || other.isListed == isListed)&&(identical(other.requiresApproval, requiresApproval) || other.requiresApproval == requiresApproval)&&(identical(other.acceptFrom, acceptFrom) || other.acceptFrom == acceptFrom)&&(identical(other.description, description) || other.description == description)&&(identical(other.locationCountry, locationCountry) || other.locationCountry == locationCountry)&&(identical(other.locationCityId, locationCityId) || other.locationCityId == locationCityId)&&(identical(other.allowBorrowing, allowBorrowing) || other.allowBorrowing == allowBorrowing)&&(identical(other.x25519PublicKey, x25519PublicKey) || other.x25519PublicKey == x25519PublicKey)&&(identical(other.website, website) || other.website == website)&&(identical(other.deviceModel, deviceModel) || other.deviceModel == deviceModel)&&(identical(other.deviceFingerprint, deviceFingerprint) || other.deviceFingerprint == deviceFingerprint)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.relayUrl, relayUrl) || other.relayUrl == relayUrl)&&(identical(other.relayMailboxId, relayMailboxId) || other.relayMailboxId == relayMailboxId)&&(identical(other.relayWriteToken, relayWriteToken) || other.relayWriteToken == relayWriteToken)&&(identical(other.avatarConfig, avatarConfig) || other.avatarConfig == avatarConfig)&&(identical(other.adoptHubVisibility, adoptHubVisibility) || other.adoptHubVisibility == adoptHubVisibility));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,nodeId,displayName,bookCount,isListed,requiresApproval,acceptFrom,description,locationCountry,locationCityId,allowBorrowing,x25519PublicKey,website,deviceModel,deviceFingerprint,appVersion,relayUrl,relayMailboxId,relayWriteToken,avatarConfig]);
+int get hashCode => Object.hashAll([runtimeType,nodeId,displayName,bookCount,isListed,requiresApproval,acceptFrom,description,locationCountry,locationCityId,allowBorrowing,x25519PublicKey,website,deviceModel,deviceFingerprint,appVersion,relayUrl,relayMailboxId,relayWriteToken,avatarConfig,adoptHubVisibility]);
 
 @override
 String toString() {
-  return 'FrbRegisterParams(nodeId: $nodeId, displayName: $displayName, bookCount: $bookCount, isListed: $isListed, requiresApproval: $requiresApproval, acceptFrom: $acceptFrom, description: $description, locationCountry: $locationCountry, locationCityId: $locationCityId, allowBorrowing: $allowBorrowing, x25519PublicKey: $x25519PublicKey, website: $website, deviceModel: $deviceModel, deviceFingerprint: $deviceFingerprint, appVersion: $appVersion, relayUrl: $relayUrl, relayMailboxId: $relayMailboxId, relayWriteToken: $relayWriteToken, avatarConfig: $avatarConfig)';
+  return 'FrbRegisterParams(nodeId: $nodeId, displayName: $displayName, bookCount: $bookCount, isListed: $isListed, requiresApproval: $requiresApproval, acceptFrom: $acceptFrom, description: $description, locationCountry: $locationCountry, locationCityId: $locationCityId, allowBorrowing: $allowBorrowing, x25519PublicKey: $x25519PublicKey, website: $website, deviceModel: $deviceModel, deviceFingerprint: $deviceFingerprint, appVersion: $appVersion, relayUrl: $relayUrl, relayMailboxId: $relayMailboxId, relayWriteToken: $relayWriteToken, avatarConfig: $avatarConfig, adoptHubVisibility: $adoptHubVisibility)';
 }
 
 
@@ -9548,7 +9548,7 @@ abstract mixin class $FrbRegisterParamsCopyWith<$Res>  {
   factory $FrbRegisterParamsCopyWith(FrbRegisterParams value, $Res Function(FrbRegisterParams) _then) = _$FrbRegisterParamsCopyWithImpl;
 @useResult
 $Res call({
- String nodeId, String displayName, int bookCount, bool? isListed, bool? requiresApproval, String acceptFrom, String? description, String? locationCountry, PlatformInt64? locationCityId, bool? allowBorrowing, String? x25519PublicKey, String? website, String? deviceModel, String? deviceFingerprint, String? appVersion, String? relayUrl, String? relayMailboxId, String? relayWriteToken, String? avatarConfig
+ String nodeId, String displayName, int bookCount, bool? isListed, bool? requiresApproval, String acceptFrom, String? description, String? locationCountry, PlatformInt64? locationCityId, bool? allowBorrowing, String? x25519PublicKey, String? website, String? deviceModel, String? deviceFingerprint, String? appVersion, String? relayUrl, String? relayMailboxId, String? relayWriteToken, String? avatarConfig, bool adoptHubVisibility
 });
 
 
@@ -9565,7 +9565,7 @@ class _$FrbRegisterParamsCopyWithImpl<$Res>
 
 /// Create a copy of FrbRegisterParams
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? nodeId = null,Object? displayName = null,Object? bookCount = null,Object? isListed = freezed,Object? requiresApproval = freezed,Object? acceptFrom = null,Object? description = freezed,Object? locationCountry = freezed,Object? locationCityId = freezed,Object? allowBorrowing = freezed,Object? x25519PublicKey = freezed,Object? website = freezed,Object? deviceModel = freezed,Object? deviceFingerprint = freezed,Object? appVersion = freezed,Object? relayUrl = freezed,Object? relayMailboxId = freezed,Object? relayWriteToken = freezed,Object? avatarConfig = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? nodeId = null,Object? displayName = null,Object? bookCount = null,Object? isListed = freezed,Object? requiresApproval = freezed,Object? acceptFrom = null,Object? description = freezed,Object? locationCountry = freezed,Object? locationCityId = freezed,Object? allowBorrowing = freezed,Object? x25519PublicKey = freezed,Object? website = freezed,Object? deviceModel = freezed,Object? deviceFingerprint = freezed,Object? appVersion = freezed,Object? relayUrl = freezed,Object? relayMailboxId = freezed,Object? relayWriteToken = freezed,Object? avatarConfig = freezed,Object? adoptHubVisibility = null,}) {
   return _then(_self.copyWith(
 nodeId: null == nodeId ? _self.nodeId : nodeId // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -9586,7 +9586,8 @@ as String?,relayUrl: freezed == relayUrl ? _self.relayUrl : relayUrl // ignore: 
 as String?,relayMailboxId: freezed == relayMailboxId ? _self.relayMailboxId : relayMailboxId // ignore: cast_nullable_to_non_nullable
 as String?,relayWriteToken: freezed == relayWriteToken ? _self.relayWriteToken : relayWriteToken // ignore: cast_nullable_to_non_nullable
 as String?,avatarConfig: freezed == avatarConfig ? _self.avatarConfig : avatarConfig // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,adoptHubVisibility: null == adoptHubVisibility ? _self.adoptHubVisibility : adoptHubVisibility // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -9668,10 +9669,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String nodeId,  String displayName,  int bookCount,  bool? isListed,  bool? requiresApproval,  String acceptFrom,  String? description,  String? locationCountry,  PlatformInt64? locationCityId,  bool? allowBorrowing,  String? x25519PublicKey,  String? website,  String? deviceModel,  String? deviceFingerprint,  String? appVersion,  String? relayUrl,  String? relayMailboxId,  String? relayWriteToken,  String? avatarConfig)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String nodeId,  String displayName,  int bookCount,  bool? isListed,  bool? requiresApproval,  String acceptFrom,  String? description,  String? locationCountry,  PlatformInt64? locationCityId,  bool? allowBorrowing,  String? x25519PublicKey,  String? website,  String? deviceModel,  String? deviceFingerprint,  String? appVersion,  String? relayUrl,  String? relayMailboxId,  String? relayWriteToken,  String? avatarConfig,  bool adoptHubVisibility)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FrbRegisterParams() when $default != null:
-return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_that.requiresApproval,_that.acceptFrom,_that.description,_that.locationCountry,_that.locationCityId,_that.allowBorrowing,_that.x25519PublicKey,_that.website,_that.deviceModel,_that.deviceFingerprint,_that.appVersion,_that.relayUrl,_that.relayMailboxId,_that.relayWriteToken,_that.avatarConfig);case _:
+return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_that.requiresApproval,_that.acceptFrom,_that.description,_that.locationCountry,_that.locationCityId,_that.allowBorrowing,_that.x25519PublicKey,_that.website,_that.deviceModel,_that.deviceFingerprint,_that.appVersion,_that.relayUrl,_that.relayMailboxId,_that.relayWriteToken,_that.avatarConfig,_that.adoptHubVisibility);case _:
   return orElse();
 
 }
@@ -9689,10 +9690,10 @@ return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String nodeId,  String displayName,  int bookCount,  bool? isListed,  bool? requiresApproval,  String acceptFrom,  String? description,  String? locationCountry,  PlatformInt64? locationCityId,  bool? allowBorrowing,  String? x25519PublicKey,  String? website,  String? deviceModel,  String? deviceFingerprint,  String? appVersion,  String? relayUrl,  String? relayMailboxId,  String? relayWriteToken,  String? avatarConfig)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String nodeId,  String displayName,  int bookCount,  bool? isListed,  bool? requiresApproval,  String acceptFrom,  String? description,  String? locationCountry,  PlatformInt64? locationCityId,  bool? allowBorrowing,  String? x25519PublicKey,  String? website,  String? deviceModel,  String? deviceFingerprint,  String? appVersion,  String? relayUrl,  String? relayMailboxId,  String? relayWriteToken,  String? avatarConfig,  bool adoptHubVisibility)  $default,) {final _that = this;
 switch (_that) {
 case _FrbRegisterParams():
-return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_that.requiresApproval,_that.acceptFrom,_that.description,_that.locationCountry,_that.locationCityId,_that.allowBorrowing,_that.x25519PublicKey,_that.website,_that.deviceModel,_that.deviceFingerprint,_that.appVersion,_that.relayUrl,_that.relayMailboxId,_that.relayWriteToken,_that.avatarConfig);}
+return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_that.requiresApproval,_that.acceptFrom,_that.description,_that.locationCountry,_that.locationCityId,_that.allowBorrowing,_that.x25519PublicKey,_that.website,_that.deviceModel,_that.deviceFingerprint,_that.appVersion,_that.relayUrl,_that.relayMailboxId,_that.relayWriteToken,_that.avatarConfig,_that.adoptHubVisibility);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -9706,10 +9707,10 @@ return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String nodeId,  String displayName,  int bookCount,  bool? isListed,  bool? requiresApproval,  String acceptFrom,  String? description,  String? locationCountry,  PlatformInt64? locationCityId,  bool? allowBorrowing,  String? x25519PublicKey,  String? website,  String? deviceModel,  String? deviceFingerprint,  String? appVersion,  String? relayUrl,  String? relayMailboxId,  String? relayWriteToken,  String? avatarConfig)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String nodeId,  String displayName,  int bookCount,  bool? isListed,  bool? requiresApproval,  String acceptFrom,  String? description,  String? locationCountry,  PlatformInt64? locationCityId,  bool? allowBorrowing,  String? x25519PublicKey,  String? website,  String? deviceModel,  String? deviceFingerprint,  String? appVersion,  String? relayUrl,  String? relayMailboxId,  String? relayWriteToken,  String? avatarConfig,  bool adoptHubVisibility)?  $default,) {final _that = this;
 switch (_that) {
 case _FrbRegisterParams() when $default != null:
-return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_that.requiresApproval,_that.acceptFrom,_that.description,_that.locationCountry,_that.locationCityId,_that.allowBorrowing,_that.x25519PublicKey,_that.website,_that.deviceModel,_that.deviceFingerprint,_that.appVersion,_that.relayUrl,_that.relayMailboxId,_that.relayWriteToken,_that.avatarConfig);case _:
+return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_that.requiresApproval,_that.acceptFrom,_that.description,_that.locationCountry,_that.locationCityId,_that.allowBorrowing,_that.x25519PublicKey,_that.website,_that.deviceModel,_that.deviceFingerprint,_that.appVersion,_that.relayUrl,_that.relayMailboxId,_that.relayWriteToken,_that.avatarConfig,_that.adoptHubVisibility);case _:
   return null;
 
 }
@@ -9721,7 +9722,7 @@ return $default(_that.nodeId,_that.displayName,_that.bookCount,_that.isListed,_t
 
 
 class _FrbRegisterParams implements FrbRegisterParams {
-  const _FrbRegisterParams({required this.nodeId, required this.displayName, required this.bookCount, this.isListed, this.requiresApproval, required this.acceptFrom, this.description, this.locationCountry, this.locationCityId, this.allowBorrowing, this.x25519PublicKey, this.website, this.deviceModel, this.deviceFingerprint, this.appVersion, this.relayUrl, this.relayMailboxId, this.relayWriteToken, this.avatarConfig});
+  const _FrbRegisterParams({required this.nodeId, required this.displayName, required this.bookCount, this.isListed, this.requiresApproval, required this.acceptFrom, this.description, this.locationCountry, this.locationCityId, this.allowBorrowing, this.x25519PublicKey, this.website, this.deviceModel, this.deviceFingerprint, this.appVersion, this.relayUrl, this.relayMailboxId, this.relayWriteToken, this.avatarConfig, required this.adoptHubVisibility});
   
 
 @override final  String nodeId;
@@ -9743,6 +9744,7 @@ class _FrbRegisterParams implements FrbRegisterParams {
 @override final  String? relayMailboxId;
 @override final  String? relayWriteToken;
 @override final  String? avatarConfig;
+@override final  bool adoptHubVisibility;
 
 /// Create a copy of FrbRegisterParams
 /// with the given fields replaced by the non-null parameter values.
@@ -9754,16 +9756,16 @@ _$FrbRegisterParamsCopyWith<_FrbRegisterParams> get copyWith => __$FrbRegisterPa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FrbRegisterParams&&(identical(other.nodeId, nodeId) || other.nodeId == nodeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.bookCount, bookCount) || other.bookCount == bookCount)&&(identical(other.isListed, isListed) || other.isListed == isListed)&&(identical(other.requiresApproval, requiresApproval) || other.requiresApproval == requiresApproval)&&(identical(other.acceptFrom, acceptFrom) || other.acceptFrom == acceptFrom)&&(identical(other.description, description) || other.description == description)&&(identical(other.locationCountry, locationCountry) || other.locationCountry == locationCountry)&&(identical(other.locationCityId, locationCityId) || other.locationCityId == locationCityId)&&(identical(other.allowBorrowing, allowBorrowing) || other.allowBorrowing == allowBorrowing)&&(identical(other.x25519PublicKey, x25519PublicKey) || other.x25519PublicKey == x25519PublicKey)&&(identical(other.website, website) || other.website == website)&&(identical(other.deviceModel, deviceModel) || other.deviceModel == deviceModel)&&(identical(other.deviceFingerprint, deviceFingerprint) || other.deviceFingerprint == deviceFingerprint)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.relayUrl, relayUrl) || other.relayUrl == relayUrl)&&(identical(other.relayMailboxId, relayMailboxId) || other.relayMailboxId == relayMailboxId)&&(identical(other.relayWriteToken, relayWriteToken) || other.relayWriteToken == relayWriteToken)&&(identical(other.avatarConfig, avatarConfig) || other.avatarConfig == avatarConfig));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FrbRegisterParams&&(identical(other.nodeId, nodeId) || other.nodeId == nodeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.bookCount, bookCount) || other.bookCount == bookCount)&&(identical(other.isListed, isListed) || other.isListed == isListed)&&(identical(other.requiresApproval, requiresApproval) || other.requiresApproval == requiresApproval)&&(identical(other.acceptFrom, acceptFrom) || other.acceptFrom == acceptFrom)&&(identical(other.description, description) || other.description == description)&&(identical(other.locationCountry, locationCountry) || other.locationCountry == locationCountry)&&(identical(other.locationCityId, locationCityId) || other.locationCityId == locationCityId)&&(identical(other.allowBorrowing, allowBorrowing) || other.allowBorrowing == allowBorrowing)&&(identical(other.x25519PublicKey, x25519PublicKey) || other.x25519PublicKey == x25519PublicKey)&&(identical(other.website, website) || other.website == website)&&(identical(other.deviceModel, deviceModel) || other.deviceModel == deviceModel)&&(identical(other.deviceFingerprint, deviceFingerprint) || other.deviceFingerprint == deviceFingerprint)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion)&&(identical(other.relayUrl, relayUrl) || other.relayUrl == relayUrl)&&(identical(other.relayMailboxId, relayMailboxId) || other.relayMailboxId == relayMailboxId)&&(identical(other.relayWriteToken, relayWriteToken) || other.relayWriteToken == relayWriteToken)&&(identical(other.avatarConfig, avatarConfig) || other.avatarConfig == avatarConfig)&&(identical(other.adoptHubVisibility, adoptHubVisibility) || other.adoptHubVisibility == adoptHubVisibility));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,nodeId,displayName,bookCount,isListed,requiresApproval,acceptFrom,description,locationCountry,locationCityId,allowBorrowing,x25519PublicKey,website,deviceModel,deviceFingerprint,appVersion,relayUrl,relayMailboxId,relayWriteToken,avatarConfig]);
+int get hashCode => Object.hashAll([runtimeType,nodeId,displayName,bookCount,isListed,requiresApproval,acceptFrom,description,locationCountry,locationCityId,allowBorrowing,x25519PublicKey,website,deviceModel,deviceFingerprint,appVersion,relayUrl,relayMailboxId,relayWriteToken,avatarConfig,adoptHubVisibility]);
 
 @override
 String toString() {
-  return 'FrbRegisterParams(nodeId: $nodeId, displayName: $displayName, bookCount: $bookCount, isListed: $isListed, requiresApproval: $requiresApproval, acceptFrom: $acceptFrom, description: $description, locationCountry: $locationCountry, locationCityId: $locationCityId, allowBorrowing: $allowBorrowing, x25519PublicKey: $x25519PublicKey, website: $website, deviceModel: $deviceModel, deviceFingerprint: $deviceFingerprint, appVersion: $appVersion, relayUrl: $relayUrl, relayMailboxId: $relayMailboxId, relayWriteToken: $relayWriteToken, avatarConfig: $avatarConfig)';
+  return 'FrbRegisterParams(nodeId: $nodeId, displayName: $displayName, bookCount: $bookCount, isListed: $isListed, requiresApproval: $requiresApproval, acceptFrom: $acceptFrom, description: $description, locationCountry: $locationCountry, locationCityId: $locationCityId, allowBorrowing: $allowBorrowing, x25519PublicKey: $x25519PublicKey, website: $website, deviceModel: $deviceModel, deviceFingerprint: $deviceFingerprint, appVersion: $appVersion, relayUrl: $relayUrl, relayMailboxId: $relayMailboxId, relayWriteToken: $relayWriteToken, avatarConfig: $avatarConfig, adoptHubVisibility: $adoptHubVisibility)';
 }
 
 
@@ -9774,7 +9776,7 @@ abstract mixin class _$FrbRegisterParamsCopyWith<$Res> implements $FrbRegisterPa
   factory _$FrbRegisterParamsCopyWith(_FrbRegisterParams value, $Res Function(_FrbRegisterParams) _then) = __$FrbRegisterParamsCopyWithImpl;
 @override @useResult
 $Res call({
- String nodeId, String displayName, int bookCount, bool? isListed, bool? requiresApproval, String acceptFrom, String? description, String? locationCountry, PlatformInt64? locationCityId, bool? allowBorrowing, String? x25519PublicKey, String? website, String? deviceModel, String? deviceFingerprint, String? appVersion, String? relayUrl, String? relayMailboxId, String? relayWriteToken, String? avatarConfig
+ String nodeId, String displayName, int bookCount, bool? isListed, bool? requiresApproval, String acceptFrom, String? description, String? locationCountry, PlatformInt64? locationCityId, bool? allowBorrowing, String? x25519PublicKey, String? website, String? deviceModel, String? deviceFingerprint, String? appVersion, String? relayUrl, String? relayMailboxId, String? relayWriteToken, String? avatarConfig, bool adoptHubVisibility
 });
 
 
@@ -9791,7 +9793,7 @@ class __$FrbRegisterParamsCopyWithImpl<$Res>
 
 /// Create a copy of FrbRegisterParams
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? nodeId = null,Object? displayName = null,Object? bookCount = null,Object? isListed = freezed,Object? requiresApproval = freezed,Object? acceptFrom = null,Object? description = freezed,Object? locationCountry = freezed,Object? locationCityId = freezed,Object? allowBorrowing = freezed,Object? x25519PublicKey = freezed,Object? website = freezed,Object? deviceModel = freezed,Object? deviceFingerprint = freezed,Object? appVersion = freezed,Object? relayUrl = freezed,Object? relayMailboxId = freezed,Object? relayWriteToken = freezed,Object? avatarConfig = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? nodeId = null,Object? displayName = null,Object? bookCount = null,Object? isListed = freezed,Object? requiresApproval = freezed,Object? acceptFrom = null,Object? description = freezed,Object? locationCountry = freezed,Object? locationCityId = freezed,Object? allowBorrowing = freezed,Object? x25519PublicKey = freezed,Object? website = freezed,Object? deviceModel = freezed,Object? deviceFingerprint = freezed,Object? appVersion = freezed,Object? relayUrl = freezed,Object? relayMailboxId = freezed,Object? relayWriteToken = freezed,Object? avatarConfig = freezed,Object? adoptHubVisibility = null,}) {
   return _then(_FrbRegisterParams(
 nodeId: null == nodeId ? _self.nodeId : nodeId // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -9812,7 +9814,8 @@ as String?,relayUrl: freezed == relayUrl ? _self.relayUrl : relayUrl // ignore: 
 as String?,relayMailboxId: freezed == relayMailboxId ? _self.relayMailboxId : relayMailboxId // ignore: cast_nullable_to_non_nullable
 as String?,relayWriteToken: freezed == relayWriteToken ? _self.relayWriteToken : relayWriteToken // ignore: cast_nullable_to_non_nullable
 as String?,avatarConfig: freezed == avatarConfig ? _self.avatarConfig : avatarConfig // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,adoptHubVisibility: null == adoptHubVisibility ? _self.adoptHubVisibility : adoptHubVisibility // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

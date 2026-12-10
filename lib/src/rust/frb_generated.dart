@@ -10195,8 +10195,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FrbRegisterParams dco_decode_frb_register_params(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 19)
-      throw Exception('unexpected arr length: expect 19 but see ${arr.length}');
+    if (arr.length != 20)
+      throw Exception('unexpected arr length: expect 20 but see ${arr.length}');
     return FrbRegisterParams(
       nodeId: dco_decode_String(arr[0]),
       displayName: dco_decode_String(arr[1]),
@@ -10217,6 +10217,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       relayMailboxId: dco_decode_opt_String(arr[16]),
       relayWriteToken: dco_decode_opt_String(arr[17]),
       avatarConfig: dco_decode_opt_String(arr[18]),
+      adoptHubVisibility: dco_decode_bool(arr[19]),
     );
   }
 
@@ -12578,6 +12579,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_relayMailboxId = sse_decode_opt_String(deserializer);
     var var_relayWriteToken = sse_decode_opt_String(deserializer);
     var var_avatarConfig = sse_decode_opt_String(deserializer);
+    var var_adoptHubVisibility = sse_decode_bool(deserializer);
     return FrbRegisterParams(
       nodeId: var_nodeId,
       displayName: var_displayName,
@@ -12598,6 +12600,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       relayMailboxId: var_relayMailboxId,
       relayWriteToken: var_relayWriteToken,
       avatarConfig: var_avatarConfig,
+      adoptHubVisibility: var_adoptHubVisibility,
     );
   }
 
@@ -14995,6 +14998,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.relayMailboxId, serializer);
     sse_encode_opt_String(self.relayWriteToken, serializer);
     sse_encode_opt_String(self.avatarConfig, serializer);
+    sse_encode_bool(self.adoptHubVisibility, serializer);
   }
 
   @protected

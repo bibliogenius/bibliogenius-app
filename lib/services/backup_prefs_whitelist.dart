@@ -132,6 +132,11 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   // again from the hub on the next install. Behind a const identifier,
   // unseen by the drift test.
   'hub_follow_known_names', // _kFollowKnownNamesKey
+  // State of this installation's hub registration: carried into another
+  // installation, it would tell a reinstall from a purge wrongly. Behind
+  // const identifiers, unseen by the drift test.
+  'hub_registered_on_this_install', // _kRegisteredOnThisInstallKey
+  'hub_adopt_visibility_pending', // _kAdoptHubVisibilityPendingKey
 
   // Onboarding / install state (mirrored in DB or device-specific).
   'isSetupComplete',
