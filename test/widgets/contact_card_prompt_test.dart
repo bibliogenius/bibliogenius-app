@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bibliogenius/providers/hub_directory_provider.dart';
 import 'package:bibliogenius/services/ffi_service.dart';
+import 'package:bibliogenius/services/online_services_consent.dart';
 import 'package:bibliogenius/src/rust/api/frb.dart' as frb;
 import 'package:bibliogenius/widgets/contact_card_prompt.dart';
 
@@ -10,6 +11,7 @@ class _MockFfiService extends FfiService {
   _MockFfiService() : super.forTest();
 
   List<frb.FrbHubFollow> followers = [];
+  int followerReads = 0;
 
   frb.FrbDirectoryConfig? config = const frb.FrbDirectoryConfig(
     nodeId: 'node-local',
@@ -20,7 +22,10 @@ class _MockFfiService extends FfiService {
   );
 
   @override
-  Future<List<frb.FrbHubFollow>> hubDirectoryListFollowers() async => followers;
+  Future<List<frb.FrbHubFollow>> hubDirectoryListFollowers() async {
+    followerReads++;
+    return followers;
+  }
 
   @override
   Future<frb.FrbDirectoryConfig?> hubDirectoryGetConfig() async => config;
@@ -122,6 +127,58 @@ void main() {
       registered: false,
     );
     expect(shouldOfferContactPrompt(p), isFalse);
+  });
+
+  // What the contacts tab loads when it opens, before asking
+  // [shouldOfferContactPrompt]. The tab makes this call on its own, so the
+  // follower read is the one hub call to weigh.
+  group('loadContactPromptInputs', () {
+    Future<HubDirectoryProvider> fresh({
+      String storedContact = '',
+      bool hubEnabled = false,
+      bool registered = true,
+      String? consent = 'granted',
+    }) async {
+      SharedPreferences.setMockInitialValues({
+        'hub_contact_info': storedContact,
+        'hub_directory_enabled': hubEnabled,
+        OnlineServicesConsent.prefKey: ?consent,
+      });
+      ffi = _MockFfiService()..followers = [_follow(status: 'active')];
+      if (!registered) ffi.config = null;
+      final p = HubDirectoryProvider(ffi: ffi);
+      await p.loadHubEnabled();
+      await p.loadConfig();
+      return p;
+    }
+
+    test('directory off: a registered library with an empty card still '
+        'gets the invitation', () async {
+      final p = await fresh();
+      await loadContactPromptInputs(p);
+      expect(ffi.followerReads, 1);
+      expect(shouldOfferContactPrompt(p), isTrue);
+    });
+
+    test('a filled card never costs a hub call', () async {
+      final p = await fresh(storedContact: 'a@b.co');
+      await loadContactPromptInputs(p);
+      expect(ffi.followerReads, 0);
+    });
+
+    test('no hub call once the online services consent is withdrawn', () async {
+      // Opening a tab is not a gesture of the user (ADR-073 D1).
+      final p = await fresh(consent: 'withdrawn');
+      await loadContactPromptInputs(p);
+      expect(ffi.followerReads, 0);
+      expect(shouldOfferContactPrompt(p), isFalse);
+    });
+
+    test('no hub call before registration', () async {
+      final p = await fresh(registered: false);
+      await loadContactPromptInputs(p);
+      expect(ffi.followerReads, 0);
+    });
   });
 
   // The invitation at pairing and borrow time asks about the card as seen by

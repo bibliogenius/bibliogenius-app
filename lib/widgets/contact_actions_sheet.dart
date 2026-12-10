@@ -142,9 +142,13 @@ Future<void> copyContactValue(BuildContext context, String value) async {
 
 /// Shows the channel picker for [card], prefilled with the book context when
 /// there is one.
+///
+/// [libraryName] titles the sheet: a screen reader then hears whom every
+/// entry below is addressed to, without each entry repeating it (ADR-067).
 Future<void> showContactActionsSheet(
   BuildContext context, {
   required ContactCard card,
+  required String libraryName,
   String? bookTitle,
   String? bookAuthor,
   bool reciprocal = false,
@@ -177,12 +181,21 @@ Future<void> showContactActionsSheet(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                TranslationService.translate(
-                  sheetContext,
-                  'contact_sheet_title',
+              child: Semantics(
+                header: true,
+                child: Text(
+                  libraryName.isEmpty
+                      ? TranslationService.translate(
+                          sheetContext,
+                          'contact_sheet_title',
+                        )
+                      : TranslationService.translate(
+                          sheetContext,
+                          'contact_sheet_title_named',
+                          params: {'library_name': libraryName},
+                        ),
+                  style: theme.textTheme.titleMedium,
                 ),
-                style: theme.textTheme.titleMedium,
               ),
             ),
             if (card.canSendEmail)
@@ -271,20 +284,57 @@ Future<void> showContactActionsSheet(
   );
 }
 
+/// The "Contact" button that opens a library's channels (ADR-067 D5), the
+/// one used wherever that action appears.
+///
+/// Its screen-reader name carries the library: a reader who reaches the
+/// button directly would otherwise hear "Contact" with no idea whom. The name
+/// is set on the text, which the button merges into its own node, so it is
+/// read once and the button keeps its tap.
+class ContactCtaButton extends StatelessWidget {
+  final String libraryName;
+  final VoidCallback onPressed;
+
+  /// Filled when contacting is the reachable action, tonal when it sits under
+  /// a borrow button.
+  final bool emphasized;
+
+  final ButtonStyle? style;
+
+  const ContactCtaButton({
+    super.key,
+    required this.libraryName,
+    required this.onPressed,
+    this.emphasized = false,
+    this.style,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cta = TranslationService.translate(context, 'contact_cta');
+    final label = Text(
+      cta,
+      semanticsLabel: libraryName.isEmpty ? cta : '$cta : $libraryName',
+    );
+    return emphasized
+        ? FilledButton(onPressed: onPressed, style: style, child: label)
+        : FilledButton.tonal(onPressed: onPressed, style: style, child: label);
+  }
+}
+
 /// The "Contact" button as it appears in a library's identity header
 /// (ADR-067 D5).
 ///
 /// One widget rather than the same twenty lines in the peer screen and in the
-/// directory catalogue: they carry the same rule, the same colours and the same
-/// screen-reader label, and a copy of each would drift on the first change.
+/// directory catalogue: they carry the same rule and the same colours, and a
+/// copy of each would drift on the first change.
 class ContactHeaderButton extends StatelessWidget {
   final ContactCard card;
 
   /// Whether this library is one we exchange with (a paired peer).
   final bool reciprocal;
 
-  /// Named in the screen-reader label, since a reader who focuses the button
-  /// directly would otherwise hear "Contact" with no idea whom.
+  /// Named in the screen-reader label and in the sheet title.
   final String libraryName;
 
   const ContactHeaderButton({
@@ -299,25 +349,90 @@ class ContactHeaderButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     return Align(
       alignment: Alignment.centerLeft,
-      child: Semantics(
-        button: true,
-        label:
-            '${TranslationService.translate(context, 'contact_cta')} : $libraryName',
-        child: FilledButton.tonal(
-          onPressed: () => showContactActionsSheet(
-            context,
-            card: card,
-            reciprocal: reciprocal,
+      child: ContactCtaButton(
+        libraryName: libraryName,
+        onPressed: () => showContactActionsSheet(
+          context,
+          card: card,
+          libraryName: libraryName,
+          reciprocal: reciprocal,
+        ),
+        // On primaryContainer the tonal default sits at the same tone as the
+        // card behind it; primary/onPrimary is the one pair the scheme
+        // guarantees legible in both themes.
+        style: FilledButton.styleFrom(
+          backgroundColor: cs.primary,
+          foregroundColor: cs.onPrimary,
+          visualDensity: VisualDensity.compact,
+        ),
+      ),
+    );
+  }
+}
+
+/// One contact line of a library's page: the whole row triggers its channel
+/// when there is one, and a copy button is always available (ADR-067 D4).
+///
+/// [channel] is spoken before the value, so a screen reader says whether the
+/// row writes an email or a text message, not only "06 12 34 56 78". Null
+/// when the value already names it.
+class ContactValueRow extends StatelessWidget {
+  final IconData icon;
+  final String? channel;
+  final String value;
+  final VoidCallback? onTap;
+  final bool copyable;
+
+  const ContactValueRow({
+    super.key,
+    required this.icon,
+    required this.channel,
+    required this.value,
+    this.onTap,
+    this.copyable = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    return Semantics(
+      button: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: onTap != null ? cs.primary : cs.outline,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  value,
+                  semanticsLabel: channel == null ? null : '$channel : $value',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: onTap != null ? cs.primary : null,
+                  ),
+                ),
+              ),
+              if (copyable)
+                IconButton(
+                  icon: const Icon(Icons.copy_outlined, size: 18),
+                  visualDensity: VisualDensity.compact,
+                  tooltip: TranslationService.translate(
+                    context,
+                    'contact_action_copy',
+                  ),
+                  onPressed: () => copyContactValue(context, value),
+                ),
+            ],
           ),
-          // On primaryContainer the tonal default sits at the same tone as the
-          // card behind it; primary/onPrimary is the one pair the scheme
-          // guarantees legible in both themes.
-          style: FilledButton.styleFrom(
-            backgroundColor: cs.primary,
-            foregroundColor: cs.onPrimary,
-            visualDensity: VisualDensity.compact,
-          ),
-          child: Text(TranslationService.translate(context, 'contact_cta')),
         ),
       ),
     );

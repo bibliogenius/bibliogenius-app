@@ -10658,6 +10658,10 @@ msgstr "联系"
 msgid "contact_sheet_title"
 msgstr "联系该图书馆"
 
+#. Contact channels sheet: title naming the library contacted
+msgid "contact_sheet_title_named"
+msgstr "联系{library_name}"
+
 #. Contact channels sheet: open the mail client
 msgid "contact_action_email"
 msgstr "发送电子邮件"

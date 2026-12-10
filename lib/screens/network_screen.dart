@@ -360,10 +360,7 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
     if (!mounted) return;
     setState(() => _contactPromptDismissed = dismissed);
     if (dismissed) return;
-    if (!provider.isHubEnabled || !provider.isRegistered) return;
-    await provider.loadContactInfo();
-    if (!mounted || provider.contactCard.isNotEmpty) return;
-    await provider.loadFollowers();
+    await loadContactPromptInputs(provider);
   }
 
   Future<void> _dismissContactPrompt() async {

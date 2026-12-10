@@ -423,6 +423,7 @@ class _LibraryCatalogScreenState extends State<LibraryCatalogScreen> {
         lenderNodeId: widget.nodeId,
         allowBorrowing: _profile?.allowBorrowing ?? false,
         contactCard: _contactCard,
+        libraryName: _profile?.displayName ?? '',
         reciprocal: _isPairedPeer,
       ),
     );
@@ -447,6 +448,10 @@ class _BookDetailSheet extends StatefulWidget {
   /// same Contact action as the peer book sheet (ADR-067 D5).
   final ContactCard contactCard;
 
+  /// Name of the library being browsed, given to the screen reader with the
+  /// Contact action and to the channel sheet's title.
+  final String libraryName;
+
   /// True when the library being browsed is also a paired peer.
   final bool reciprocal;
 
@@ -460,6 +465,7 @@ class _BookDetailSheet extends StatefulWidget {
     required this.lenderNodeId,
     required this.allowBorrowing,
     required this.contactCard,
+    required this.libraryName,
     required this.reciprocal,
   });
 
@@ -870,20 +876,16 @@ class _BookDetailSheetState extends State<_BookDetailSheet> {
                             padding: const EdgeInsets.only(top: 8),
                             child: SizedBox(
                               width: double.infinity,
-                              child: FilledButton.tonal(
+                              child: ContactCtaButton(
+                                libraryName: widget.libraryName,
                                 onPressed: () => showContactActionsSheet(
                                   context,
                                   card: widget.contactCard,
+                                  libraryName: widget.libraryName,
                                   bookTitle:
                                       _meta?['title'] ?? widget.entry.title,
                                   bookAuthor: _meta?['author'],
                                   reciprocal: widget.reciprocal,
-                                ),
-                                child: Text(
-                                  TranslationService.translate(
-                                    context,
-                                    'contact_cta',
-                                  ),
                                 ),
                               ),
                             ),

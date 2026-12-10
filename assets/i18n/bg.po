@@ -11139,6 +11139,10 @@ msgstr "Свържете се"
 msgid "contact_sheet_title"
 msgstr "Свържете се с библиотеката"
 
+#. Contact channels sheet: title naming the library contacted
+msgid "contact_sheet_title_named"
+msgstr "Свържете се с {library_name}"
+
 #. Contact channels sheet: open the mail client
 msgid "contact_action_email"
 msgstr "Изпращане на имейл"

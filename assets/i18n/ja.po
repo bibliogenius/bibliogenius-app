@@ -10658,6 +10658,10 @@ msgstr "連絡する"
 msgid "contact_sheet_title"
 msgstr "図書館に連絡する"
 
+#. Contact channels sheet: title naming the library contacted
+msgid "contact_sheet_title_named"
+msgstr "{library_name}に連絡する"
+
 #. Contact channels sheet: open the mail client
 msgid "contact_action_email"
 msgstr "メールを送る"

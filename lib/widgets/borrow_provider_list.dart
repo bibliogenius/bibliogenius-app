@@ -59,21 +59,18 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
     _loadContactCards();
   }
 
+  /// Not gated on the directory switch: the card is a library attribute
+  /// (ADR-067, amendment of 2026-09-29), and the read is local.
   Future<void> _loadContactCards() async {
     final hub = context.read<HubDirectoryProvider>();
-    if (!hub.isHubEnabled) return;
     final nodeIds = <String>{
       for (final p in widget.providers)
         if (p.nodeId != null && p.nodeId!.isNotEmpty) p.nodeId!,
     };
     for (final nodeId in nodeIds) {
-      final blob = hub.followFor(nodeId)?.encryptedContact;
-      if (blob == null || blob.isEmpty) continue;
       try {
-        final plaintext = await hub.openContact(blob);
-        if (plaintext == null) continue;
-        final card = ContactCard.decode(plaintext);
-        if (!card.isActionable) continue;
+        final card = await hub.loadContactCardFor(nodeId);
+        if (card == null || !card.isActionable) continue;
         if (!mounted) return;
         setState(() => _contactCards[nodeId] = card);
       } catch (_) {
@@ -245,24 +242,20 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
       // on loan...): arranging things by message is exactly what the
       // reader wants then.
       if (contactCard != null) ...[
-        Semantics(
-          button: true,
-          label:
-              '${TranslationService.translate(context, 'contact_cta')} : ${p.sourceName}',
-          // Same pair as the peer's book page (`peer_book_list_screen`):
-          // filled for the request, tonal for the message. The same two
-          // actions were rendering a notch weaker here, and Contact in a
-          // different family altogether. Compact density is gone with it: it
-          // subtracted from the height and took the control under 44.
-          child: FilledButton.tonal(
-            onPressed: () => showContactActionsSheet(
-              context,
-              card: contactCard,
-              bookTitle: widget.bookTitle,
-              // A paired peer: the loan can go both ways.
-              reciprocal: p.peerUrl != null,
-            ),
-            child: Text(TranslationService.translate(context, 'contact_cta')),
+        // Same pair as the peer's book page (`peer_book_list_screen`):
+        // filled for the request, tonal for the message. The same two
+        // actions were rendering a notch weaker here, and Contact in a
+        // different family altogether. Compact density is gone with it: it
+        // subtracted from the height and took the control under 44.
+        ContactCtaButton(
+          libraryName: p.sourceName,
+          onPressed: () => showContactActionsSheet(
+            context,
+            card: contactCard,
+            libraryName: p.sourceName,
+            bookTitle: widget.bookTitle,
+            // A paired peer: the loan can go both ways.
+            reciprocal: p.peerUrl != null,
           ),
         ),
         const SizedBox(width: 8),

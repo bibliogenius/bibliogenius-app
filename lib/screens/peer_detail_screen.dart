@@ -454,11 +454,15 @@ class _PeerDetailScreenState extends State<PeerDetailScreen> {
               ),
               if (_contactCard.email.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                _contactRow(
+                ContactValueRow(
                   icon: Icons.alternate_email,
+                  channel: TranslationService.translate(
+                    context,
+                    _contactCard.canSendEmail
+                        ? 'contact_action_email'
+                        : 'hub_contact_email_label',
+                  ),
                   value: _contactCard.email,
-                  theme: theme,
-                  cs: cs,
                   onTap: _contactCard.canSendEmail
                       ? () => launchContactUri(
                           context,
@@ -469,11 +473,15 @@ class _PeerDetailScreenState extends State<PeerDetailScreen> {
               ],
               if (_contactCard.phone.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                _contactRow(
+                ContactValueRow(
                   icon: Icons.phone_outlined,
+                  channel: TranslationService.translate(
+                    context,
+                    _contactCard.canSendMessage
+                        ? 'contact_action_sms'
+                        : 'hub_contact_phone_label',
+                  ),
                   value: _contactCard.phone,
-                  theme: theme,
-                  cs: cs,
                   onTap: _contactCard.canSendMessage
                       ? () => launchContactUri(
                           context,
@@ -482,14 +490,14 @@ class _PeerDetailScreenState extends State<PeerDetailScreen> {
                       : null,
                 ),
                 if (ContactLinks.whatsApp(card: _contactCard, text: '') != null)
-                  _contactRow(
+                  ContactValueRow(
                     icon: Icons.chat_outlined,
+                    // The value is the channel's name already.
+                    channel: null,
                     value: TranslationService.translate(
                       context,
                       'contact_action_whatsapp',
                     ),
-                    theme: theme,
-                    cs: cs,
                     copyable: false,
                     onTap: () => launchContactUri(
                       context,
@@ -499,66 +507,15 @@ class _PeerDetailScreenState extends State<PeerDetailScreen> {
               ],
               if (_contactCard.note.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                _contactRow(
+                // A note opens no channel: read as it is.
+                ContactValueRow(
                   icon: Icons.notes,
+                  channel: null,
                   value: _contactCard.note,
-                  theme: theme,
-                  cs: cs,
                 ),
               ],
             ],
           ],
-        ),
-      ),
-    );
-  }
-
-  /// One contact line: the whole row triggers its channel when there is one,
-  /// and a copy button is always available (ADR-067 D4).
-  Widget _contactRow({
-    required IconData icon,
-    required String value,
-    required ThemeData theme,
-    required ColorScheme cs,
-    VoidCallback? onTap,
-    bool copyable = true,
-  }) {
-    return Semantics(
-      button: onTap != null,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: onTap != null ? cs.primary : cs.outline,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  value,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: onTap != null ? cs.primary : null,
-                  ),
-                ),
-              ),
-              if (copyable)
-                IconButton(
-                  icon: const Icon(Icons.copy_outlined, size: 18),
-                  visualDensity: VisualDensity.compact,
-                  tooltip: TranslationService.translate(
-                    context,
-                    'contact_action_copy',
-                  ),
-                  onPressed: () => copyContactValue(context, value),
-                ),
-            ],
-          ),
         ),
       ),
     );

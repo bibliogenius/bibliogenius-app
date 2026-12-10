@@ -10658,6 +10658,10 @@ msgstr "연락하기"
 msgid "contact_sheet_title"
 msgstr "도서관에 연락하기"
 
+#. Contact channels sheet: title naming the library contacted
+msgid "contact_sheet_title_named"
+msgstr "{library_name}에 연락하기"
+
 #. Contact channels sheet: open the mail client
 msgid "contact_action_email"
 msgstr "이메일 보내기"

@@ -11132,6 +11132,10 @@ msgstr "Contattare"
 msgid "contact_sheet_title"
 msgstr "Contattare la biblioteca"
 
+#. Contact channels sheet: title naming the library contacted
+msgid "contact_sheet_title_named"
+msgstr "Contattare {library_name}"
+
 #. Contact channels sheet: open the mail client
 msgid "contact_action_email"
 msgstr "Invia un'email"

@@ -17,7 +17,11 @@ void main() {
     theme = ThemeProvider();
     TranslationService.setPoTranslationsForTest({
       'en': {
+        'contact_cta': 'Contact',
         'contact_sheet_title': 'Contact the library',
+        'contact_sheet_title_named': 'Contact {library_name}',
+        'hub_contact_email_label': 'Email',
+        'hub_contact_phone_label': 'Phone',
         'contact_action_email': 'Send an email',
         'contact_action_sms': 'Send a text message',
         'contact_action_whatsapp': 'WhatsApp',
@@ -35,7 +39,11 @@ void main() {
     });
   });
 
-  Future<void> openSheet(WidgetTester tester, ContactCard card) async {
+  Future<void> openSheet(
+    WidgetTester tester,
+    ContactCard card, {
+    String libraryName = 'Marie',
+  }) async {
     await tester.pumpWidget(
       ChangeNotifierProvider<ThemeProvider>.value(
         value: theme,
@@ -43,7 +51,11 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
-                onPressed: () => showContactActionsSheet(context, card: card),
+                onPressed: () => showContactActionsSheet(
+                  context,
+                  card: card,
+                  libraryName: libraryName,
+                ),
                 child: const Text('open'),
               ),
             ),
@@ -85,6 +97,111 @@ void main() {
     );
     expect(find.text('Send an email'), findsOneWidget);
     expect(find.text('Evenings preferred'), findsOneWidget);
+  });
+
+  // ADR-067: every contact action tells a screen reader what it does and
+  // to whom, read once.
+  group('screen reader names', () {
+    Widget host(Widget child) => ChangeNotifierProvider<ThemeProvider>.value(
+      value: theme,
+      child: MaterialApp(home: Scaffold(body: child)),
+    );
+
+    testWidgets('the sheet title names the library, as a heading', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await openSheet(tester, ContactCard.sanitized(email: 'a@b.co'));
+      expect(find.text('Contact Marie'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Contact Marie')),
+        containsSemantics(label: 'Contact Marie', isHeader: true),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('the sheet keeps its plain title without a name', (
+      tester,
+    ) async {
+      await openSheet(
+        tester,
+        ContactCard.sanitized(email: 'a@b.co'),
+        libraryName: '',
+      );
+      expect(find.text('Contact the library'), findsOneWidget);
+    });
+
+    testWidgets('the Contact button names the library once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(ContactCtaButton(libraryName: 'Marie', onPressed: () {})),
+      );
+      expect(
+        tester.getSemantics(find.byType(FilledButton)),
+        containsSemantics(
+          label: 'Contact : Marie',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      // Not "Contact : Marie" then "Contact" again.
+      expect(find.bySemanticsLabel('Contact'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('the emphasized Contact button carries the same name', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          ContactCtaButton(
+            libraryName: 'Marie',
+            emphasized: true,
+            onPressed: () {},
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Contact : Marie'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a contact row names its channel before the value', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        host(
+          Column(
+            children: [
+              ContactValueRow(
+                icon: Icons.alternate_email,
+                channel: 'Send an email',
+                value: 'a@b.co',
+                onTap: () {},
+              ),
+              const ContactValueRow(
+                icon: Icons.phone_outlined,
+                channel: 'Phone',
+                value: '06 12 34 56 78',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.text('a@b.co')),
+        containsSemantics(
+          label: 'Send an email : a@b.co',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      expect(find.bySemanticsLabel('Phone : 06 12 34 56 78'), findsOneWidget);
+      // The copy button stays its own target.
+      expect(find.byTooltip('Copy contact details'), findsNWidgets(2));
+      handle.dispose();
+    });
   });
 
   group('prefilled message', () {

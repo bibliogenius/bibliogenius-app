@@ -188,3 +188,18 @@ bool shouldOfferContactPrompt(HubDirectoryProvider provider) {
   if (provider.contactCard.isNotEmpty) return false;
   return provider.followers.any((f) => f.isActive);
 }
+
+/// Loads what [shouldOfferContactPrompt] reads, for a screen that opens.
+///
+/// Gated on registration, not on the directory switch: the card is a library
+/// attribute (ADR-067, amendment of 2026-09-29). Local reads come first, so
+/// the follower list is fetched from the hub only for a registered library
+/// whose card is empty. Opening a screen is not a gesture of the user, so
+/// that fetch also waits for the online services consent (ADR-073 D1).
+Future<void> loadContactPromptInputs(HubDirectoryProvider provider) async {
+  if (!provider.isRegistered) return;
+  await provider.loadContactInfo();
+  if (provider.contactCard.isNotEmpty) return;
+  if (!await provider.onlineServicesAllowed()) return;
+  await provider.loadFollowers();
+}

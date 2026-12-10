@@ -2996,15 +2996,13 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
             showContactActionsSheet(
               this.context,
               card: _contactCard,
+              libraryName: widget.peerName,
               bookTitle: title,
               bookAuthor: book.author,
               reciprocal: true,
             );
           }
 
-          final contactLabel = Text(
-            TranslationService.translate(context, 'contact_cta'),
-          );
           return Column(
             children: [
               // Pinned header: drag handle + close button (always visible)
@@ -3179,15 +3177,11 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
                           if (canContact)
                             SizedBox(
                               width: double.infinity,
-                              child: contactIsPrimary
-                                  ? FilledButton(
-                                      onPressed: openContactSheet,
-                                      child: contactLabel,
-                                    )
-                                  : FilledButton.tonal(
-                                      onPressed: openContactSheet,
-                                      child: contactLabel,
-                                    ),
+                              child: ContactCtaButton(
+                                libraryName: widget.peerName,
+                                emphasized: contactIsPrimary,
+                                onPressed: openContactSheet,
+                              ),
                             ),
                           // Last, and deliberately: borrowing and contacting are
                           // addressed to the other person, this one only writes
