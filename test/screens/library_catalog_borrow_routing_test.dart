@@ -97,6 +97,7 @@ class _FakeApi extends ApiService {
   _FakeApi({
     required this.peers,
     this.peersReadable = true,
+    this.peerReachable = true,
     this.answerStatus = 200,
     this.answer = const {
       'message': 'Request sent (encrypted)',
@@ -109,6 +110,9 @@ class _FakeApi extends ApiService {
 
   /// False when the local backend fails to list the peers.
   final bool peersReadable;
+
+  /// False when the request cannot be delivered to the peer.
+  final bool peerReachable;
 
   /// What the local backend answers to a request sent to a peer.
   final int answerStatus;
@@ -145,8 +149,10 @@ class _FakeApi extends ApiService {
     String? bookId,
   }) async {
     peerRequests.add((peerUrl, isbn, title));
+    final options = RequestOptions(path: '/api/peers/request_by_url');
+    if (!peerReachable) throw DioException(requestOptions: options);
     return Response(
-      requestOptions: RequestOptions(path: '/api/peers/request_by_url'),
+      requestOptions: options,
       statusCode: answerStatus,
       data: answer,
     );
@@ -281,6 +287,20 @@ void main() {
     expect(ffi.hubRequests, isEmpty);
     expect(api.peerRequests, isEmpty);
     expect(find.textContaining('error_sending_request'), findsOneWidget);
+  });
+
+  testWidgets('a peer that cannot be reached is reported on the page', (
+    tester,
+  ) async {
+    final ffi = _MockFfiService();
+    final api = _FakeApi(peers: const [_pairedRow], peerReachable: false);
+
+    await _requestBorrow(tester, ffi, api);
+
+    expect(ffi.hubRequests, isEmpty);
+    expect(find.textContaining('error_sending_request'), findsOneWidget);
+    // The sheet covers the page that shows the message: it has to close.
+    expect(find.text('request_to_borrow'), findsNothing);
   });
 
   testWidgets('a peer that has no copy left is reported as such', (

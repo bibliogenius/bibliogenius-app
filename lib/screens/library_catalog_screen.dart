@@ -594,15 +594,15 @@ class _BookDetailSheetState extends State<_BookDetailSheet> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${TranslationService.translate(context, 'error_sending_request')}: $e',
-            ),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
+        final message =
+            '${TranslationService.translate(context, 'error_sending_request')}: $e';
+        final errorColor = Theme.of(context).colorScheme.error;
+        final messenger = ScaffoldMessenger.of(context);
+        // The sheet covers the page that shows the message: it closes first.
+        Navigator.of(context).pop();
+        messenger.showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: errorColor),
         );
-        setState(() => _borrowing = false);
       }
     }
   }
