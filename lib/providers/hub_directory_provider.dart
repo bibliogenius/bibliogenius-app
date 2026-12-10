@@ -3695,6 +3695,23 @@ class HubDirectoryProvider extends ChangeNotifier {
     return uuids.contains(nodeId);
   }
 
+  /// Address of the accepted paired peer that publishes [nodeId] on the hub,
+  /// null when that library is not one.
+  ///
+  /// A borrow request for a paired peer goes to this address, through the
+  /// peer loan flow: that flow records the loan on both devices, while a
+  /// request left on the hub (ADR-018) only ever changes a status there.
+  ///
+  /// Throws when the peers could not be read: answering "not paired" then
+  /// would send a paired peer's request to the hub without a word.
+  Future<String?> pairedPeerUrl(String nodeId) async {
+    final api = _apiService;
+    if (api == null || nodeId.isEmpty) return null;
+    final paired = await _tryAcceptedPairedPeers(api, strict: true);
+    if (paired == null) throw StateError('Paired peers could not be read');
+    return paired.urls[nodeId];
+  }
+
   Future<Set<String>> _acceptedPairedPeerUuids(ApiService api) async =>
       await _tryAcceptedPairedPeerUuids(api) ?? <String>{};
 
@@ -3707,18 +3724,31 @@ class HubDirectoryProvider extends ChangeNotifier {
   /// The accepted paired peers, and among them those whose local row
   /// carries relay credentials. Null when the peers could not be read.
   ///
+  /// With [strict], a failed read comes back as null; without it, as no
+  /// peers at all.
+  ///
   /// A relay mailbox only exists on a device that chose the online services
   /// (ADR-073), so credentials for a mailbox on our hub show, without
   /// asking the hub anything, that this peer agreed to talk to it. They may
   /// outlive a registration withdrawn since: the hub's "not found" then
   /// stops the follow for the session.
-  Future<({Set<String> uuids, Set<String> advertisingRelay})?>
-  _tryAcceptedPairedPeers(ApiService api) async {
+  Future<
+    ({
+      Set<String> uuids,
+      Set<String> advertisingRelay,
+      Map<String, String> urls,
+    })?
+  >
+  _tryAcceptedPairedPeers(ApiService api, {bool strict = false}) async {
     final uuids = <String>{};
+    // Address of each peer, as its local row stores it (possibly relay://).
+    final urls = <String, String>{};
     final advertisingRelay = <String>{};
     final ourHub = _normalizedHubUrl(_ffi.hubEffectiveUrl());
     try {
-      final res = await api.getPeers();
+      // The plain read turns a failure into an empty list, which reads as
+      // "no pairing at all". Only the strict one lets a failure show.
+      final res = strict ? await api.getPeersStrict() : await api.getPeers();
       final data = res.data;
       final list = (data is Map ? data['data'] : data) as List? ?? const [];
       for (final raw in list) {
@@ -3730,6 +3760,8 @@ class HubDirectoryProvider extends ChangeNotifier {
         if (FfiService.isPlaceholderNodeId(uuid)) continue;
         if (uuid == _config?.nodeId) continue;
         uuids.add(uuid);
+        final url = raw['url'];
+        if (_isNonEmptyString(url)) urls[uuid] = url as String;
         // A mailbox on another hub says nothing about ours.
         final theirHub = _normalizedHubUrl(raw['relay_url']);
         if (ourHub != null &&
@@ -3743,7 +3775,7 @@ class HubDirectoryProvider extends ChangeNotifier {
       debugPrint('[ADR-053] getPeers failed during reconcile: $e');
       return null;
     }
-    return (uuids: uuids, advertisingRelay: advertisingRelay);
+    return (uuids: uuids, advertisingRelay: advertisingRelay, urls: urls);
   }
 
   static bool _isNonEmptyString(Object? value) =>

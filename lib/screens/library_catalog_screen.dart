@@ -8,6 +8,7 @@ import '../models/book.dart';
 import '../models/contact_card.dart';
 import '../models/hub_directory.dart';
 import '../providers/hub_directory_provider.dart';
+import '../services/api_service.dart';
 import '../services/ffi_service.dart';
 import '../services/translation_service.dart';
 import '../src/rust/api/frb.dart' show FrbBook, FrbCatalogEntry;
@@ -572,20 +573,24 @@ class _BookDetailSheetState extends State<_BookDetailSheet> {
     setState(() => _borrowing = true);
     try {
       final provider = context.read<HubDirectoryProvider>();
+      final title = _meta?['title'] ?? widget.entry.title;
+      // A paired peer is asked through the peer loan flow, which records the
+      // loan on both devices once accepted. The hub request (ADR-018) only
+      // changes a status there, so it is kept for libraries that are not.
+      final peerUrl = await provider.pairedPeerUrl(widget.lenderNodeId);
+      if (!mounted) return;
+      if (peerUrl != null) {
+        await _requestBorrowFromPeer(peerUrl, title);
+        return;
+      }
       await provider.createBorrowRequest(
         widget.lenderNodeId,
         widget.entry.isbn,
-        _meta?['title'] ?? widget.entry.title,
-      );
-      final lenderIsPairedPeer = await provider.isPairedPeer(
-        widget.lenderNodeId,
+        title,
       );
       if (mounted) {
         Navigator.of(context).pop();
-        showBorrowRequestSentSnackBar(
-          context,
-          lenderIsPairedPeer: lenderIsPairedPeer,
-        );
+        showBorrowRequestSentSnackBar(context, lenderIsPairedPeer: false);
       }
     } catch (e) {
       if (mounted) {
@@ -600,6 +605,38 @@ class _BookDetailSheetState extends State<_BookDetailSheet> {
         setState(() => _borrowing = false);
       }
     }
+  }
+
+  /// Sends the request to a paired peer and reports its answer, the way the
+  /// peer's own book list does. Throws when the request could not be sent.
+  Future<void> _requestBorrowFromPeer(String peerUrl, String title) async {
+    final response = await context.read<ApiService>().requestBookByUrl(
+      peerUrl,
+      widget.entry.isbn,
+      title,
+    );
+    if (!mounted) return;
+    final data = response.data;
+    final status = data is Map ? data['status'] : null;
+    // 409: already requested from this peer, or currently lent to it.
+    final refusalKey = response.statusCode == 409
+        ? 'borrow_on_loan'
+        : status == 'rejected'
+        ? 'borrow_request_rejected_no_copy'
+        : null;
+    // An answer that ends the request closes the sheet first: it covers the
+    // page that shows the message.
+    final messageKey =
+        refusalKey ?? (status == 'accepted' ? 'borrow_request_accepted' : null);
+    if (messageKey != null) {
+      final message = TranslationService.translate(context, messageKey);
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+      return;
+    }
+    Navigator.of(context).pop();
+    showBorrowRequestSentSnackBar(context, lenderIsPairedPeer: true);
   }
 
   @override
