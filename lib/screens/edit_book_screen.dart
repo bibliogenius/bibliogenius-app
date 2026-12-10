@@ -89,6 +89,9 @@ class _EditBookScreenState extends State<EditBookScreen> {
   String _copyStatus = 'available';
   String? _copyId;
   bool _owned = true; // Whether I own this book (controls copy creation)
+  // A stored copy is lent or borrowed. Read from the copies as loaded, not
+  // from the availability chips, which the reader can change before saving.
+  bool _copyOut = false;
   bool _private = false; // Whether this book is hidden from network peers
   Set<String> _highlightedFields = {};
   Timer? _highlightTimer;
@@ -261,11 +264,18 @@ class _EditBookScreenState extends State<EditBookScreen> {
     try {
       final copyRepo = Provider.of<CopyRepository>(context, listen: false);
       final copies = await copyRepo.getBookCopies(widget.book.id!);
+      if (!mounted) return;
       if (copies.isNotEmpty) {
         final firstCopy = copies.first;
         setState(() {
           _copyId = firstCopy.id;
           _copyStatus = firstCopy.status;
+          _copyOut = copies.any(
+            (c) => c.status == 'loaned' || c.status == 'borrowed',
+          );
+          // The switch was live until now: undo a change made before the
+          // copies arrived, or a lent book would be saved as not owned.
+          if (_copyOut) _owned = widget.book.owned;
         });
         debugPrint('📦 Loaded copy: id=$_copyId, status=$_copyStatus');
       }
@@ -603,15 +613,22 @@ class _EditBookScreenState extends State<EditBookScreen> {
       // Not owned anymore: the copies go. Owned: one copy exists or is
       // created. The rule lives in `utils/ownership_actions.dart`, shared
       // with the book page's own ownership control.
-      final copyRepo = Provider.of<CopyRepository>(context, listen: false);
-      final ownership = await applyOwnershipToCopies(
-        copies: copyRepo,
-        bookId: widget.book.id!,
-        owned: _owned,
-        existingCopyId: _copyId,
-        copyStatus: _copyStatus,
-      );
-      _copyId = ownership.copyId;
+      //
+      // A copy that is out is never released here: deleting it would leave
+      // a live loan pointing at nothing. The switch is locked in that case,
+      // but a book borrowed from someone is already `owned = false`, so
+      // without this guard any save of it would delete the lender's copy.
+      if (_owned || !_copyOut) {
+        final copyRepo = Provider.of<CopyRepository>(context, listen: false);
+        final ownership = await applyOwnershipToCopies(
+          copies: copyRepo,
+          bookId: widget.book.id!,
+          owned: _owned,
+          existingCopyId: _copyId,
+          copyStatus: _copyStatus,
+        );
+        _copyId = ownership.copyId;
+      }
 
       // Update collections
       if (widget.book.id != null) {
@@ -1155,10 +1172,16 @@ class _EditBookScreenState extends State<EditBookScreen> {
                 activeIcon: Icons.library_books_rounded,
                 inactiveIcon: Icons.bookmark_add_outlined,
                 titleKey: 'own_this_book',
-                subtitleKey: 'own_this_book_hint',
+                // A copy that is out locks possession both ways, as on the
+                // book page: releasing would delete the copy a live loan
+                // points at, claiming would make a borrowed book ours.
+                subtitleKey: _copyOut
+                    ? 'book_ownership_release_blocked'
+                    : 'own_this_book_hint',
                 value: _owned,
                 activeColor: Theme.of(context).colorScheme.primary,
-                onChanged: (v) => setState(() => _owned = v),
+                switchKey: const ValueKey('ownershipSwitch'),
+                onChanged: _copyOut ? null : (v) => setState(() => _owned = v),
               ),
 
               // Formats Selection
@@ -1311,8 +1334,9 @@ class _EditBookScreenState extends State<EditBookScreen> {
                 ),
               ],
 
-              // Copy Availability Status
-              if (_copyId != null) ...[
+              // Copy Availability Status: a book not owned has no copy of
+              // ours to describe.
+              if (_copyId != null && _owned) ...[
                 _buildSectionDivider(),
                 _buildLabel(
                   TranslationService.translate(context, 'availability_label') ??
@@ -1931,16 +1955,22 @@ class _EditBookScreenState extends State<EditBookScreen> {
     required String subtitleKey,
     required bool value,
     required Color activeColor,
-    required ValueChanged<bool> onChanged,
+    // Null locks the tile; the subtitle should then say why.
+    required ValueChanged<bool>? onChanged,
+    Key? switchKey,
   }) {
     final theme = Theme.of(context);
     return Semantics(
       toggled: value,
-      label: TranslationService.translate(context, titleKey),
+      enabled: onChanged != null,
+      // No label: the title and subtitle below merge in as the name, and a
+      // label here would read the title twice.
       child: MouseRegion(
-        cursor: SystemMouseCursors.click,
+        cursor: onChanged != null
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
         child: GestureDetector(
-          onTap: () => onChanged(!value),
+          onTap: onChanged == null ? null : () => onChanged(!value),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1991,6 +2021,7 @@ class _EditBookScreenState extends State<EditBookScreen> {
                   ),
                 ),
                 Switch.adaptive(
+                  key: switchKey,
                   value: value,
                   onChanged: onChanged,
                   activeTrackColor: activeColor.withValues(alpha: 0.5),
