@@ -49,13 +49,21 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     TranslationService.setPoTranslationsForTest({
-      'en': {'contact_cta': 'Contact', 'borrow': 'Borrow'},
+      'en': {
+        'contact_cta': 'Contact',
+        'borrow': 'Borrow',
+        'wishlist_source_unnamed_library': 'Followed library',
+      },
     });
   });
 
   tearDown(() => TranslationService.setPoTranslationsForTest({}));
 
-  Future<void> pump(WidgetTester tester, _FakeHub hub) async {
+  Future<void> pump(
+    WidgetTester tester,
+    _FakeHub hub, {
+    String sourceName = 'Mediatheque suivie',
+  }) async {
     expect(hub.isHubEnabled, isFalse);
     await tester.pumpWidget(
       MultiProvider(
@@ -64,7 +72,7 @@ void main() {
           ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
           ChangeNotifierProvider<HubDirectoryProvider>.value(value: hub),
         ],
-        child: const MaterialApp(
+        child: MaterialApp(
           home: Scaffold(
             body: BorrowProviderList(
               isbn: _isbn,
@@ -74,7 +82,7 @@ void main() {
                   isbn: _isbn,
                   peerId: 0,
                   nodeId: 'node-1',
-                  sourceName: 'Mediatheque suivie',
+                  sourceName: sourceName,
                 ),
               ],
             ),
@@ -108,5 +116,38 @@ void main() {
       _FakeHub({'node-1': ContactCard.sanitized(note: 'Ask at the desk')}),
     );
     expect(find.text('Contact'), findsNothing);
+  });
+
+  // The core names a followed but unpaired library by its node id: the row
+  // must show (and read out) a name, never that id.
+  testWidgets('an unpaired library shows the name the directory knows', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final hub = _FakeHub({'node-1': ContactCard.sanitized(email: 'a@b.co')});
+    await hub.setFollowDisplayName('node-1', 'Bibliotheque du quartier');
+    await pump(tester, hub, sourceName: 'node-1');
+    expect(find.text('Bibliotheque du quartier'), findsOneWidget);
+    expect(find.text('node-1'), findsNothing);
+    expect(
+      find.bySemanticsLabel('Contact : Bibliotheque du quartier'),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Borrow : Bibliotheque du quartier'),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('an unpaired library with no known name gets a generic label', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(tester, _FakeHub(const {}), sourceName: 'node-1');
+    expect(find.text('Followed library'), findsOneWidget);
+    expect(find.text('node-1'), findsNothing);
+    expect(find.bySemanticsLabel('Borrow : Followed library'), findsOneWidget);
+    handle.dispose();
   });
 }

@@ -11366,6 +11366,10 @@ msgstr ""
 msgid "wishlist_badge_available"
 msgstr ""
 
+#. Name shown for a followed library whose name is not known yet (wishlist availability, seekers)
+msgid "wishlist_source_unnamed_library"
+msgstr ""
+
 #. Curated list import: how many books are available in the network
 msgid "curated_import_available_network"
 msgstr ""

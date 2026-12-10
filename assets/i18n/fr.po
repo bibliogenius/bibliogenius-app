@@ -10761,6 +10761,10 @@ msgstr "{count} livre(s) de « {list} » disponible(s) dans votre réseau"
 msgid "wishlist_badge_available"
 msgstr "Disponible chez {source}"
 
+#. Name shown for a followed library whose name is not known yet (wishlist availability, seekers)
+msgid "wishlist_source_unnamed_library"
+msgstr "Bibliothèque suivie"
+
 #. Curated list import: how many books are available in the network
 msgid "curated_import_available_network"
 msgstr "{count} disponibles dans votre réseau"

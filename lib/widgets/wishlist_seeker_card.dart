@@ -6,6 +6,7 @@ import '../services/api_service.dart';
 import '../services/ffi_service.dart';
 import '../services/translation_service.dart';
 import '../src/rust/api/frb.dart' show FrbWishlistSeeker;
+import '../utils/library_source_name.dart';
 
 /// "Wanted by" card shown on the details page of an OWNED book: the peers
 /// and followed libraries whose wishlist contains it (inverse of
@@ -159,6 +160,11 @@ class _WishlistSeekerCardState extends State<WishlistSeekerCard> {
 
   Widget _buildSeekerRow(BuildContext context, FrbWishlistSeeker s) {
     final theme = Theme.of(context);
+    final libraryName = librarySourceName(
+      context,
+      sourceName: s.sourceName,
+      nodeId: s.nodeId,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
@@ -168,7 +174,7 @@ class _WishlistSeekerCardState extends State<WishlistSeekerCard> {
             children: [
               Expanded(
                 child: Text(
-                  s.sourceName,
+                  libraryName,
                   style: theme.textTheme.bodyLarge,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -179,7 +185,7 @@ class _WishlistSeekerCardState extends State<WishlistSeekerCard> {
                 Semantics(
                   button: true,
                   label:
-                      '${TranslationService.translate(context, 'wishlist_lend_action')} : ${s.sourceName}',
+                      '${TranslationService.translate(context, 'wishlist_lend_action')} : $libraryName',
                   child: FilledButton.tonal(
                     onPressed: () => _offer(s),
                     child: Text(
@@ -204,7 +210,7 @@ class _WishlistSeekerCardState extends State<WishlistSeekerCard> {
                   'wishlist_mutual_hint',
                   params: {
                     'title': _mutualTitleLabel(s.mutualWishTitles),
-                    'name': s.sourceName,
+                    'name': libraryName,
                   },
                 ),
                 style: theme.textTheme.bodySmall?.copyWith(

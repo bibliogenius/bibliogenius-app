@@ -8,6 +8,7 @@ import '../services/ffi_service.dart';
 import '../services/translation_service.dart';
 import '../src/rust/api/frb.dart' show FrbWishlistProvider;
 import '../utils/borrow_eligibility.dart';
+import '../utils/library_source_name.dart';
 import 'contact_actions_sheet.dart';
 import 'borrow_request_sent_snack_bar.dart';
 
@@ -132,9 +133,11 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
       owned: true,
       availableCopies: p.availableCopies,
       hasPendingRequest: _isPending(p),
-      isActiveBorrow: p.peerUrl != null &&
+      isActiveBorrow:
+          p.peerUrl != null &&
           _requests.activeBorrowBookKeys(peerUrl: p.peerUrl).contains(_bookKey),
-      isLending: p.peerUrl != null &&
+      isLending:
+          p.peerUrl != null &&
           _requests.lendingBookKeys(peerUrl: p.peerUrl).contains(_bookKey),
     );
   }
@@ -229,9 +232,14 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
     final theme = Theme.of(context);
     final canRequest = _canRequest(p);
     final contactCard = p.nodeId == null ? null : _contactCards[p.nodeId];
+    final libraryName = librarySourceName(
+      context,
+      sourceName: p.sourceName,
+      nodeId: p.nodeId,
+    );
 
     final name = Text(
-      p.sourceName,
+      libraryName,
       style: theme.textTheme.bodyLarge,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -248,11 +256,11 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
         // different family altogether. Compact density is gone with it: it
         // subtracted from the height and took the control under 44.
         ContactCtaButton(
-          libraryName: p.sourceName,
+          libraryName: libraryName,
           onPressed: () => showContactActionsSheet(
             context,
             card: contactCard,
-            libraryName: p.sourceName,
+            libraryName: libraryName,
             bookTitle: widget.bookTitle,
             // A paired peer: the loan can go both ways.
             reciprocal: p.peerUrl != null,
@@ -264,7 +272,7 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
         Semantics(
           button: true,
           label:
-              '${TranslationService.translate(context, 'borrow')} : ${p.sourceName}',
+              '${TranslationService.translate(context, 'borrow')} : $libraryName',
           child: FilledButton(
             onPressed: () => _request(p),
             child: Text(TranslationService.translate(context, 'borrow')),

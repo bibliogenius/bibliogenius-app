@@ -48,6 +48,7 @@ import '../utils/book_filters.dart';
 import '../utils/bulk_shelving.dart';
 import '../utils/book_sort.dart';
 import '../utils/book_status.dart';
+import '../utils/library_source_name.dart';
 import '../utils/shelf_spelling.dart';
 
 enum ViewMode {
@@ -1671,7 +1672,17 @@ class _BookListScreenState extends State<BookListScreen>
     if (!mounted || providers.isEmpty) return;
     final byIsbn = <String, List<String>>{};
     for (final p in providers) {
-      byIsbn.putIfAbsent(p.isbn, () => []).add(p.sourceName);
+      byIsbn
+          .putIfAbsent(p.isbn, () => [])
+          .add(
+            librarySourceName(
+              context,
+              sourceName: p.sourceName,
+              nodeId: p.nodeId,
+              // The whole list must not rebuild on every directory change.
+              listen: false,
+            ),
+          );
     }
     setState(() => _wishlistAvailability = byIsbn);
   }

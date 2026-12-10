@@ -10255,6 +10255,10 @@ msgstr "\"{list}\"中的 {count} 本书可在您的网络中借阅"
 msgid "wishlist_badge_available"
 msgstr "{source} 有此书"
 
+#. Name shown for a followed library whose name is not known yet (wishlist availability, seekers)
+msgid "wishlist_source_unnamed_library"
+msgstr "已关注的图书馆"
+
 #. Curated list import: how many books are available in the network
 msgid "curated_import_available_network"
 msgstr "网络中有 {count} 本可借"

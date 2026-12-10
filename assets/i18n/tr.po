@@ -10734,6 +10734,10 @@ msgstr "\"{list}\" listesinden {count} kitap ağınızda mevcut"
 msgid "wishlist_badge_available"
 msgstr "{source} kütüphanesinde mevcut"
 
+#. Name shown for a followed library whose name is not known yet (wishlist availability, seekers)
+msgid "wishlist_source_unnamed_library"
+msgstr "Takip edilen kütüphane"
+
 #. Curated list import: how many books are available in the network
 msgid "curated_import_available_network"
 msgstr "{count} tanesi ağınızda mevcut"

@@ -10255,6 +10255,10 @@ msgstr "「{list}」の{count}冊がネットワーク内にあります"
 msgid "wishlist_badge_available"
 msgstr "{source}が所蔵しています"
 
+#. Name shown for a followed library whose name is not known yet (wishlist availability, seekers)
+msgid "wishlist_source_unnamed_library"
+msgstr "フォロー中のライブラリ"
+
 #. Curated list import: how many books are available in the network
 msgid "curated_import_available_network"
 msgstr "ネットワーク内に{count}冊あり"
