@@ -128,6 +128,10 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   // device, not library data. Behind a const identifier, unseen by the
   // drift test.
   'book_notes_export_format', // kBookNotesExportFormatPrefKey
+  // Names of followed libraries as last read from the hub: a cache, filled
+  // again from the hub on the next install. Behind a const identifier,
+  // unseen by the drift test.
+  'hub_follow_known_names', // _kFollowKnownNamesKey
 
   // Onboarding / install state (mirrored in DB or device-specific).
   'isSetupComplete',

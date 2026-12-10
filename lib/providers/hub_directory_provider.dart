@@ -90,6 +90,10 @@ const String _kWebsiteKey = 'hub_website';
 /// SharedPreferences key for user-defined follow display names (JSON map).
 const String _kFollowNamesKey = 'hub_follow_custom_names';
 
+/// SharedPreferences key: last name learned from the hub for each followed
+/// library (JSON map node id -> name).
+const String _kFollowKnownNamesKey = 'hub_follow_known_names';
+
 /// SharedPreferences key: display_name the user picked while the hub config
 /// was not yet loaded (or the hub push failed). Consumed on the next
 /// successful [initAndSyncCatalog] so the hub profile catches up.
@@ -930,6 +934,97 @@ class HubDirectoryProvider extends ChangeNotifier {
   /// Get the user-defined custom name for a follow, if any.
   String? customFollowName(String nodeId) => _customFollowNames[nodeId];
 
+  // ── Kept names of followed libraries ────────────────────────────────────
+
+  /// Last name learned from the hub for each followed library, kept on the
+  /// device: a followed but unpaired library has no peer record, so without
+  /// this its name is lost whenever the hub cannot be reached (directory
+  /// off, online consent withdrawn, offline) and screens fall back to a
+  /// generic label. These are public directory names, so withdrawing the
+  /// online consent keeps them. A library no longer followed is dropped at
+  /// the next successful read of the follow list; no hub call is made for
+  /// this (ADR-073).
+  final Map<String, String> _knownFollowNames = {};
+
+  /// Safety cap: the follow list is the real bound.
+  static const int _kMaxKnownFollowNames = 500;
+
+  bool _knownFollowNamesSaveScheduled = false;
+
+  /// Load the kept names from SharedPreferences. Names learned since launch
+  /// win over the stored ones. When the follow list was read first, a stored
+  /// name of a library no longer followed is not brought back.
+  Future<void> loadKnownFollowNames() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_kFollowKnownNamesKey);
+    if (raw == null || raw.isEmpty) return;
+    final followed = _following.map((f) => f.followedNodeId).toSet();
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return;
+      decoded.forEach((key, value) {
+        if (key is! String || value is! String || value.isEmpty) return;
+        if (followed.isNotEmpty && !followed.contains(key)) return;
+        _knownFollowNames.putIfAbsent(key, () => value);
+      });
+    } catch (e) {
+      debugPrint('HubDirectory: kept follow names unreadable: $e');
+    }
+  }
+
+  /// Keep [name] for [nodeId] when that library is followed.
+  void _keepFollowName(String nodeId, String name) {
+    if (name.isEmpty || _knownFollowNames[nodeId] == name) return;
+    if (!_following.any((f) => f.followedNodeId == nodeId)) return;
+    _knownFollowNames[nodeId] = name;
+    _scheduleKnownFollowNamesSave();
+  }
+
+  /// Align the kept names with a follow list just read from the hub: drop
+  /// the libraries no longer followed, keep the names already resolved for
+  /// the others.
+  void _syncKnownFollowNames() {
+    final followed = _following.map((f) => f.followedNodeId).toSet();
+    var changed = false;
+    _knownFollowNames.removeWhere((nodeId, _) {
+      final drop = !followed.contains(nodeId);
+      changed = changed || drop;
+      return drop;
+    });
+    for (final nodeId in followed) {
+      final name = _nameCache[nodeId];
+      if (name != null &&
+          name.isNotEmpty &&
+          _knownFollowNames[nodeId] != name) {
+        _knownFollowNames[nodeId] = name;
+        changed = true;
+      }
+    }
+    if (changed) _scheduleKnownFollowNamesSave();
+  }
+
+  /// One write for the names learned in the same burst (the profile
+  /// lookups of a follow list resolve close together).
+  void _scheduleKnownFollowNamesSave() {
+    if (_knownFollowNamesSaveScheduled) return;
+    _knownFollowNamesSaveScheduled = true;
+    Future(() async {
+      _knownFollowNamesSaveScheduled = false;
+      while (_knownFollowNames.length > _kMaxKnownFollowNames) {
+        _knownFollowNames.remove(_knownFollowNames.keys.first);
+      }
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+          _kFollowKnownNamesKey,
+          jsonEncode(_knownFollowNames),
+        );
+      } catch (e) {
+        debugPrint('HubDirectory: kept follow names not saved: $e');
+      }
+    });
+  }
+
   // ── Toggle & onboarding ─────────────────────────────────────────────────
 
   bool _hubEnabled = false;
@@ -1572,6 +1667,7 @@ class HubDirectoryProvider extends ChangeNotifier {
       final profile = await _ffi.hubDirectoryGetProfile(nodeId);
       if (profile != null) {
         _nameCache[nodeId] = profile.displayName;
+        _keepFollowName(nodeId, profile.displayName);
         _notFoundCache.remove(nodeId);
         _cacheAvatar(nodeId, profile.avatarConfig);
         notifyListeners();
@@ -3312,6 +3408,7 @@ class HubDirectoryProvider extends ChangeNotifier {
     try {
       final raw = await _ffi.hubDirectoryListFollowing();
       _following = raw.map(HubFollow.fromFrb).toList();
+      _syncKnownFollowNames();
       debugPrint('[CONTACT-READ] loadFollowing: ${_following.length} follows');
       for (final f in _following) {
         debugPrint(
@@ -4240,19 +4337,21 @@ class HubDirectoryProvider extends ChangeNotifier {
   }
 
   /// Resolves a node ID to a display name.
-  /// Priority: user custom name > name cache > directory profiles.
+  /// Priority: user custom name > name cache > directory profiles > name
+  /// kept on the device for a followed library (the hub may be out of reach).
   String? displayNameFor(String nodeId) {
     final custom = _customFollowNames[nodeId];
     if (custom != null) return custom;
     final cached = _nameCache[nodeId];
     if (cached != null) return cached;
-    try {
-      final name = _profiles.firstWhere((p) => p.nodeId == nodeId).displayName;
-      _nameCache[nodeId] = name;
-      return name;
-    } catch (_) {
-      return null;
+    for (final p in _profiles) {
+      if (p.nodeId == nodeId) {
+        _nameCache[nodeId] = p.displayName;
+        _keepFollowName(nodeId, p.displayName);
+        return p.displayName;
+      }
     }
+    return _knownFollowNames[nodeId];
   }
 
   /// Fetches display names for [nodeIds] not already cached.
@@ -4270,6 +4369,7 @@ class HubDirectoryProvider extends ChangeNotifier {
           .then((profile) {
             if (profile != null) {
               _nameCache[id] = profile.displayName;
+              _keepFollowName(id, profile.displayName);
               _notFoundCache.remove(id);
               _cacheAvatar(id, profile.avatarConfig);
               notifyListeners();

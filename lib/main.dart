@@ -933,7 +933,8 @@ class MyApp extends StatelessWidget {
               hubDirectory = HubDirectoryProvider(apiService: apiService)
                 ..loadHubEnabled()
                 ..loadContactInfo()
-                ..loadCustomFollowNames(),
+                ..loadCustomFollowNames()
+                ..loadKnownFollowNames(),
         ),
         Provider<CoverEnrichmentCoordinator>.value(value: coverEnrichment),
         ChangeNotifierProvider<FlashMessageProvider>(
