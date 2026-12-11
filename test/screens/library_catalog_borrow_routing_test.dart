@@ -38,7 +38,11 @@ class _MockDeviceService extends DeviceService {
 }
 
 class _MockFfiService extends FfiService {
-  _MockFfiService() : super.forTest();
+  _MockFfiService({this.hubError}) : super.forTest();
+
+  /// What the core throws when the hub request is sent; by default an
+  /// error the test does not look at.
+  final Object? hubError;
 
   /// Requests sent to the hub, as (lender node id, isbn, title).
   final List<(String, String, String)> hubRequests = [];
@@ -89,7 +93,8 @@ class _MockFfiService extends FfiService {
     String bookTitle,
   ) async {
     hubRequests.add((lenderNodeId, isbn, bookTitle));
-    throw StateError('stop after recording: the answer is not under test');
+    throw hubError ??
+        StateError('stop after recording: the answer is not under test');
   }
 }
 
@@ -276,18 +281,19 @@ void main() {
     expect(api.peerRequests, isEmpty);
   });
 
-  testWidgets('unreadable peers send nothing rather than fall back on the hub', (
-    tester,
-  ) async {
-    final ffi = _MockFfiService();
-    final api = _FakeApi(peers: const [_pairedRow], peersReadable: false);
+  testWidgets(
+    'unreadable peers send nothing rather than fall back on the hub',
+    (tester) async {
+      final ffi = _MockFfiService();
+      final api = _FakeApi(peers: const [_pairedRow], peersReadable: false);
 
-    await _requestBorrow(tester, ffi, api);
+      await _requestBorrow(tester, ffi, api);
 
-    expect(ffi.hubRequests, isEmpty);
-    expect(api.peerRequests, isEmpty);
-    expect(find.textContaining('error_sending_request'), findsOneWidget);
-  });
+      expect(ffi.hubRequests, isEmpty);
+      expect(api.peerRequests, isEmpty);
+      expect(find.textContaining('error_sending_request'), findsOneWidget);
+    },
+  );
 
   testWidgets('a peer that cannot be reached is reported on the page', (
     tester,
@@ -348,4 +354,22 @@ void main() {
 
     expect(find.text('borrow_request_accepted'), findsOneWidget);
   });
+
+  // ADR-076 D4: the core refuses a duplicate before sending, and the hub
+  // bounds the pending requests toward one library. Both get their own
+  // translated message instead of the raw error.
+  for (final (code, key) in const [
+    ('borrow_duplicate', 'hub_borrow_duplicate'),
+    ('borrow_pending_limit', 'hub_borrow_pending_limit'),
+  ]) {
+    testWidgets('the core code $code is shown as $key', (tester) async {
+      final ffi = _MockFfiService(hubError: code);
+      final api = _FakeApi(peers: const []);
+
+      await _requestBorrow(tester, ffi, api);
+
+      expect(find.text(key), findsOneWidget);
+      expect(find.textContaining('error_sending_request'), findsNothing);
+    });
+  }
 }

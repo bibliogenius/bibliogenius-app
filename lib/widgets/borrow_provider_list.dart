@@ -8,6 +8,7 @@ import '../services/ffi_service.dart';
 import '../services/translation_service.dart';
 import '../src/rust/api/frb.dart' show FrbWishlistProvider;
 import '../utils/borrow_eligibility.dart';
+import '../utils/hub_borrow_request_display.dart';
 import '../utils/library_source_name.dart';
 import 'contact_actions_sheet.dart';
 import 'borrow_request_sent_snack_bar.dart';
@@ -194,7 +195,7 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
       }
     } catch (e) {
       debugPrint('Borrow request failed: $e');
-      errorKey = 'borrow_request_rejected_no_copy';
+      errorKey = hubBorrowErrorKey(e) ?? 'borrow_request_rejected_no_copy';
     }
 
     if (!mounted) return;

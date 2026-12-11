@@ -1457,6 +1457,10 @@ Future<void> hubDirectoryUnfollow({required String nodeId}) =>
     RustLib.instance.api.crateApiFrbHubDirectoryUnfollow(nodeId: nodeId);
 
 /// Creates a hub-mediated borrow request for a book from a followed library.
+/// Sealed for both libraries when the lender can open it (ADR-076).
+/// Fails with "borrow_duplicate" when a pending request for the same book
+/// toward this library exists, "borrow_pending_limit" when the hub holds the
+/// maximum of pending requests toward it.
 Future<FrbHubBorrowRequest> hubDirectoryCreateBorrowRequest({
   required String lenderNodeId,
   required String isbn,
@@ -1476,6 +1480,8 @@ Future<List<FrbHubBorrowRequest>> hubDirectoryOutgoingBorrowRequests() =>
     RustLib.instance.api.crateApiFrbHubDirectoryOutgoingBorrowRequests();
 
 /// Resolves a borrow request. resolution: "accept" | "reject"
+/// The duplicates shown as this request get the same answer (ADR-076 D4).
+/// Fails with "borrow_unreadable" when accepting an unreadable request.
 Future<FrbHubBorrowRequest> hubDirectoryResolveBorrowRequest({
   required PlatformInt64 requestId,
   required String resolution,
@@ -2982,6 +2988,8 @@ sealed class FrbHubBorrowRequest with _$FrbHubBorrowRequest {
     String? resolvedAt,
     String? requesterDisplayName,
     String? lenderDisplayName,
+    required bool sealed,
+    required bool unreadable,
   }) = _FrbHubBorrowRequest;
 }
 

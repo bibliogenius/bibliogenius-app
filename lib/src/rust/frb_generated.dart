@@ -9621,8 +9621,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FrbHubBorrowRequest dco_decode_frb_hub_borrow_request(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 12)
+      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
     return FrbHubBorrowRequest(
       id: dco_decode_i_64(arr[0]),
       requesterNodeId: dco_decode_String(arr[1]),
@@ -9634,6 +9634,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       resolvedAt: dco_decode_opt_String(arr[7]),
       requesterDisplayName: dco_decode_opt_String(arr[8]),
       lenderDisplayName: dco_decode_opt_String(arr[9]),
+      sealed: dco_decode_bool(arr[10]),
+      unreadable: dco_decode_bool(arr[11]),
     );
   }
 
@@ -11892,6 +11894,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_resolvedAt = sse_decode_opt_String(deserializer);
     var var_requesterDisplayName = sse_decode_opt_String(deserializer);
     var var_lenderDisplayName = sse_decode_opt_String(deserializer);
+    var var_sealed = sse_decode_bool(deserializer);
+    var var_unreadable = sse_decode_bool(deserializer);
     return FrbHubBorrowRequest(
       id: var_id,
       requesterNodeId: var_requesterNodeId,
@@ -11903,6 +11907,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       resolvedAt: var_resolvedAt,
       requesterDisplayName: var_requesterDisplayName,
       lenderDisplayName: var_lenderDisplayName,
+      sealed: var_sealed,
+      unreadable: var_unreadable,
     );
   }
 
@@ -14509,6 +14515,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.resolvedAt, serializer);
     sse_encode_opt_String(self.requesterDisplayName, serializer);
     sse_encode_opt_String(self.lenderDisplayName, serializer);
+    sse_encode_bool(self.sealed, serializer);
+    sse_encode_bool(self.unreadable, serializer);
   }
 
   @protected

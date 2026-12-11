@@ -4965,7 +4965,7 @@ as String,
 /// @nodoc
 mixin _$FrbHubBorrowRequest {
 
- PlatformInt64 get id; String get requesterNodeId; String get lenderNodeId; String get isbn; String get bookTitle; String get status; String get createdAt; String? get resolvedAt; String? get requesterDisplayName; String? get lenderDisplayName;
+ PlatformInt64 get id; String get requesterNodeId; String get lenderNodeId; String get isbn; String get bookTitle; String get status; String get createdAt; String? get resolvedAt; String? get requesterDisplayName; String? get lenderDisplayName; bool get sealed; bool get unreadable;
 /// Create a copy of FrbHubBorrowRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4976,16 +4976,16 @@ $FrbHubBorrowRequestCopyWith<FrbHubBorrowRequest> get copyWith => _$FrbHubBorrow
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FrbHubBorrowRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.requesterNodeId, requesterNodeId) || other.requesterNodeId == requesterNodeId)&&(identical(other.lenderNodeId, lenderNodeId) || other.lenderNodeId == lenderNodeId)&&(identical(other.isbn, isbn) || other.isbn == isbn)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.requesterDisplayName, requesterDisplayName) || other.requesterDisplayName == requesterDisplayName)&&(identical(other.lenderDisplayName, lenderDisplayName) || other.lenderDisplayName == lenderDisplayName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FrbHubBorrowRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.requesterNodeId, requesterNodeId) || other.requesterNodeId == requesterNodeId)&&(identical(other.lenderNodeId, lenderNodeId) || other.lenderNodeId == lenderNodeId)&&(identical(other.isbn, isbn) || other.isbn == isbn)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.requesterDisplayName, requesterDisplayName) || other.requesterDisplayName == requesterDisplayName)&&(identical(other.lenderDisplayName, lenderDisplayName) || other.lenderDisplayName == lenderDisplayName)&&(identical(other.sealed, sealed) || other.sealed == sealed)&&(identical(other.unreadable, unreadable) || other.unreadable == unreadable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,requesterNodeId,lenderNodeId,isbn,bookTitle,status,createdAt,resolvedAt,requesterDisplayName,lenderDisplayName);
+int get hashCode => Object.hash(runtimeType,id,requesterNodeId,lenderNodeId,isbn,bookTitle,status,createdAt,resolvedAt,requesterDisplayName,lenderDisplayName,sealed,unreadable);
 
 @override
 String toString() {
-  return 'FrbHubBorrowRequest(id: $id, requesterNodeId: $requesterNodeId, lenderNodeId: $lenderNodeId, isbn: $isbn, bookTitle: $bookTitle, status: $status, createdAt: $createdAt, resolvedAt: $resolvedAt, requesterDisplayName: $requesterDisplayName, lenderDisplayName: $lenderDisplayName)';
+  return 'FrbHubBorrowRequest(id: $id, requesterNodeId: $requesterNodeId, lenderNodeId: $lenderNodeId, isbn: $isbn, bookTitle: $bookTitle, status: $status, createdAt: $createdAt, resolvedAt: $resolvedAt, requesterDisplayName: $requesterDisplayName, lenderDisplayName: $lenderDisplayName, sealed: $sealed, unreadable: $unreadable)';
 }
 
 
@@ -4996,7 +4996,7 @@ abstract mixin class $FrbHubBorrowRequestCopyWith<$Res>  {
   factory $FrbHubBorrowRequestCopyWith(FrbHubBorrowRequest value, $Res Function(FrbHubBorrowRequest) _then) = _$FrbHubBorrowRequestCopyWithImpl;
 @useResult
 $Res call({
- PlatformInt64 id, String requesterNodeId, String lenderNodeId, String isbn, String bookTitle, String status, String createdAt, String? resolvedAt, String? requesterDisplayName, String? lenderDisplayName
+ PlatformInt64 id, String requesterNodeId, String lenderNodeId, String isbn, String bookTitle, String status, String createdAt, String? resolvedAt, String? requesterDisplayName, String? lenderDisplayName, bool sealed, bool unreadable
 });
 
 
@@ -5013,7 +5013,7 @@ class _$FrbHubBorrowRequestCopyWithImpl<$Res>
 
 /// Create a copy of FrbHubBorrowRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requesterNodeId = null,Object? lenderNodeId = null,Object? isbn = null,Object? bookTitle = null,Object? status = null,Object? createdAt = null,Object? resolvedAt = freezed,Object? requesterDisplayName = freezed,Object? lenderDisplayName = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requesterNodeId = null,Object? lenderNodeId = null,Object? isbn = null,Object? bookTitle = null,Object? status = null,Object? createdAt = null,Object? resolvedAt = freezed,Object? requesterDisplayName = freezed,Object? lenderDisplayName = freezed,Object? sealed = null,Object? unreadable = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as PlatformInt64,requesterNodeId: null == requesterNodeId ? _self.requesterNodeId : requesterNodeId // ignore: cast_nullable_to_non_nullable
@@ -5025,7 +5025,9 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as String,resolvedAt: freezed == resolvedAt ? _self.resolvedAt : resolvedAt // ignore: cast_nullable_to_non_nullable
 as String?,requesterDisplayName: freezed == requesterDisplayName ? _self.requesterDisplayName : requesterDisplayName // ignore: cast_nullable_to_non_nullable
 as String?,lenderDisplayName: freezed == lenderDisplayName ? _self.lenderDisplayName : lenderDisplayName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,sealed: null == sealed ? _self.sealed : sealed // ignore: cast_nullable_to_non_nullable
+as bool,unreadable: null == unreadable ? _self.unreadable : unreadable // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -5107,10 +5109,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlatformInt64 id,  String requesterNodeId,  String lenderNodeId,  String isbn,  String bookTitle,  String status,  String createdAt,  String? resolvedAt,  String? requesterDisplayName,  String? lenderDisplayName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PlatformInt64 id,  String requesterNodeId,  String lenderNodeId,  String isbn,  String bookTitle,  String status,  String createdAt,  String? resolvedAt,  String? requesterDisplayName,  String? lenderDisplayName,  bool sealed,  bool unreadable)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FrbHubBorrowRequest() when $default != null:
-return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_that.bookTitle,_that.status,_that.createdAt,_that.resolvedAt,_that.requesterDisplayName,_that.lenderDisplayName);case _:
+return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_that.bookTitle,_that.status,_that.createdAt,_that.resolvedAt,_that.requesterDisplayName,_that.lenderDisplayName,_that.sealed,_that.unreadable);case _:
   return orElse();
 
 }
@@ -5128,10 +5130,10 @@ return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlatformInt64 id,  String requesterNodeId,  String lenderNodeId,  String isbn,  String bookTitle,  String status,  String createdAt,  String? resolvedAt,  String? requesterDisplayName,  String? lenderDisplayName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PlatformInt64 id,  String requesterNodeId,  String lenderNodeId,  String isbn,  String bookTitle,  String status,  String createdAt,  String? resolvedAt,  String? requesterDisplayName,  String? lenderDisplayName,  bool sealed,  bool unreadable)  $default,) {final _that = this;
 switch (_that) {
 case _FrbHubBorrowRequest():
-return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_that.bookTitle,_that.status,_that.createdAt,_that.resolvedAt,_that.requesterDisplayName,_that.lenderDisplayName);}
+return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_that.bookTitle,_that.status,_that.createdAt,_that.resolvedAt,_that.requesterDisplayName,_that.lenderDisplayName,_that.sealed,_that.unreadable);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -5145,10 +5147,10 @@ return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlatformInt64 id,  String requesterNodeId,  String lenderNodeId,  String isbn,  String bookTitle,  String status,  String createdAt,  String? resolvedAt,  String? requesterDisplayName,  String? lenderDisplayName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PlatformInt64 id,  String requesterNodeId,  String lenderNodeId,  String isbn,  String bookTitle,  String status,  String createdAt,  String? resolvedAt,  String? requesterDisplayName,  String? lenderDisplayName,  bool sealed,  bool unreadable)?  $default,) {final _that = this;
 switch (_that) {
 case _FrbHubBorrowRequest() when $default != null:
-return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_that.bookTitle,_that.status,_that.createdAt,_that.resolvedAt,_that.requesterDisplayName,_that.lenderDisplayName);case _:
+return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_that.bookTitle,_that.status,_that.createdAt,_that.resolvedAt,_that.requesterDisplayName,_that.lenderDisplayName,_that.sealed,_that.unreadable);case _:
   return null;
 
 }
@@ -5160,7 +5162,7 @@ return $default(_that.id,_that.requesterNodeId,_that.lenderNodeId,_that.isbn,_th
 
 
 class _FrbHubBorrowRequest implements FrbHubBorrowRequest {
-  const _FrbHubBorrowRequest({required this.id, required this.requesterNodeId, required this.lenderNodeId, required this.isbn, required this.bookTitle, required this.status, required this.createdAt, this.resolvedAt, this.requesterDisplayName, this.lenderDisplayName});
+  const _FrbHubBorrowRequest({required this.id, required this.requesterNodeId, required this.lenderNodeId, required this.isbn, required this.bookTitle, required this.status, required this.createdAt, this.resolvedAt, this.requesterDisplayName, this.lenderDisplayName, required this.sealed, required this.unreadable});
   
 
 @override final  PlatformInt64 id;
@@ -5173,6 +5175,8 @@ class _FrbHubBorrowRequest implements FrbHubBorrowRequest {
 @override final  String? resolvedAt;
 @override final  String? requesterDisplayName;
 @override final  String? lenderDisplayName;
+@override final  bool sealed;
+@override final  bool unreadable;
 
 /// Create a copy of FrbHubBorrowRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -5184,16 +5188,16 @@ _$FrbHubBorrowRequestCopyWith<_FrbHubBorrowRequest> get copyWith => __$FrbHubBor
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FrbHubBorrowRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.requesterNodeId, requesterNodeId) || other.requesterNodeId == requesterNodeId)&&(identical(other.lenderNodeId, lenderNodeId) || other.lenderNodeId == lenderNodeId)&&(identical(other.isbn, isbn) || other.isbn == isbn)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.requesterDisplayName, requesterDisplayName) || other.requesterDisplayName == requesterDisplayName)&&(identical(other.lenderDisplayName, lenderDisplayName) || other.lenderDisplayName == lenderDisplayName));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FrbHubBorrowRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.requesterNodeId, requesterNodeId) || other.requesterNodeId == requesterNodeId)&&(identical(other.lenderNodeId, lenderNodeId) || other.lenderNodeId == lenderNodeId)&&(identical(other.isbn, isbn) || other.isbn == isbn)&&(identical(other.bookTitle, bookTitle) || other.bookTitle == bookTitle)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.resolvedAt, resolvedAt) || other.resolvedAt == resolvedAt)&&(identical(other.requesterDisplayName, requesterDisplayName) || other.requesterDisplayName == requesterDisplayName)&&(identical(other.lenderDisplayName, lenderDisplayName) || other.lenderDisplayName == lenderDisplayName)&&(identical(other.sealed, sealed) || other.sealed == sealed)&&(identical(other.unreadable, unreadable) || other.unreadable == unreadable));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,requesterNodeId,lenderNodeId,isbn,bookTitle,status,createdAt,resolvedAt,requesterDisplayName,lenderDisplayName);
+int get hashCode => Object.hash(runtimeType,id,requesterNodeId,lenderNodeId,isbn,bookTitle,status,createdAt,resolvedAt,requesterDisplayName,lenderDisplayName,sealed,unreadable);
 
 @override
 String toString() {
-  return 'FrbHubBorrowRequest(id: $id, requesterNodeId: $requesterNodeId, lenderNodeId: $lenderNodeId, isbn: $isbn, bookTitle: $bookTitle, status: $status, createdAt: $createdAt, resolvedAt: $resolvedAt, requesterDisplayName: $requesterDisplayName, lenderDisplayName: $lenderDisplayName)';
+  return 'FrbHubBorrowRequest(id: $id, requesterNodeId: $requesterNodeId, lenderNodeId: $lenderNodeId, isbn: $isbn, bookTitle: $bookTitle, status: $status, createdAt: $createdAt, resolvedAt: $resolvedAt, requesterDisplayName: $requesterDisplayName, lenderDisplayName: $lenderDisplayName, sealed: $sealed, unreadable: $unreadable)';
 }
 
 
@@ -5204,7 +5208,7 @@ abstract mixin class _$FrbHubBorrowRequestCopyWith<$Res> implements $FrbHubBorro
   factory _$FrbHubBorrowRequestCopyWith(_FrbHubBorrowRequest value, $Res Function(_FrbHubBorrowRequest) _then) = __$FrbHubBorrowRequestCopyWithImpl;
 @override @useResult
 $Res call({
- PlatformInt64 id, String requesterNodeId, String lenderNodeId, String isbn, String bookTitle, String status, String createdAt, String? resolvedAt, String? requesterDisplayName, String? lenderDisplayName
+ PlatformInt64 id, String requesterNodeId, String lenderNodeId, String isbn, String bookTitle, String status, String createdAt, String? resolvedAt, String? requesterDisplayName, String? lenderDisplayName, bool sealed, bool unreadable
 });
 
 
@@ -5221,7 +5225,7 @@ class __$FrbHubBorrowRequestCopyWithImpl<$Res>
 
 /// Create a copy of FrbHubBorrowRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requesterNodeId = null,Object? lenderNodeId = null,Object? isbn = null,Object? bookTitle = null,Object? status = null,Object? createdAt = null,Object? resolvedAt = freezed,Object? requesterDisplayName = freezed,Object? lenderDisplayName = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requesterNodeId = null,Object? lenderNodeId = null,Object? isbn = null,Object? bookTitle = null,Object? status = null,Object? createdAt = null,Object? resolvedAt = freezed,Object? requesterDisplayName = freezed,Object? lenderDisplayName = freezed,Object? sealed = null,Object? unreadable = null,}) {
   return _then(_FrbHubBorrowRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as PlatformInt64,requesterNodeId: null == requesterNodeId ? _self.requesterNodeId : requesterNodeId // ignore: cast_nullable_to_non_nullable
@@ -5233,7 +5237,9 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as String,resolvedAt: freezed == resolvedAt ? _self.resolvedAt : resolvedAt // ignore: cast_nullable_to_non_nullable
 as String?,requesterDisplayName: freezed == requesterDisplayName ? _self.requesterDisplayName : requesterDisplayName // ignore: cast_nullable_to_non_nullable
 as String?,lenderDisplayName: freezed == lenderDisplayName ? _self.lenderDisplayName : lenderDisplayName // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,sealed: null == sealed ? _self.sealed : sealed // ignore: cast_nullable_to_non_nullable
+as bool,unreadable: null == unreadable ? _self.unreadable : unreadable // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

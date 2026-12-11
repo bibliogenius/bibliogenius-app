@@ -6825,6 +6825,14 @@ msgstr "删除此请求？"
 msgid "hub_borrow_via_hub"
 msgstr "通过枢纽"
 
+#. Hub Borrow - Sealed request that could not be opened (also its screen-reader label)
+msgid "hub_borrow_content_unavailable"
+msgstr "内容不可用"
+
+#. Hub Borrow - Too many pending requests toward one library
+msgid "hub_borrow_pending_limit"
+msgstr "等待该图书馆答复的请求过多。"
+
 #. Hub Borrow - Follow required
 msgid "hub_borrow_no_follow"
 msgstr "请先关注此图书馆，才能申请借阅"

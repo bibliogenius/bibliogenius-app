@@ -24,6 +24,7 @@ import '../providers/theme_provider.dart';
 import '../src/rust/api/frb.dart'
     show FrbHubBorrowRequest, FrbNudgeEvent, subscribeRelayNudges;
 import '../utils/cover_url_resolver.dart';
+import '../utils/hub_borrow_request_display.dart';
 import '../utils/requests_tabs.dart';
 import '../widgets/premium_empty_state.dart';
 import '../widgets/online_services_consent_dialog.dart';
@@ -399,8 +400,7 @@ class _LoansScreenState extends State<LoansScreen>
         themeProvider.remoteReachableEnabled ||
         hubProvider.isRegistered;
     final showDemandes =
-        hasPeerNetwork &&
-        (canLend || canBorrow || _showConnections);
+        hasPeerNetwork && (canLend || canBorrow || _showConnections);
 
     final tabs = <Tab>[
       if (showDemandes)
@@ -1535,7 +1535,8 @@ class _LoansScreenState extends State<LoansScreen>
     required bool isIncoming,
   }) {
     final epoch = DateTime.fromMillisecondsSinceEpoch(0);
-    DateTime p2pKey(dynamic req) => DateTime.tryParse(
+    DateTime p2pKey(dynamic req) =>
+        DateTime.tryParse(
           req['updated_at'] as String? ?? req['created_at'] as String? ?? '',
         ) ??
         epoch;
@@ -1784,7 +1785,11 @@ class _LoansScreenState extends State<LoansScreen>
     FrbHubBorrowRequest req, {
     required bool isIncoming,
   }) {
-    final title = req.bookTitle.isNotEmpty ? req.bookTitle : req.isbn;
+    // A sealed request that could not be opened shows, and reads aloud,
+    // "content unavailable" in place of its title (ADR-076 D6).
+    final title =
+        hubBorrowRequestTitle(req) ??
+        TranslationService.translate(context, hubBorrowContentUnavailableKey);
     final peerName = isIncoming
         ? (req.requesterDisplayName ?? req.requesterNodeId)
         : (req.lenderDisplayName ?? req.lenderNodeId);
@@ -1806,7 +1811,18 @@ class _LoansScreenState extends State<LoansScreen>
         ),
         title: Row(
           children: [
-            Expanded(child: Text(title)),
+            Expanded(
+              child: Semantics(
+                label: title,
+                excludeSemantics: true,
+                child: Text(
+                  title,
+                  style: req.unreadable
+                      ? const TextStyle(fontStyle: FontStyle.italic)
+                      : null,
+                ),
+              ),
+            ),
             Tooltip(
               message: TranslationService.translate(
                 context,
@@ -1921,24 +1937,26 @@ class _LoansScreenState extends State<LoansScreen>
                 },
               ),
             if (status == 'pending' && isIncoming) ...[
-              ListTile(
-                leading: const Icon(Icons.check, color: Colors.green),
-                title: Text(
-                  TranslationService.translate(context, 'action_approve'),
+              // An unreadable request may be refused, not accepted (ADR-076 D6).
+              if (canAcceptHubBorrowRequest(req))
+                ListTile(
+                  leading: const Icon(Icons.check, color: Colors.green),
+                  title: Text(
+                    TranslationService.translate(context, 'action_approve'),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    final hubProvider = Provider.of<HubDirectoryProvider>(
+                      context,
+                      listen: false,
+                    );
+                    hubProvider
+                        .resolveHubBorrowRequest(req.id.toInt(), 'accept')
+                        .then((_) {
+                          if (mounted) setState(() {});
+                        });
+                  },
                 ),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  final hubProvider = Provider.of<HubDirectoryProvider>(
-                    context,
-                    listen: false,
-                  );
-                  hubProvider
-                      .resolveHubBorrowRequest(req.id.toInt(), 'accept')
-                      .then((_) {
-                        if (mounted) setState(() {});
-                      });
-                },
-              ),
               ListTile(
                 leading: const Icon(Icons.close, color: Colors.red),
                 title: Text(

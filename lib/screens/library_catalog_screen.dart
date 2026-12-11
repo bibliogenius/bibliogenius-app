@@ -16,6 +16,7 @@ import '../theme/app_design.dart';
 import '../providers/theme_provider.dart';
 import '../utils/app_constants.dart';
 import '../utils/book_display.dart';
+import '../utils/hub_borrow_request_display.dart';
 import '../utils/publication_year.dart';
 import '../utils/search_text.dart';
 import '../widgets/book_cover_card.dart';
@@ -594,8 +595,12 @@ class _BookDetailSheetState extends State<_BookDetailSheet> {
       }
     } catch (e) {
       if (mounted) {
-        final message =
-            '${TranslationService.translate(context, 'error_sending_request')}: $e';
+        // The duplicate and the per-library bound have their own message
+        // (ADR-076 D4); anything else keeps the raw error.
+        final errorKey = hubBorrowErrorKey(e);
+        final message = errorKey != null
+            ? TranslationService.translate(context, errorKey)
+            : '${TranslationService.translate(context, 'error_sending_request')}: $e';
         final errorColor = Theme.of(context).colorScheme.error;
         final messenger = ScaffoldMessenger.of(context);
         // The sheet covers the page that shows the message: it closes first.

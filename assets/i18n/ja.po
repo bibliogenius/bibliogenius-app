@@ -6825,6 +6825,14 @@ msgstr "このリクエストを削除しますか？"
 msgid "hub_borrow_via_hub"
 msgstr "ハブ経由"
 
+#. Hub Borrow - Sealed request that could not be opened (also its screen-reader label)
+msgid "hub_borrow_content_unavailable"
+msgstr "内容を表示できません"
+
+#. Hub Borrow - Too many pending requests toward one library
+msgid "hub_borrow_pending_limit"
+msgstr "この図書館からの返答を待っているリクエストが多すぎます。"
+
 #. Hub Borrow - Follow required
 msgid "hub_borrow_no_follow"
 msgstr "貸出をリクエストするには、まずこのライブラリをフォローしてください"
