@@ -1952,8 +1952,28 @@ class _LoansScreenState extends State<LoansScreen>
                     );
                     hubProvider
                         .resolveHubBorrowRequest(req.id.toInt(), 'accept')
-                        .then((_) {
-                          if (mounted) setState(() {});
+                        .then((accepted) {
+                          if (!mounted) return;
+                          // The core refuses an acceptance it cannot check
+                          // (ADR-076 D6): say so instead of doing nothing.
+                          if (!accepted) {
+                            final error = hubProvider.actionError ?? 'Error';
+                            final errorKey = hubBorrowErrorKey(error);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  errorKey != null
+                                      ? TranslationService.translate(
+                                          context,
+                                          errorKey,
+                                        )
+                                      : error,
+                                ),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                          setState(() {});
                         });
                   },
                 ),
