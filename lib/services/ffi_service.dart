@@ -1998,14 +1998,29 @@ class FfiService {
     }
   }
 
+  /// Same read, letting the error through: the caller keeps the list it
+  /// has instead of taking a failed read for an empty list.
+  Future<List<frb.FrbHubBorrowRequest>>
+  hubDirectoryOutgoingBorrowRequestsStrict() =>
+      frb.hubDirectoryOutgoingBorrowRequests();
+
   /// Resolve a borrow request: resolution is "accept" or "reject".
+  ///
+  /// Accepting a sealed request lends a copy to a contact named after the
+  /// requester (ADR-078 D3). The two labels are the translated texts the
+  /// core may put in that name: the name of a library that has none, and
+  /// the suffix that tells it from a connected library of the same name.
   Future<frb.FrbHubBorrowRequest> hubDirectoryResolveBorrowRequest(
     int requestId,
-    String resolution,
-  ) async {
+    String resolution, {
+    String? unnamedLibraryLabel,
+    String? directorySuffixLabel,
+  }) async {
     return await frb.hubDirectoryResolveBorrowRequest(
       requestId: requestId,
       resolution: resolution,
+      unnamedLibraryLabel: unnamedLibraryLabel,
+      directorySuffixLabel: directorySuffixLabel,
     );
   }
 

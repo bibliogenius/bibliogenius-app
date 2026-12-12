@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/utils/loan_return_feedback.dart';
+import 'package:bibliogenius/utils/return_outcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -22,6 +23,9 @@ void main() {
         'book_returned_success': 'Book returned successfully',
         'book_returned_lender_not_notified':
             'Book removed, but the lender could not be notified.',
+        'book_returned_directory_loan':
+            'Book removed from your borrowed books. Remember to tell the '
+            'library that lent it to you.',
       },
     });
   });
@@ -30,7 +34,16 @@ void main() {
 
   /// Builds the SnackBar inside a real element tree: `translate` reads the
   /// ThemeProvider off the context.
-  Future<SnackBar> build(WidgetTester tester, {required bool notified}) async {
+  Future<SnackBar> build(
+    WidgetTester tester, {
+    bool notified = false,
+    ReturnOutcome? outcome,
+  }) async {
+    final shown =
+        outcome ??
+        (notified
+            ? ReturnOutcome.lenderNotified
+            : ReturnOutcome.lenderNotNotified);
     late SnackBar bar;
     await tester.pumpWidget(
       ChangeNotifierProvider<ThemeProvider>.value(
@@ -38,7 +51,7 @@ void main() {
         child: MaterialApp(
           home: Builder(
             builder: (context) {
-              bar = returnOutcomeSnackBar(context, notified);
+              bar = returnOutcomeSnackBar(context, shown);
               return const SizedBox();
             },
           ),
@@ -68,6 +81,45 @@ void main() {
     );
   });
 
+  // ADR-078 D7: a book borrowed from a directory library goes back without
+  // a message to anyone, by design. The user is reminded to tell that
+  // library, in words and a colour that report no failure.
+  testWidgets('the return of a directory loan reminds, without reporting a '
+      'failure', (tester) async {
+    final bar = await build(tester, outcome: ReturnOutcome.directoryLoan);
+    final text = (bar.content as Text).data!;
+    expect(text, contains('Remember to tell the library'));
+    expect(text, isNot(contains('could not be notified')));
+    expect(text, isNot(contains('successfully')));
+    final failure = await build(tester, notified: false);
+    final success = await build(tester, notified: true);
+    expect(bar.backgroundColor, isNot(equals(failure.backgroundColor)));
+    expect(bar.backgroundColor, isNot(equals(success.backgroundColor)));
+    expect(bar.duration, const Duration(seconds: 8));
+  });
+
+  test('the answer of the return route is read by its reason', () {
+    expect(
+      returnOutcomeFromResponse({'lender_notified': true}),
+      ReturnOutcome.lenderNotified,
+    );
+    expect(
+      returnOutcomeFromResponse({
+        'lender_notified': false,
+        'reason': 'directory_loan',
+      }),
+      ReturnOutcome.directoryLoan,
+    );
+    expect(
+      returnOutcomeFromResponse({
+        'lender_notified': false,
+        'reason': 'lender_unreachable',
+      }),
+      ReturnOutcome.lenderNotNotified,
+    );
+    expect(returnOutcomeFromResponse(null), ReturnOutcome.lenderNotNotified);
+  });
+
   // WCAG 2.1 AA, normal text. Material 3 would otherwise draw the content in
   // `colorScheme.onInverseSurface`, which flips with the theme and lands dark on
   // our fixed backgrounds. Both ends are pinned, so compute the ratio and check
@@ -91,14 +143,14 @@ void main() {
     }
 
     testWidgets('both pills clear AA against their text', (tester) async {
-      for (final notified in [true, false]) {
-        final bar = await build(tester, notified: notified);
+      for (final outcome in ReturnOutcome.values) {
+        final bar = await build(tester, outcome: outcome);
         final foreground = (bar.content as Text).style!.color!;
         final background = bar.backgroundColor!;
         expect(
           ratio(foreground, background),
           greaterThanOrEqualTo(4.5),
-          reason: 'notified=$notified: WCAG 2.1 AA needs 4.5:1 for normal text',
+          reason: '$outcome: WCAG 2.1 AA needs 4.5:1 for normal text',
         );
       }
     });

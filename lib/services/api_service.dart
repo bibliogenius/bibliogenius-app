@@ -17,6 +17,7 @@ import '../utils/import_columns.dart';
 import '../utils/import_sources.dart';
 import '../utils/publication_year.dart';
 import '../utils/publisher_suggestions.dart';
+import '../utils/return_outcome.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../src/rust/api/frb.dart' as frb;
 import '../src/rust/frb_generated.dart';
@@ -312,7 +313,10 @@ class ApiService {
   /// outside Dio (an image URL). In the native app that is the embedded
   /// server on [httpPort]; [baseUrl] comes from `.env` there and is not it.
   String get localBackendBaseUrl =>
-      useFfi ? 'http://127.0.0.1:$httpPort' : baseUrl;
+      useFfi ? embeddedBackendBaseUrl : baseUrl;
+
+  /// The embedded server of the native app, on the port it listens on.
+  static String get embeddedBackendBaseUrl => 'http://127.0.0.1:$httpPort';
 
   void setBaseUrl(String url) {
     _dio.options.baseUrl = url;
@@ -830,10 +834,11 @@ class ApiService {
 
   /// Borrower-initiated return: notifies the lender and cleans up local data.
   ///
-  /// Returns whether the lender was actually told. The local copy is removed on
-  /// every path, so the 200 says nothing on its own; when this is false the book
-  /// stays out on loan on the lender's side and only the user can close it.
-  Future<bool> returnBorrowedBook({required String copyId}) async {
+  /// Returns what happened on the lender's side. The local copy is removed on
+  /// every path, so the 200 says nothing on its own; unless the lender was
+  /// notified the book stays out on loan on their side and only the user can
+  /// close it.
+  Future<ReturnOutcome> returnBorrowedBook({required String copyId}) async {
     final Response response;
     if (useFfi) {
       final localDio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:$httpPort'));
@@ -847,7 +852,7 @@ class ApiService {
         data: {'copy_id': copyId},
       );
     }
-    return response.data is Map && response.data['lender_notified'] == true;
+    return returnOutcomeFromResponse(response.data);
   }
 
   // Helper to get a Dio instance for local FFI server with retry logic

@@ -11,6 +11,8 @@ FrbHubBorrowRequest _request({
   String status = 'pending',
   bool sealed = true,
   bool unreadable = false,
+  bool loanNotRecorded = false,
+  String? localBookTitle,
 }) => FrbHubBorrowRequest(
   id: 1,
   requesterNodeId: 'r',
@@ -21,6 +23,9 @@ FrbHubBorrowRequest _request({
   createdAt: '2026-12-11T10:00:00+00:00',
   sealed: sealed,
   unreadable: unreadable,
+  loanNotRecorded: loanNotRecorded,
+  loanJustRecorded: false,
+  localBookTitle: localBookTitle,
 );
 
 void main() {
@@ -53,5 +58,42 @@ void main() {
       'hub_borrow_content_unavailable',
     );
     expect(hubBorrowErrorKey('Network error: timeout'), isNull);
+  });
+
+  // ADR-078.
+  test('an acceptance no copy can serve has its own message', () {
+    expect(
+      hubBorrowErrorKey(Exception('borrow_no_available_copy')),
+      'hub_borrow_no_available_copy',
+    );
+  });
+
+  test('only the requester of an accepted request reads that no loan was '
+      'recorded', () {
+    final notRecorded = _request(status: 'accepted', loanNotRecorded: true);
+    expect(showsLoanNotRecordedHere(notRecorded, isIncoming: false), isTrue);
+    // The lender is told once, when it accepts.
+    expect(showsLoanNotRecordedHere(notRecorded, isIncoming: true), isFalse);
+    expect(
+      showsLoanNotRecordedHere(_request(status: 'accepted'), isIncoming: false),
+      isFalse,
+    );
+    expect(
+      showsLoanNotRecordedHere(
+        _request(status: 'pending', loanNotRecorded: true),
+        isIncoming: false,
+      ),
+      isFalse,
+    );
+  });
+
+  test('the acceptance shows the lender\'s own book when the core found '
+      'one', () {
+    expect(
+      hubBorrowLocalBookTitle(_request(localBookTitle: 'My own edition')),
+      'My own edition',
+    );
+    expect(hubBorrowLocalBookTitle(_request()), isNull);
+    expect(hubBorrowLocalBookTitle(_request(localBookTitle: '  ')), isNull);
   });
 }

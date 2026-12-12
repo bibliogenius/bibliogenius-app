@@ -33,5 +33,34 @@ String? hubBorrowErrorKey(Object error) {
   if (message.contains('borrow_unreadable')) {
     return hubBorrowContentUnavailableKey;
   }
+  if (message.contains('borrow_no_available_copy')) {
+    return 'hub_borrow_no_available_copy';
+  }
   return null;
+}
+
+/// Translation key of the line shown, and read aloud, to the requester
+/// under an accepted request whose loan this device did not record: the
+/// request travelled in clear, could not be opened, or is not one this
+/// device sealed (ADR-078 D2, D5).
+const String hubBorrowLoanNotRecordedHereKey =
+    'hub_borrow_loan_not_recorded_here';
+
+/// Translation key of the message shown, and read aloud, to the lender
+/// that accepted a request sent without encryption: its status changed and
+/// no loan was recorded (ADR-078 D2).
+const String hubBorrowAcceptedLoanNotRecordedKey =
+    'hub_borrow_accepted_loan_not_recorded';
+
+/// Whether the requester's tile of [req] says that no loan was recorded.
+bool showsLoanNotRecordedHere(
+  FrbHubBorrowRequest req, {
+  required bool isIncoming,
+}) => !isIncoming && req.status == 'accepted' && req.loanNotRecorded;
+
+/// The title of the lender's own book that an acceptance would lend, or
+/// null when the core matched none (ADR-078 D3).
+String? hubBorrowLocalBookTitle(FrbHubBorrowRequest req) {
+  final title = req.localBookTitle?.trim() ?? '';
+  return title.isEmpty ? null : title;
 }

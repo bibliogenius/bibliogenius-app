@@ -4181,14 +4181,12 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     try {
       final api = Provider.of<ApiService>(context, listen: false);
       // Notify lender via P2P (E2EE or plaintext) and clean up locally
-      final lenderNotified = await api.returnBorrowedBook(
-        copyId: borrowedCopy.id!,
-      );
+      final outcome = await api.returnBorrowedBook(copyId: borrowedCopy.id!);
 
       if (!context.mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(returnOutcomeSnackBar(context, lenderNotified));
+      ).showSnackBar(returnOutcomeSnackBar(context, outcome));
 
       // The backend deleted the borrowed copy and kept the book, which now reads
       // as not owned. Offer to remove it, never do it unasked.

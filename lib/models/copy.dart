@@ -12,7 +12,7 @@ class Copy {
   final String? lenderDisplayName;
   final int? lenderPeerId;
   final String? borrowDueDate;
-  final String? borrowSource; // 'peer' or 'contact'
+  final String? borrowSource; // 'peer', 'contact' or 'directory' (ADR-078)
 
   Copy({
     this.id,

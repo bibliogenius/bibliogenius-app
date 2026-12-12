@@ -7039,6 +7039,34 @@ msgstr "Inhalt nicht verfügbar"
 msgid "hub_borrow_pending_limit"
 msgstr "Zu viele Anfragen warten bereits auf eine Antwort dieser Bibliothek."
 
+#. Hub Borrow - Acceptance refused: no copy of the book is available in the lender's library
+msgid "hub_borrow_no_available_copy"
+msgstr "In Ihrer Bibliothek ist kein Exemplar dieses Buches verfügbar. Die Anfrage wurde nicht angenommen."
+
+#. Hub Borrow - Shown to the lender after accepting a request sent without encryption (also read by screen readers)
+msgid "hub_borrow_accepted_loan_not_recorded"
+msgstr "Anfrage angenommen. Sie wurde unverschlüsselt gesendet, daher ist die Ausleihe nicht erfasst. Notieren Sie sie von Hand."
+
+#. Hub Borrow - Shown to the requester on an accepted request whose loan was not recorded (also read by screen readers)
+msgid "hub_borrow_loan_not_recorded_here"
+msgstr "Diese Ausleihe ist hier nicht erfasst. Fügen Sie sie von Hand hinzu."
+
+#. Return of a book borrowed from a directory library: nothing is sent, the user tells the library (also read by screen readers)
+msgid "book_returned_directory_loan"
+msgstr "Buch aus deinen ausgeliehenen Büchern entfernt. Denk daran, der Bibliothek Bescheid zu sagen, die es dir geliehen hat."
+
+#. Hub Borrow - Appended to the contact name of a directory library that bears the name of a connected library
+msgid "hub_borrow_contact_directory_suffix"
+msgstr "(Verzeichnis)"
+
+#. Hub Borrow - Contact name of a directory library that has no usable name
+msgid "hub_borrow_unnamed_library"
+msgstr "Bibliothek aus dem Verzeichnis"
+
+#. Hub Borrow - Under the accept action: the title of the lender's own book. {title} is the book title
+msgid "hub_borrow_your_book"
+msgstr "Ihr Buch: {title}"
+
 msgid "hub_borrowing_disabled"
 msgstr "Diese Bibliothek nimmt keine Ausleihanfragen an"
 

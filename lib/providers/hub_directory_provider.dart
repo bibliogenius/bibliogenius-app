@@ -203,6 +203,19 @@ enum HubWithdrawal {
   failed,
 }
 
+/// What accepting a hub borrow request did (ADR-078 D2, D3).
+enum HubAcceptance {
+  /// Accepted, and a copy was lent to the requester's contact.
+  loanRecorded,
+
+  /// Accepted, and only the status changed: the request came without
+  /// encryption, so the lender notes the loan by hand.
+  statusOnly,
+
+  /// Not accepted: the reason is in the provider's action error.
+  failed,
+}
+
 class HubDirectoryProvider extends ChangeNotifier {
   final FfiService _ffi;
   final DeviceService _deviceService;
@@ -1110,6 +1123,11 @@ class HubDirectoryProvider extends ChangeNotifier {
     }
   }
 
+  /// What a relay nudge does, for tests: the stream itself comes from the
+  /// Rust core.
+  @visibleForTesting
+  Future<void> handleNudgeForTest(FrbNudgeEvent event) => _onNudgeEvent(event);
+
   Future<void> _onNudgeEvent(FrbNudgeEvent _) async {
     // Registration, not the directory switch: a paired peer follows us
     // through the silent unlisted registration too, and its follow request
@@ -1121,6 +1139,10 @@ class HubDirectoryProvider extends ChangeNotifier {
     // all three lightweight lists so every state transition surfaces without a
     // manual pull-to-refresh. Each list is a single GET, cheap, idempotent.
     _silentRefreshIncomingBorrow();
+    // The answer to one of our own borrow requests arrives as a nudge too:
+    // reading the outgoing list is what records an accepted loan (ADR-078
+    // D4).
+    unawaited(refreshOutgoingBorrowRequests());
     await Future.wait([loadPendingRequests(), loadFollowing()]);
     // ADR-053: a nudge may be the follow request of a freshly paired peer;
     // reconciling here approves it immediately instead of at next cold start.
@@ -1845,6 +1867,9 @@ class HubDirectoryProvider extends ChangeNotifier {
         // Start listening for relay nudges so incoming follow/borrow events
         // refresh instantly instead of waiting for the next polling cycle.
         _subscribeNudgeStream();
+        // A request accepted while the app was closed: one read at start
+        // records its loan (ADR-078 D4).
+        unawaited(refreshOutgoingBorrowRequests());
         // ADR-053: make sure every accepted paired peer holds (and grants)
         // hub catalog access, so the offline fallback survives
         // requires_approval on either side. Fire-and-forget: errors are
@@ -4191,31 +4216,109 @@ class HubDirectoryProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Called when a read of the outgoing list recorded a loan: a borrowed
+  /// book and a notification appeared in the local library (ADR-078 D4).
+  /// Wired by the app to refresh what shows them.
+  VoidCallback? onLoanRecorded;
+
+  /// Reads the outgoing hub borrow requests (as requester). The core
+  /// records, once, the loan of a request that was accepted (ADR-078 D4):
+  /// every read of the app goes through here so that a loan recorded by
+  /// any of them refreshes the library.
+  ///
+  /// A read that fails throws and leaves the list as it was: the app now
+  /// reads on its own, often before the network is back, and a failure
+  /// must not empty what the screen shows.
+  Future<List<frb.FrbHubBorrowRequest>> readOutgoingHubRequests() async {
+    final rows = await _ffi.hubDirectoryOutgoingBorrowRequestsStrict();
+    _outgoingHubRequests = rows;
+    if (rows.any((r) => r.loanJustRecorded)) onLoanRecorded?.call();
+    notifyListeners();
+    return rows;
+  }
+
   /// Load outgoing hub borrow requests (as requester).
   Future<void> loadOutgoingHubRequests() async {
     try {
-      _outgoingHubRequests = await _ffi.hubDirectoryOutgoingBorrowRequests();
+      await readOutgoingHubRequests();
     } catch (e) {
       debugPrint('HubDirectoryProvider loadOutgoingHubRequests error: $e');
     }
-    notifyListeners();
   }
 
-  /// Accept or reject a hub borrow request.
-  Future<bool> resolveHubBorrowRequest(int requestId, String resolution) async {
+  /// The read the app makes on its own (a nudge, the start, the return to
+  /// the foreground) so that an acceptance shows without opening the
+  /// requests screen (ADR-078 D4). Only for a registered library that
+  /// allowed online services (ADR-073): otherwise nothing is sent.
+  ///
+  /// Nudges come in bursts: calls made while a read runs share it, so that
+  /// an older, slower read never overwrites a newer list.
+  Future<void> refreshOutgoingBorrowRequests() =>
+      _outgoingRefresh ??= _refreshOutgoingBorrowRequestsOnce().whenComplete(
+        () => _outgoingRefresh = null,
+      );
+  Future<void>? _outgoingRefresh;
+
+  Future<void> _refreshOutgoingBorrowRequestsOnce() async {
+    if (!isRegistered) return;
+    if (!await onlineServicesAllowed()) return;
+    await loadOutgoingHubRequests();
+  }
+
+  /// Accepts a hub borrow request and says what the acceptance did, for
+  /// this request: the answer is returned, not kept, so that two requests
+  /// answered close together never read each other's outcome.
+  ///
+  /// The two labels are the translated texts the core may use to name the
+  /// contact of an accepted loan (ADR-078 D3).
+  Future<HubAcceptance> acceptHubBorrowRequest(
+    int requestId, {
+    String? unnamedLibraryLabel,
+    String? directorySuffixLabel,
+  }) async {
+    final answer = await _resolveHubBorrowRequest(
+      requestId,
+      'accept',
+      unnamedLibraryLabel: unnamedLibraryLabel,
+      directorySuffixLabel: directorySuffixLabel,
+    );
+    if (answer == null) return HubAcceptance.failed;
+    if (answer.loanNotRecorded) return HubAcceptance.statusOnly;
+    // A loan was recorded: the lent book and its loan show at once.
+    onLoanRecorded?.call();
+    return HubAcceptance.loanRecorded;
+  }
+
+  /// Rejects a hub borrow request.
+  Future<bool> rejectHubBorrowRequest(int requestId) async =>
+      await _resolveHubBorrowRequest(requestId, 'reject') != null;
+
+  /// Sends the answer to a hub borrow request. Null when it failed, with
+  /// the reason in [actionError].
+  Future<frb.FrbHubBorrowRequest?> _resolveHubBorrowRequest(
+    int requestId,
+    String resolution, {
+    String? unnamedLibraryLabel,
+    String? directorySuffixLabel,
+  }) async {
     final key = 'hub_borrow_$requestId';
     _busyNodes.add(key);
     _actionError = null;
     notifyListeners();
 
     try {
-      await _ffi.hubDirectoryResolveBorrowRequest(requestId, resolution);
+      final answer = await _ffi.hubDirectoryResolveBorrowRequest(
+        requestId,
+        resolution,
+        unnamedLibraryLabel: unnamedLibraryLabel,
+        directorySuffixLabel: directorySuffixLabel,
+      );
       await loadIncomingHubRequests();
-      return true;
+      return answer;
     } catch (e) {
       _actionError = e.toString();
       debugPrint('HubDirectoryProvider resolveHubBorrowRequest error: $e');
-      return false;
+      return null;
     } finally {
       _busyNodes.remove(key);
       notifyListeners();

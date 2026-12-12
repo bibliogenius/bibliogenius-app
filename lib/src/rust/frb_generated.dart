@@ -493,6 +493,8 @@ abstract class RustLibApi extends BaseApi {
   Future<FrbHubBorrowRequest> crateApiFrbHubDirectoryResolveBorrowRequest({
     required PlatformInt64 requestId,
     required String resolution,
+    String? unnamedLibraryLabel,
+    String? directorySuffixLabel,
   });
 
   Future<FrbHubFollow> crateApiFrbHubDirectoryResolveFollow({
@@ -4948,6 +4950,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Future<FrbHubBorrowRequest> crateApiFrbHubDirectoryResolveBorrowRequest({
     required PlatformInt64 requestId,
     required String resolution,
+    String? unnamedLibraryLabel,
+    String? directorySuffixLabel,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -4955,6 +4959,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_i_64(requestId, serializer);
           sse_encode_String(resolution, serializer);
+          sse_encode_opt_String(unnamedLibraryLabel, serializer);
+          sse_encode_opt_String(directorySuffixLabel, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -4967,7 +4973,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiFrbHubDirectoryResolveBorrowRequestConstMeta,
-        argValues: [requestId, resolution],
+        argValues: [
+          requestId,
+          resolution,
+          unnamedLibraryLabel,
+          directorySuffixLabel,
+        ],
         apiImpl: this,
       ),
     );
@@ -4976,7 +4987,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiFrbHubDirectoryResolveBorrowRequestConstMeta =>
       const TaskConstMeta(
         debugName: "hub_directory_resolve_borrow_request",
-        argNames: ["requestId", "resolution"],
+        argNames: [
+          "requestId",
+          "resolution",
+          "unnamedLibraryLabel",
+          "directorySuffixLabel",
+        ],
       );
 
   @override
@@ -9621,8 +9637,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   FrbHubBorrowRequest dco_decode_frb_hub_borrow_request(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 12)
-      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
+    if (arr.length != 15)
+      throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
     return FrbHubBorrowRequest(
       id: dco_decode_i_64(arr[0]),
       requesterNodeId: dco_decode_String(arr[1]),
@@ -9636,6 +9652,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       lenderDisplayName: dco_decode_opt_String(arr[9]),
       sealed: dco_decode_bool(arr[10]),
       unreadable: dco_decode_bool(arr[11]),
+      loanNotRecorded: dco_decode_bool(arr[12]),
+      loanJustRecorded: dco_decode_bool(arr[13]),
+      localBookTitle: dco_decode_opt_String(arr[14]),
     );
   }
 
@@ -11896,6 +11915,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_lenderDisplayName = sse_decode_opt_String(deserializer);
     var var_sealed = sse_decode_bool(deserializer);
     var var_unreadable = sse_decode_bool(deserializer);
+    var var_loanNotRecorded = sse_decode_bool(deserializer);
+    var var_loanJustRecorded = sse_decode_bool(deserializer);
+    var var_localBookTitle = sse_decode_opt_String(deserializer);
     return FrbHubBorrowRequest(
       id: var_id,
       requesterNodeId: var_requesterNodeId,
@@ -11909,6 +11931,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       lenderDisplayName: var_lenderDisplayName,
       sealed: var_sealed,
       unreadable: var_unreadable,
+      loanNotRecorded: var_loanNotRecorded,
+      loanJustRecorded: var_loanJustRecorded,
+      localBookTitle: var_localBookTitle,
     );
   }
 
@@ -14517,6 +14542,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.lenderDisplayName, serializer);
     sse_encode_bool(self.sealed, serializer);
     sse_encode_bool(self.unreadable, serializer);
+    sse_encode_bool(self.loanNotRecorded, serializer);
+    sse_encode_bool(self.loanJustRecorded, serializer);
+    sse_encode_opt_String(self.localBookTitle, serializer);
   }
 
   @protected

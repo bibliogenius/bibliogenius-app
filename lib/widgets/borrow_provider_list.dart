@@ -83,6 +83,7 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
 
   Future<void> _loadRequestState() async {
     final api = context.read<ApiService>();
+    final hub = context.read<HubDirectoryProvider>();
     // On failure fall back to the empty snapshot (there is no previous
     // state to preserve; buttons just stay enabled, the backend rejects
     // duplicates with a 409).
@@ -94,7 +95,9 @@ class _BorrowProviderListState extends State<BorrowProviderList> {
     try {
       final ffi = FfiService();
       if (ffi.isInitialized) {
-        final hubOutgoing = await ffi.hubDirectoryOutgoingBorrowRequests();
+        // Through the provider: this read may record an accepted loan
+        // (ADR-078 D4), which the library then has to show.
+        final hubOutgoing = await hub.readOutgoingHubRequests();
         for (final r in hubOutgoing) {
           if (r.isbn == widget.isbn && r.status == 'pending') {
             pendingHub.add(r.lenderNodeId);

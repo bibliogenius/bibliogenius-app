@@ -6676,6 +6676,34 @@ msgstr "İçerik kullanılamıyor"
 msgid "hub_borrow_pending_limit"
 msgstr "Bu kütüphaneden yanıt bekleyen çok fazla istek var."
 
+#. Hub Borrow - Acceptance refused: no copy of the book is available in the lender's library
+msgid "hub_borrow_no_available_copy"
+msgstr "Kütüphanenizde bu kitabın mevcut bir kopyası yok. Talep kabul edilmedi."
+
+#. Hub Borrow - Shown to the lender after accepting a request sent without encryption (also read by screen readers)
+msgid "hub_borrow_accepted_loan_not_recorded"
+msgstr "Talep kabul edildi. Şifrelenmeden gönderildiği için ödünç kaydedilmedi. Elle not edin."
+
+#. Hub Borrow - Shown to the requester on an accepted request whose loan was not recorded (also read by screen readers)
+msgid "hub_borrow_loan_not_recorded_here"
+msgstr "Bu ödünç burada kayıtlı değil. Elle ekleyin."
+
+#. Return of a book borrowed from a directory library: nothing is sent, the user tells the library (also read by screen readers)
+msgid "book_returned_directory_loan"
+msgstr "Kitap ödünç aldıklarınızdan kaldırıldı. Kitabı ödünç veren kütüphaneye haber vermeyi unutmayın."
+
+#. Hub Borrow - Appended to the contact name of a directory library that bears the name of a connected library
+msgid "hub_borrow_contact_directory_suffix"
+msgstr "(dizin)"
+
+#. Hub Borrow - Contact name of a directory library that has no usable name
+msgid "hub_borrow_unnamed_library"
+msgstr "Dizindeki kütüphane"
+
+#. Hub Borrow - Under the accept action: the title of the lender's own book. {title} is the book title
+msgid "hub_borrow_your_book"
+msgstr "Kitabınız: {title}"
+
 #. Hub Borrow - Follow required
 msgid "hub_borrow_no_follow"
 msgstr "Ödünç talep etmek için önce bu kütüphaneyi takip edin"

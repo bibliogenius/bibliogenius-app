@@ -931,6 +931,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider<HubDirectoryProvider>(
           create: (_) =>
               hubDirectory = HubDirectoryProvider(apiService: apiService)
+                // A hub borrow request was accepted and its loan recorded
+                // (ADR-078): the book lists show it at once.
+                ..onLoanRecorded = bookRefreshNotifier.refresh
                 ..loadHubEnabled()
                 ..loadContactInfo()
                 ..loadCustomFollowNames()
@@ -2104,6 +2107,17 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
         context.read<HubDirectoryProvider>().syncCatalogIfDirty();
       } catch (e) {
         debugPrint('Catalog sync on resume skipped: $e');
+      }
+
+      // A borrow request accepted while the app was in the background:
+      // one read records its loan (ADR-078 D4). The provider sends nothing
+      // for a library that is not registered or did not allow it.
+      try {
+        unawaited(
+          context.read<HubDirectoryProvider>().refreshOutgoingBorrowRequests(),
+        );
+      } catch (e) {
+        debugPrint('Borrow request refresh on resume skipped: $e');
       }
     } else if (state == AppLifecycleState.detached) {
       // App is detaching. The backend hook is deliberately inert: `detached` does

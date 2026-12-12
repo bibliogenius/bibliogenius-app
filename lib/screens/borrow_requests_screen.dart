@@ -1481,12 +1481,12 @@ class _LoansScreenState extends State<LoansScreen>
       try {
         final api = Provider.of<ApiService>(context, listen: false);
         // Notify lender and clean up via backend
-        final lenderNotified = await api.returnBorrowedBook(copyId: copyId);
+        final outcome = await api.returnBorrowedBook(copyId: copyId);
         _fetchAllData();
         if (mounted) {
           ScaffoldMessenger.of(
             context,
-          ).showSnackBar(returnOutcomeSnackBar(context, lenderNotified));
+          ).showSnackBar(returnOutcomeSnackBar(context, outcome));
         }
       } catch (e) {
         if (mounted) {
@@ -1836,11 +1836,21 @@ class _LoansScreenState extends State<LoansScreen>
             ),
           ],
         ),
+        // An accepted request whose loan this device did not record says
+        // so, in the text a screen reader reads with the tile (ADR-078 D2).
         subtitle: Text(
-          isIncoming
-              ? '${TranslationService.translate(context, 'request_from')}: $peerName'
-              : '${TranslationService.translate(context, 'request_to')}: $peerName',
+          [
+            isIncoming
+                ? '${TranslationService.translate(context, 'request_from')}: $peerName'
+                : '${TranslationService.translate(context, 'request_to')}: $peerName',
+            if (showsLoanNotRecordedHere(req, isIncoming: isIncoming))
+              TranslationService.translate(
+                context,
+                hubBorrowLoanNotRecordedHereKey,
+              ),
+          ].join('\n'),
         ),
+        isThreeLine: showsLoanNotRecordedHere(req, isIncoming: isIncoming),
         trailing: isPending
             ? const SizedBox(
                 width: 24,
@@ -1885,10 +1895,7 @@ class _LoansScreenState extends State<LoansScreen>
       // Try to cancel/reject on the Hub
       bool success;
       if (isIncoming) {
-        success = await hubProvider.resolveHubBorrowRequest(
-          req.id.toInt(),
-          'reject',
-        );
+        success = await hubProvider.rejectHubBorrowRequest(req.id.toInt());
       } else {
         success = await hubProvider.cancelHubBorrowRequest(req.id.toInt());
       }
@@ -1944,6 +1951,17 @@ class _LoansScreenState extends State<LoansScreen>
                   title: Text(
                     TranslationService.translate(context, 'action_approve'),
                   ),
+                  // The lender's own book, so that it sees which of its
+                  // books it lends (ADR-078 D3).
+                  subtitle: hubBorrowLocalBookTitle(req) == null
+                      ? null
+                      : Text(
+                          TranslationService.translate(
+                            context,
+                            'hub_borrow_your_book',
+                            params: {'title': hubBorrowLocalBookTitle(req)!},
+                          ),
+                        ),
                   onTap: () {
                     Navigator.pop(ctx);
                     final hubProvider = Provider.of<HubDirectoryProvider>(
@@ -1951,11 +1969,42 @@ class _LoansScreenState extends State<LoansScreen>
                       listen: false,
                     );
                     hubProvider
-                        .resolveHubBorrowRequest(req.id.toInt(), 'accept')
-                        .then((accepted) {
+                        .acceptHubBorrowRequest(
+                          req.id.toInt(),
+                          unnamedLibraryLabel: TranslationService.translate(
+                            context,
+                            'hub_borrow_unnamed_library',
+                          ),
+                          directorySuffixLabel: TranslationService.translate(
+                            context,
+                            'hub_borrow_contact_directory_suffix',
+                          ),
+                        )
+                        .then((acceptance) {
                           if (!mounted) return;
+                          final accepted = acceptance != HubAcceptance.failed;
+                          // Accepted without a loan: the request came
+                          // without encryption (ADR-078 D2). The request
+                          // leaves the list, so the message stays until
+                          // it is closed or its time is up.
+                          if (acceptance == HubAcceptance.statusOnly) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  TranslationService.translate(
+                                    context,
+                                    hubBorrowAcceptedLoanNotRecordedKey,
+                                  ),
+                                ),
+                                duration: const Duration(seconds: 12),
+                                showCloseIcon: true,
+                              ),
+                            );
+                          }
+                          if (accepted) _fetchAllData();
                           // The core refuses an acceptance it cannot check
-                          // (ADR-076 D6): say so instead of doing nothing.
+                          // (ADR-076 D6) or that no copy can serve
+                          // (ADR-078 D3): say so instead of doing nothing.
                           if (!accepted) {
                             final error = hubProvider.actionError ?? 'Error';
                             final errorKey = hubBorrowErrorKey(error);
@@ -1989,7 +2038,7 @@ class _LoansScreenState extends State<LoansScreen>
                     listen: false,
                   );
                   hubProvider
-                      .resolveHubBorrowRequest(req.id.toInt(), 'reject')
+                      .rejectHubBorrowRequest(req.id.toInt())
                       .then((_) {
                         if (mounted) setState(() {});
                       });

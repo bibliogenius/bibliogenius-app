@@ -10,6 +10,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../services/translation_service.dart';
+import 'return_outcome.dart';
 
 /// Foreground of both pills, pinned rather than inherited.
 ///
@@ -24,12 +25,29 @@ const _onFeedback = Colors.white;
 const _successBackground = Color(0xFF2E7D32); // green.shade800
 const _warningBackground = Color(0xFFBF360C); // deepOrange.shade900
 
-/// The SnackBar for a return whose lender notification either landed or did not.
+/// Neutral: a reminder, neither a success nor a failure. 10.9:1.
+const _reminderBackground = Color(0xFF37474F); // blueGrey.shade800
+
+/// The SnackBar for a return, by what happened on the lender's side.
 ///
 /// The failed case is deliberately slower to dismiss: it asks the user to do
-/// something, where the success case only confirms.
-SnackBar returnOutcomeSnackBar(BuildContext context, bool lenderNotified) {
-  if (lenderNotified) {
+/// something, where the success case only confirms. So is the return of a
+/// book borrowed from a directory library, which sends nothing by design
+/// (ADR-078 D7): it reminds the user to tell that library, without the
+/// colour or the wording of a failure.
+SnackBar returnOutcomeSnackBar(BuildContext context, ReturnOutcome outcome) {
+  if (outcome == ReturnOutcome.directoryLoan) {
+    return SnackBar(
+      content: Text(
+        TranslationService.translate(context, 'book_returned_directory_loan'),
+        style: const TextStyle(color: _onFeedback),
+      ),
+      backgroundColor: _reminderBackground,
+      duration: const Duration(seconds: 8),
+    );
+  }
+
+  if (outcome == ReturnOutcome.lenderNotified) {
     return SnackBar(
       content: Text(
         TranslationService.translate(context, 'book_returned_success'),

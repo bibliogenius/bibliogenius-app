@@ -1476,18 +1476,35 @@ Future<List<FrbHubBorrowRequest>> hubDirectoryIncomingBorrowRequests() =>
     RustLib.instance.api.crateApiFrbHubDirectoryIncomingBorrowRequests();
 
 /// Fetches outgoing borrow requests sent by the local library as requester.
+/// On the way, an accepted request that was sealed by this device is
+/// recorded, once, as a borrowed copy (ADR-078 D4): `loan_just_recorded`
+/// tells the read that did it, `loan_not_recorded` an acceptance that
+/// records nothing here.
 Future<List<FrbHubBorrowRequest>> hubDirectoryOutgoingBorrowRequests() =>
     RustLib.instance.api.crateApiFrbHubDirectoryOutgoingBorrowRequests();
 
 /// Resolves a borrow request. resolution: "accept" | "reject"
-/// The duplicates shown as this request get the same answer (ADR-076 D4).
-/// Fails with "borrow_unreadable" when accepting an unreadable request.
+/// Accepting a sealed request lends an available copy of the book to a
+/// `Library` contact named after the requester (ADR-078 D3); the answer
+/// carries `loan_not_recorded` when the request was not sealed and only its
+/// status changed. A refusal goes to the duplicates shown as this request;
+/// an acceptance refuses them (ADR-078 D6).
+/// `unnamed_library_label` names the contact of a requester without a
+/// usable name, `directory_suffix_label` is appended to a name a paired
+/// peer already bears: both are shown to the user, so the app passes them
+/// translated.
+/// Fails with "borrow_unreadable" when accepting an unreadable request,
+/// "borrow_no_available_copy" when no copy of the book is available.
 Future<FrbHubBorrowRequest> hubDirectoryResolveBorrowRequest({
   required PlatformInt64 requestId,
   required String resolution,
+  String? unnamedLibraryLabel,
+  String? directorySuffixLabel,
 }) => RustLib.instance.api.crateApiFrbHubDirectoryResolveBorrowRequest(
   requestId: requestId,
   resolution: resolution,
+  unnamedLibraryLabel: unnamedLibraryLabel,
+  directorySuffixLabel: directorySuffixLabel,
 );
 
 /// Cancels a borrow request (requester only).
@@ -2990,6 +3007,9 @@ sealed class FrbHubBorrowRequest with _$FrbHubBorrowRequest {
     String? lenderDisplayName,
     required bool sealed,
     required bool unreadable,
+    required bool loanNotRecorded,
+    required bool loanJustRecorded,
+    String? localBookTitle,
   }) = _FrbHubBorrowRequest;
 }
 

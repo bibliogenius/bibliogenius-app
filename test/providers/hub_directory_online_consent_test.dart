@@ -235,6 +235,60 @@ class _MockFfiService extends FfiService {
     return 7;
   }
 
+  /// Reads of the outgoing borrow requests, each of which lets the core
+  /// record an accepted loan (ADR-078 D4).
+  int outgoingBorrowReads = 0;
+
+  /// What the hub lists as this library's own borrow requests.
+  List<frb.FrbHubBorrowRequest> outgoingBorrowRequests = const [];
+
+  /// When set, a read of the outgoing requests fails with it.
+  Object? outgoingBorrowError;
+
+  /// When set, a read of the outgoing requests waits here.
+  Completer<void>? outgoingBorrowGate;
+
+  @override
+  Future<List<frb.FrbHubBorrowRequest>>
+  hubDirectoryOutgoingBorrowRequestsStrict() async {
+    outgoingBorrowReads++;
+    await outgoingBorrowGate?.future;
+    if (outgoingBorrowError != null) throw outgoingBorrowError!;
+    return outgoingBorrowRequests;
+  }
+
+  @override
+  Future<List<frb.FrbHubBorrowRequest>>
+  hubDirectoryIncomingBorrowRequests() async => const [];
+
+  /// The labels the app gave the core with the last answer to a request.
+  ({String? unnamed, String? suffix})? resolveLabels;
+
+  /// Whether the core answers an acceptance with "no loan recorded".
+  bool acceptanceRecordsNoLoan = false;
+
+  /// When set, the core refuses the answer to a borrow request with it.
+  Object? resolveError;
+
+  @override
+  Future<frb.FrbHubBorrowRequest> hubDirectoryResolveBorrowRequest(
+    int requestId,
+    String resolution, {
+    String? unnamedLibraryLabel,
+    String? directorySuffixLabel,
+  }) async {
+    resolveLabels = (unnamed: unnamedLibraryLabel, suffix: directorySuffixLabel);
+    // The outcome is decided when the call leaves, as the core decides it
+    // from the request it was given.
+    final noLoan = resolution == 'accept' && acceptanceRecordsNoLoan;
+    await resolveGate?.future;
+    if (resolveError != null) throw resolveError!;
+    return _borrowRequest(
+      status: resolution == 'accept' ? 'accepted' : 'rejected',
+      loanNotRecorded: noLoan,
+    );
+  }
+
   @override
   Future<int> hubDirectorySyncCatalogEncrypted() async {
     catalogPushes++;
@@ -302,6 +356,26 @@ class _MockApiService extends ApiService {
     );
   }
 }
+
+frb.FrbHubBorrowRequest _borrowRequest({
+  String status = 'accepted',
+  bool loanNotRecorded = false,
+  bool loanJustRecorded = false,
+}) => frb.FrbHubBorrowRequest(
+  id: 1,
+  requesterNodeId: 'node-1',
+  lenderNodeId: 'lender-1',
+  isbn: '9782070360024',
+  bookTitle: 'A book',
+  status: status,
+  createdAt: '2026-12-11T10:00:00+00:00',
+  sealed: true,
+  unreadable: false,
+  loanNotRecorded: loanNotRecorded,
+  loanJustRecorded: loanJustRecorded,
+);
+
+const _nudge = frb.FrbNudgeEvent(mailboxId: 'mbx-old', source: 'websocket');
 
 const _registered = frb.FrbDirectoryConfig(
   nodeId: 'node-1',
@@ -687,6 +761,188 @@ void main() {
       isFalse,
       reason: 'not knowing must not leave the gate open',
     );
+  });
+
+  // ADR-078 D4: the read of the outgoing borrow requests is what records an
+  // accepted loan on the requester's device. The app makes it on its own at
+  // start, on a nudge and on the return to the foreground, for a registered
+  // library that allowed the online services, and for no other.
+  group('the borrow requests this library sent', () {
+    final paired = [
+      {'id': 1, 'connection_status': 'accepted', 'library_uuid': 'peer-1'},
+    ];
+
+    test('are read once at start', () async {
+      final (provider, ffi, api) = _build(registeredBefore: true);
+      api.peers = paired;
+
+      await provider.initAndSyncCatalog();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(ffi.outgoingBorrowReads, 1);
+    });
+
+    test('are read on a nudge and on the return to the foreground', () async {
+      final (provider, ffi, api) = _build(registeredBefore: true);
+      api.peers = paired;
+      await provider.loadConfig();
+
+      await provider.handleNudgeForTest(_nudge);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(ffi.outgoingBorrowReads, 1, reason: 'nudge');
+
+      // What the app calls when it comes back to the foreground.
+      await provider.refreshOutgoingBorrowRequests();
+      expect(ffi.outgoingBorrowReads, 2, reason: 'foreground');
+    });
+
+    test('are not read for a library that is not registered', () async {
+      final (provider, ffi, api) = _build();
+      api.peers = paired;
+      await provider.loadConfig();
+
+      await provider.refreshOutgoingBorrowRequests();
+      await provider.handleNudgeForTest(_nudge);
+
+      expect(ffi.outgoingBorrowReads, 0);
+    });
+
+    test('are not read without the consent', () async {
+      // Registered silently by an earlier build, never used the network.
+      final (provider, ffi, _) = _build(registeredBefore: true);
+      await provider.loadConfig();
+
+      await provider.refreshOutgoingBorrowRequests();
+      await provider.initAndSyncCatalog();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(ffi.outgoingBorrowReads, 0);
+    });
+
+    test('a nudge sends nothing without the consent', () async {
+      final (provider, ffi, _) = _build(registeredBefore: true);
+      await provider.loadConfig();
+
+      await provider.handleNudgeForTest(_nudge);
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+
+      expect(ffi.outgoingBorrowReads, 0);
+    });
+
+    test('a read that fails keeps the list the screen shows', () async {
+      final (provider, ffi, api) = _build(registeredBefore: true);
+      api.peers = paired;
+      await provider.loadConfig();
+      ffi.outgoingBorrowRequests = [_borrowRequest()];
+      await provider.refreshOutgoingBorrowRequests();
+      expect(provider.outgoingHubRequests, hasLength(1));
+
+      ffi.outgoingBorrowError = StateError('network not back yet');
+      await provider.refreshOutgoingBorrowRequests();
+
+      expect(provider.outgoingHubRequests, hasLength(1));
+    });
+
+    test('nudges that arrive while a read runs share it', () async {
+      final (provider, ffi, api) = _build(registeredBefore: true);
+      api.peers = paired;
+      await provider.loadConfig();
+      ffi.outgoingBorrowGate = Completer<void>();
+
+      final first = provider.refreshOutgoingBorrowRequests();
+      final second = provider.refreshOutgoingBorrowRequests();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      ffi.outgoingBorrowGate!.complete();
+      await Future.wait([first, second]);
+      expect(ffi.outgoingBorrowReads, 1);
+
+      // Once it ended, the next call reads again.
+      await provider.refreshOutgoingBorrowRequests();
+      expect(ffi.outgoingBorrowReads, 2);
+    });
+
+    test('tell the app when a read recorded a loan, and only then', () async {
+      final (provider, ffi, api) = _build(registeredBefore: true);
+      api.peers = paired;
+      await provider.loadConfig();
+      var recorded = 0;
+      provider.onLoanRecorded = () => recorded++;
+
+      ffi.outgoingBorrowRequests = [_borrowRequest(loanNotRecorded: true)];
+      await provider.refreshOutgoingBorrowRequests();
+      expect(recorded, 0);
+
+      ffi.outgoingBorrowRequests = [_borrowRequest(loanJustRecorded: true)];
+      await provider.readOutgoingHubRequests();
+      expect(recorded, 1);
+      expect(provider.outgoingHubRequests.single.loanJustRecorded, isTrue);
+    });
+  });
+
+  // ADR-078 D2, D3: the lender's acceptance.
+  group('accepting a borrow request received through the hub', () {
+    test('hands the core the translated names of the contact', () async {
+      final (provider, ffi, _) = _build(registeredBefore: true);
+      var recorded = 0;
+      provider.onLoanRecorded = () => recorded++;
+
+      final accepted = await provider.acceptHubBorrowRequest(
+        1,
+        unnamedLibraryLabel: 'Bibliothèque de l\'annuaire',
+        directorySuffixLabel: '(annuaire)',
+      );
+
+      expect(accepted, HubAcceptance.loanRecorded);
+      expect(ffi.resolveLabels, (
+        unnamed: 'Bibliothèque de l\'annuaire',
+        suffix: '(annuaire)',
+      ));
+      expect(recorded, 1, reason: 'the lent book shows at once');
+    });
+
+    test('says when the status changed without a loan', () async {
+      final (provider, ffi, _) = _build(registeredBefore: true);
+      ffi.acceptanceRecordsNoLoan = true;
+      var recorded = 0;
+      provider.onLoanRecorded = () => recorded++;
+
+      expect(
+        await provider.acceptHubBorrowRequest(1),
+        HubAcceptance.statusOnly,
+      );
+      expect(recorded, 0);
+
+      // A refusal never speaks of a loan.
+      expect(await provider.rejectHubBorrowRequest(1), isTrue);
+      expect(recorded, 0);
+    });
+
+    test('each acceptance gets its own outcome, whatever the order they '
+        'end in', () async {
+      final (provider, ffi, _) = _build(registeredBefore: true);
+      // The first request came in clear and its answer is slow; the second
+      // is sealed and ends first.
+      ffi.acceptanceRecordsNoLoan = true;
+      ffi.resolveGate = Completer<void>();
+      final clear = provider.acceptHubBorrowRequest(1);
+      await Future<void>.delayed(Duration.zero);
+      ffi.acceptanceRecordsNoLoan = false;
+      final gate = ffi.resolveGate!;
+      ffi.resolveGate = null;
+      final sealed = provider.acceptHubBorrowRequest(2);
+
+      expect(await sealed, HubAcceptance.loanRecorded);
+      gate.complete();
+      expect(await clear, HubAcceptance.statusOnly);
+    });
+
+    test('an acceptance the core refuses says it failed', () async {
+      final (provider, ffi, _) = _build(registeredBefore: true);
+      ffi.resolveError = Exception('borrow_no_available_copy');
+
+      expect(await provider.acceptHubBorrowRequest(1), HubAcceptance.failed);
+      expect(provider.actionError, contains('borrow_no_available_copy'));
+    });
   });
 
   group('an installation that uses the network', () {
