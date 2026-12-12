@@ -6879,7 +6879,7 @@ msgid "directory_requests_see_all"
 msgstr "Alle Anfragen anzeigen"
 
 msgid "directory_requires_approval_desc"
-msgstr "Neue Follower müssen genehmigt werden, bevor sie auf Ihre geteilten Bücher zugreifen können. Ihr Online-Katalog ist dann nur für sie verschlüsselt: Der Server kann ihn nicht lesen."
+msgstr "Neue Follower müssen genehmigt werden, bevor sie auf Ihre geteilten Bücher zugreifen können. Ihr Online-Katalog ist dann nur für sie verschlüsselt: Der Server liest ihn nicht."
 
 msgid "directory_requires_approval_short"
 msgstr "Genehmigung erforderlich"
@@ -7101,7 +7101,7 @@ msgid "coming_soon_chip"
 msgstr "Demnachst"
 
 msgid "hub_coming_soon_desc"
-msgstr "Erhalten Sie Folge- und Leihanfragen in Echtzeit und aktivieren Sie die Optionen zur Veröffentlichung Ihrer Bibliothek im öffentlichen Verzeichnis. Eine Kopie Ihrer geteilten Bücher wird für Ihre Kontakte auf dem Server abgelegt: verschlüsselt, außer wenn Ihre Bibliothek ohne erforderliche Genehmigung sichtbar ist. Ihre Coverfotos bleiben für den Server lesbar."
+msgstr "Erhalten Sie Folge- und Leihanfragen in Echtzeit und aktivieren Sie die Optionen zur Veröffentlichung Ihrer Bibliothek im öffentlichen Verzeichnis. Eine Kopie Ihrer geteilten Bücher und Ihre Coverfotos werden für Ihre Kontakte auf dem Server abgelegt: verschlüsselt, außer wenn Ihre Bibliothek ohne erforderliche Genehmigung sichtbar ist oder solange einer Ihrer Kontakte eine App-Version nutzt, die zu alt ist, um sie zu entschlüsseln."
 
 msgid "hub_coming_soon_toggle"
 msgstr "Online-Funktionen"
@@ -10748,7 +10748,7 @@ msgstr "Wozu dient das Bibliotheksverzeichnis?"
 
 #. Being listed in the directory, following a library, and how that differs from pairing.
 msgid "help_desc_directory"
-msgstr "Das Verzeichnis führt die Bibliotheken auf, die sich sichtbar gemacht haben. Aktivieren Sie „Meine Bibliothek für andere Bibliotheken sichtbar machen“ unter Einstellungen > Teilen und Netzwerk, um dort zu erscheinen. Sie können Ihre Zustimmung verlangen, bevor ein neuer Follower Ihre geteilten Bücher erreicht, und Ihre Stadt wird nur veröffentlicht, wenn Sie sie teilen möchten.\n\nUnter Netzwerk > Entdecken durchstöbern Sie die veröffentlichten Bibliotheken und folgen denen, die Ihnen gefallen: genug, um einen Katalog zu sehen und eine Ausleihe anzufragen.\n\nDie Kopplung ist etwas anderes: eine direkte verschlüsselte Verbindung zwischen zwei Geräten, Gerät für Gerät hergestellt.\n\nWas der Server behält: eine Kopie Ihrer geteilten Bücher (Titel, Autoren, ISBN), damit Ihre Kontakte sie auch bei ausgeschaltetem Gerät durchsehen können. Ist Ihre Bibliothek ohne erforderliche Genehmigung sichtbar, ist diese Kopie für den Server und für jeden lesbar. Andernfalls ist sie nur für Ihre Kontakte und genehmigten Follower verschlüsselt, und der Server kann sie nicht lesen, sofern alle eine aktuelle Version der App verwenden. Ihre Coverfotos bleiben in beiden Fällen für den Server lesbar."
+msgstr "Das Verzeichnis führt die Bibliotheken auf, die sich sichtbar gemacht haben. Aktivieren Sie „Meine Bibliothek für andere Bibliotheken sichtbar machen“ unter Einstellungen > Teilen und Netzwerk, um dort zu erscheinen. Sie können Ihre Zustimmung verlangen, bevor ein neuer Follower Ihre geteilten Bücher erreicht, und Ihre Stadt wird nur veröffentlicht, wenn Sie sie teilen möchten.\n\nUnter Netzwerk > Entdecken durchstöbern Sie die veröffentlichten Bibliotheken und folgen denen, die Ihnen gefallen: genug, um einen Katalog zu sehen und eine Ausleihe anzufragen.\n\nDie Kopplung ist etwas anderes: eine direkte verschlüsselte Verbindung zwischen zwei Geräten, Gerät für Gerät hergestellt.\n\nWas der Server behält: eine Kopie Ihrer geteilten Bücher (Titel, Autoren, ISBN) und Ihre Coverfotos, damit Ihre Kontakte sie auch bei ausgeschaltetem Gerät ansehen können. Ist Ihre Bibliothek ohne erforderliche Genehmigung sichtbar, sind sie für den Server und für jeden lesbar. Andernfalls sind sie nur für Ihre Kontakte und genehmigten Follower verschlüsselt, und der Server liest sie nicht, außer solange einer Ihrer Kontakte eine App-Version nutzt, die zu alt ist, um sie zu entschlüsseln."
 
 #. Help screen quick action: opens the online guides in the browser
 msgid "help_online_docs"
@@ -12788,7 +12788,7 @@ msgstr "die Liste Ihrer geteilten Bücher, lesbar für den Server und für alle,
 
 #. Online registration - cover photos
 msgid "online_reg_item_covers"
-msgstr "die Coverfotos, die Sie aufgenommen haben, damit Ihre Kontakte sie auch weit weg von Ihrem Zuhause sehen (für den Server lesbar)"
+msgstr "die Coverfotos, die Sie aufgenommen haben, damit Ihre Kontakte sie auch weit weg von Ihrem Zuhause sehen"
 
 #. Online registration - library name, count, location
 msgid "online_reg_item_library"
@@ -12816,7 +12816,7 @@ msgstr "Ihre geteilten Bücher"
 
 #. Online registration details - shared books body
 msgid "online_reg_d_books_body"
-msgstr "Das sind die Bücher, die Sie besitzen und nicht als privat markiert haben. Die Kopie dieser Liste ist für Ihre Kontakte verschlüsselt, außer wenn Ihre Bibliothek im Verzeichnis ohne erforderliche Genehmigung sichtbar ist oder solange einer Ihrer Follower eine App-Version nutzt, die zu alt ist, um sie zu entschlüsseln. Coverfotos bleiben für den Server lesbar."
+msgstr "Das sind die Bücher, die Sie besitzen und nicht als privat markiert haben. Die Kopie dieser Liste und Ihre Coverfotos sind für Ihre Kontakte verschlüsselt, außer wenn Ihre Bibliothek im Verzeichnis ohne erforderliche Genehmigung sichtbar ist oder solange einer Ihrer Kontakte eine App-Version nutzt, die zu alt ist, um sie zu entschlüsseln."
 
 #. Online registration details - device identifier title
 msgid "online_reg_d_device_id_title"

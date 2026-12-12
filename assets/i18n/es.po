@@ -6879,7 +6879,7 @@ msgid "directory_requests_see_all"
 msgstr "Ver todas las solicitudes"
 
 msgid "directory_requires_approval_desc"
-msgstr "Los nuevos seguidores necesitan tu aprobacion antes de acceder a tus libros compartidos. Tu catálogo en línea queda entonces cifrado solo para ellos: el servidor no puede leerlo."
+msgstr "Los nuevos seguidores necesitan tu aprobacion antes de acceder a tus libros compartidos. Tu catálogo en línea queda entonces cifrado solo para ellos: el servidor no lo lee."
 
 msgid "directory_requires_approval_short"
 msgstr "Aprobacion requerida"
@@ -7101,7 +7101,7 @@ msgid "coming_soon_chip"
 msgstr "Proximamente"
 
 msgid "hub_coming_soon_desc"
-msgstr "Recibe solicitudes de seguimiento y de prestamo en tiempo real, y desbloquea las opciones para publicar tu biblioteca en el directorio publico. Una copia de tus libros compartidos se guarda en el servidor para tus contactos: cifrada, salvo si tu biblioteca es visible sin aprobación requerida. Tus fotos de portada siguen siendo legibles para el servidor."
+msgstr "Recibe solicitudes de seguimiento y de prestamo en tiempo real, y desbloquea las opciones para publicar tu biblioteca en el directorio publico. Una copia de tus libros compartidos y tus fotos de portada se guardan en el servidor para tus contactos: cifradas, salvo si tu biblioteca es visible sin aprobación requerida, o mientras uno de tus contactos use una versión de la aplicación demasiado antigua para descifrarlas."
 
 msgid "hub_coming_soon_toggle"
 msgstr "Funciones en línea"
@@ -10748,7 +10748,7 @@ msgstr "¿Para qué sirve el directorio de bibliotecas?"
 
 #. Being listed in the directory, following a library, and how that differs from pairing.
 msgid "help_desc_directory"
-msgstr "El directorio reúne las bibliotecas que han elegido ser visibles. Activa «Hacer visible mi biblioteca para otras bibliotecas» en Configuración > Compartir y red para figurar en él. Puedes exigir tu aprobación antes de que un nuevo seguidor acceda a tus libros compartidos, y tu ciudad solo se publica si eliges compartirla.\n\nEn Red > Explorar recorres las bibliotecas publicadas y sigues las que te interesan: basta para consultar un catálogo y pedir un préstamo.\n\nEl emparejamiento es otra cosa: un enlace cifrado directo entre dos dispositivos, que se rehace dispositivo por dispositivo.\n\nLo que conserva el servidor: una copia de tus libros compartidos (títulos, autores, ISBN), para que tus contactos la consulten incluso con tu dispositivo apagado. Si tu biblioteca es visible sin aprobación requerida, esa copia es legible para el servidor y para cualquiera. Si no, está cifrada solo para tus contactos y seguidores aprobados, y el servidor no puede leerla, siempre que todos usen una versión reciente de la aplicación. Tus fotos de portada siguen siendo legibles para el servidor en ambos casos."
+msgstr "El directorio reúne las bibliotecas que han elegido ser visibles. Activa «Hacer visible mi biblioteca para otras bibliotecas» en Configuración > Compartir y red para figurar en él. Puedes exigir tu aprobación antes de que un nuevo seguidor acceda a tus libros compartidos, y tu ciudad solo se publica si eliges compartirla.\n\nEn Red > Explorar recorres las bibliotecas publicadas y sigues las que te interesan: basta para consultar un catálogo y pedir un préstamo.\n\nEl emparejamiento es otra cosa: un enlace cifrado directo entre dos dispositivos, que se rehace dispositivo por dispositivo.\n\nLo que conserva el servidor: una copia de tus libros compartidos (títulos, autores, ISBN) y tus fotos de portada, para que tus contactos las consulten incluso con tu dispositivo apagado. Si tu biblioteca es visible sin aprobación requerida, son legibles para el servidor y para cualquiera. Si no, están cifradas solo para tus contactos y seguidores aprobados, y el servidor no las lee, salvo mientras uno de tus contactos use una versión de la aplicación demasiado antigua para descifrarlas."
 
 #. Help screen quick action: opens the online guides in the browser
 msgid "help_online_docs"
@@ -12788,7 +12788,7 @@ msgstr "la lista de tus libros compartidos, legible por el servidor y por todos,
 
 #. Online registration - cover photos
 msgid "online_reg_item_covers"
-msgstr "las fotos de portada que has tomado, para que tus contactos las vean incluso lejos de tu casa (legibles por el servidor)"
+msgstr "las fotos de portada que has tomado, para que tus contactos las vean incluso lejos de tu casa"
 
 #. Online registration - library name, count, location
 msgid "online_reg_item_library"
@@ -12816,7 +12816,7 @@ msgstr "Tus libros compartidos"
 
 #. Online registration details - shared books body
 msgid "online_reg_d_books_body"
-msgstr "Son los libros que posees y que no has marcado como privados. La copia de esta lista está cifrada para tus contactos, salvo si tu biblioteca es visible en el directorio sin aprobación requerida, o mientras uno de tus seguidores use una versión de la aplicación demasiado antigua para descifrarla. Las fotos de portada siguen siendo legibles por el servidor."
+msgstr "Son los libros que posees y que no has marcado como privados. La copia de esta lista y tus fotos de portada están cifradas para tus contactos, salvo si tu biblioteca es visible en el directorio sin aprobación requerida, o mientras uno de tus contactos use una versión de la aplicación demasiado antigua para descifrarlas."
 
 #. Online registration details - device identifier title
 msgid "online_reg_d_device_id_title"

@@ -5389,7 +5389,7 @@ msgstr "Online features"
 
 #. Hub - Online features master toggle (subtitle)
 msgid "hub_coming_soon_desc"
-msgstr "Receive follow and loan requests in real time, and unlock options to publish your library in the public directory. A copy of your shared books is kept on the server for your contacts: encrypted, unless your library is visible without approval required. Your cover photos stay readable by the server."
+msgstr "Receive follow and loan requests in real time, and unlock options to publish your library in the public directory. A copy of your shared books and your cover photos are kept on the server for your contacts: encrypted, unless your library is visible without approval required, or as long as one of your contacts uses a version of the app too old to decrypt them."
 
 #. Generic coming soon chip
 msgid "coming_soon_chip"
@@ -8469,7 +8469,7 @@ msgid "directory_requires_approval_title"
 msgstr "Require approval for followers"
 
 msgid "directory_requires_approval_desc"
-msgstr "New followers need your approval before accessing your shared books. Your online catalogue is then encrypted for them alone: the server cannot read it."
+msgstr "New followers need your approval before accessing your shared books. Your online catalogue is then encrypted for them alone: the server does not read it."
 
 msgid "directory_requires_approval_short"
 msgstr "Approval required"
@@ -10927,7 +10927,7 @@ msgstr "What is the library directory for?"
 
 #. Being listed in the directory, following a library, and how that differs from pairing.
 msgid "help_desc_directory"
-msgstr "The directory lists the libraries that chose to be visible. Turn on “Make my library visible to other libraries” in Settings > Sharing and network to appear there. You can require your approval before a new follower reaches your shared books, and your city is only published if you choose to share it.\n\nIn Network > Explore you browse the published libraries and follow the ones you like: enough to see a catalogue and ask for a loan.\n\nPairing is something else: a direct encrypted link between two devices, made device by device.\n\nWhat the server keeps: a copy of your shared books (titles, authors, ISBNs), so your contacts can browse it even while your device is off. If your library is visible without approval required, that copy is readable by the server and by anyone. Otherwise it is encrypted for your contacts and approved followers only, and the server cannot read it, as long as they all run a recent version of the app. Your cover photos stay readable by the server in both cases."
+msgstr "The directory lists the libraries that chose to be visible. Turn on “Make my library visible to other libraries” in Settings > Sharing and network to appear there. You can require your approval before a new follower reaches your shared books, and your city is only published if you choose to share it.\n\nIn Network > Explore you browse the published libraries and follow the ones you like: enough to see a catalogue and ask for a loan.\n\nPairing is something else: a direct encrypted link between two devices, made device by device.\n\nWhat the server keeps: a copy of your shared books (titles, authors, ISBNs) and your cover photos, so your contacts can browse them even while your device is off. If your library is visible without approval required, they are readable by the server and by anyone. Otherwise they are encrypted for your contacts and approved followers only, and the server does not read them, unless one of your contacts uses a version of the app too old to decrypt them."
 
 #. Help screen quick action: opens the online guides in the browser
 msgid "help_online_docs"
@@ -12941,7 +12941,7 @@ msgstr "the list of your shared books, readable by the server and by everyone, s
 
 #. Online registration - cover photos
 msgid "online_reg_item_covers"
-msgstr "the cover photos you took, so your contacts can see them even far from your home (readable by the server)"
+msgstr "the cover photos you took, so your contacts can see them even far from your home"
 
 #. Online registration - library name, count, location
 msgid "online_reg_item_library"
@@ -12969,7 +12969,7 @@ msgstr "Your shared books"
 
 #. Online registration details - shared books body
 msgid "online_reg_d_books_body"
-msgstr "These are the books you own and have not marked as private. The copy of this list is encrypted for your contacts, unless your library is visible in the directory without approval required, or as long as one of your followers uses a version of the app too old to decrypt it. Cover photos stay readable by the server."
+msgstr "These are the books you own and have not marked as private. The copy of this list and your cover photos are encrypted for your contacts, unless your library is visible in the directory without approval required, or as long as one of your contacts uses a version of the app too old to decrypt them."
 
 #. Online registration details - device identifier title
 msgid "online_reg_d_device_id_title"

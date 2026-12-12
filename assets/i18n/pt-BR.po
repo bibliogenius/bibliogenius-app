@@ -6239,7 +6239,7 @@ msgstr "Recursos online"
 
 #. Hub - Online features master toggle (subtitle)
 msgid "hub_coming_soon_desc"
-msgstr "Receba solicitações de seguir e de empréstimo em tempo real e desbloqueie opções para publicar sua biblioteca no diretório público. Uma cópia dos seus livros compartilhados fica no servidor para seus contatos: criptografada, salvo se sua biblioteca estiver visível sem aprovação exigida. Suas fotos de capa continuam legíveis para o servidor."
+msgstr "Receba solicitações de seguir e de empréstimo em tempo real e desbloqueie opções para publicar sua biblioteca no diretório público. Uma cópia dos seus livros compartilhados e suas fotos de capa ficam no servidor para seus contatos: criptografadas, salvo se sua biblioteca estiver visível sem aprovação exigida, ou enquanto um dos seus contatos usar uma versão do aplicativo antiga demais para descriptografá-las."
 
 #. Generic coming soon chip
 msgid "coming_soon_chip"
@@ -9822,7 +9822,7 @@ msgid "directory_requires_approval_title"
 msgstr "Exigir aprovação para seguidores"
 
 msgid "directory_requires_approval_desc"
-msgstr "Novos seguidores precisam da sua aprovação antes de acessar seus livros compartilhados. Seu catálogo online fica então criptografado só para eles: o servidor não consegue lê-lo."
+msgstr "Novos seguidores precisam da sua aprovação antes de acessar seus livros compartilhados. Seu catálogo online fica então criptografado só para eles: o servidor não o lê."
 
 msgid "directory_requires_approval_short"
 msgstr "Aprovação necessária"
@@ -10890,7 +10890,7 @@ msgstr "Para que serve o diretório de bibliotecas?"
 
 #. Being listed in the directory, following a library, and how that differs from pairing.
 msgid "help_desc_directory"
-msgstr "O diretório reúne as bibliotecas que escolheram ficar visíveis. Ative “Tornar minha biblioteca visível para outras bibliotecas” em Configurações > Compartilhamento e rede para aparecer nele. Você pode exigir sua aprovação antes que um novo seguidor alcance seus livros compartilhados, e sua cidade só é publicada se você escolher compartilhá-la.\n\nEm Rede > Explorar você percorre as bibliotecas publicadas e segue as que quiser: basta para ver um catálogo e pedir um empréstimo.\n\nO pareamento é outra coisa: um vínculo criptografado direto entre dois dispositivos, feito dispositivo por dispositivo.\n\nO que o servidor guarda: uma cópia dos seus livros compartilhados (títulos, autores, ISBN), para que seus contatos a consultem mesmo com seu dispositivo desligado. Se sua biblioteca está visível sem aprovação exigida, essa cópia é legível para o servidor e para qualquer pessoa. Caso contrário, ela é criptografada só para seus contatos e seguidores aprovados, e o servidor não consegue lê-la, desde que todos usem uma versão recente do aplicativo. Suas fotos de capa continuam legíveis para o servidor nos dois casos."
+msgstr "O diretório reúne as bibliotecas que escolheram ficar visíveis. Ative “Tornar minha biblioteca visível para outras bibliotecas” em Configurações > Compartilhamento e rede para aparecer nele. Você pode exigir sua aprovação antes que um novo seguidor alcance seus livros compartilhados, e sua cidade só é publicada se você escolher compartilhá-la.\n\nEm Rede > Explorar você percorre as bibliotecas publicadas e segue as que quiser: basta para ver um catálogo e pedir um empréstimo.\n\nO pareamento é outra coisa: um vínculo criptografado direto entre dois dispositivos, feito dispositivo por dispositivo.\n\nO que o servidor guarda: uma cópia dos seus livros compartilhados (títulos, autores, ISBN) e suas fotos de capa, para que seus contatos as consultem mesmo com seu dispositivo desligado. Se sua biblioteca está visível sem aprovação exigida, elas são legíveis para o servidor e para qualquer pessoa. Caso contrário, são criptografadas só para seus contatos e seguidores aprovados, e o servidor não as lê, salvo enquanto um dos seus contatos usar uma versão do aplicativo antiga demais para descriptografá-las."
 
 #. Help screen quick action: opens the online guides in the browser
 msgid "help_online_docs"
@@ -12930,7 +12930,7 @@ msgstr "a lista dos seus livros compartilhados, legível pelo servidor e por tod
 
 #. Online registration - cover photos
 msgid "online_reg_item_covers"
-msgstr "as fotos de capa que você tirou, para que seus contatos as vejam mesmo longe da sua casa (legíveis pelo servidor)"
+msgstr "as fotos de capa que você tirou, para que seus contatos as vejam mesmo longe da sua casa"
 
 #. Online registration - library name, count, location
 msgid "online_reg_item_library"
@@ -12958,7 +12958,7 @@ msgstr "Seus livros compartilhados"
 
 #. Online registration details - shared books body
 msgid "online_reg_d_books_body"
-msgstr "São os livros que você possui e que não marcou como privados. A cópia dessa lista é criptografada para seus contatos, salvo se sua biblioteca estiver visível no diretório sem aprovação exigida, ou enquanto um dos seus seguidores usar uma versão do aplicativo antiga demais para descriptografá-la. As fotos de capa continuam legíveis pelo servidor."
+msgstr "São os livros que você possui e que não marcou como privados. A cópia dessa lista e suas fotos de capa são criptografadas para seus contatos, salvo se sua biblioteca estiver visível no diretório sem aprovação exigida, ou enquanto um dos seus contatos usar uma versão do aplicativo antiga demais para descriptografá-las."
 
 #. Online registration details - device identifier title
 msgid "online_reg_d_device_id_title"

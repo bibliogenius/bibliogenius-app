@@ -6730,7 +6730,7 @@ msgstr "Çevrimiçi özellikler"
 
 #. Hub - Online features master toggle (subtitle)
 msgid "hub_coming_soon_desc"
-msgstr "Takip ve ödünç taleplerini gerçek zamanlı alın ve kütüphanenizi herkese açık dizinde yayımlama seçeneklerinin kilidini açın. Paylaştığınız kitapların bir kopyası kişileriniz için sunucuda tutulur: kütüphaneniz onay gerekmeden görünür olmadıkça şifrelidir. Kapak fotoğraflarınız sunucu tarafından okunabilir kalır."
+msgstr "Takip ve ödünç taleplerini gerçek zamanlı alın ve kütüphanenizi herkese açık dizinde yayımlama seçeneklerinin kilidini açın. Paylaştığınız kitapların bir kopyası ve kapak fotoğraflarınız kişileriniz için sunucuda tutulur: kütüphaneniz onay gerekmeden görünür olmadıkça ve kişilerinizden biri bunları çözemeyecek kadar eski bir uygulama sürümü kullanmadıkça şifrelidir."
 
 #. Generic coming soon chip
 msgid "coming_soon_chip"
@@ -8477,7 +8477,7 @@ msgid "directory_requires_approval_title"
 msgstr "Takipçiler için onay iste"
 
 msgid "directory_requires_approval_desc"
-msgstr "Yeni takipçiler paylaştığınız kitaplara erişmeden önce onayınıza ihtiyaç duyar. Çevrimiçi kataloğunuz o zaman yalnızca onlar için şifrelenir: sunucu onu okuyamaz."
+msgstr "Yeni takipçiler paylaştığınız kitaplara erişmeden önce onayınıza ihtiyaç duyar. Çevrimiçi kataloğunuz o zaman yalnızca onlar için şifrelenir: sunucu onu okumaz."
 
 msgid "directory_requires_approval_short"
 msgstr "Onay gerekli"
@@ -10885,7 +10885,7 @@ msgstr "Kitaplık dizini ne işe yarar?"
 
 #. Being listed in the directory, following a library, and how that differs from pairing.
 msgid "help_desc_directory"
-msgstr "Dizin, görünür olmayı seçen kitaplıkları listeler. Dizinde yer almak için Ayarlar > Paylaşım ve ağ bölümünden “Kitaplığımı diğer kitaplıklara görünür yap” seçeneğini açın. Yeni bir takipçinin paylaştığınız kitaplara ulaşmadan önce onayınızı gerektirebilirsiniz ve şehriniz yalnızca paylaşmayı seçerseniz yayımlanır.\n\nAğ > Keşfet bölümünde yayımlanmış kitaplıkları gezer, beğendiklerinizi takip edersiniz: bir kataloğu görmeye ve ödünç istemeye yeter.\n\nEşleştirme başka bir şeydir: iki cihaz arasında doğrudan şifreli bir bağ, cihaz cihaz kurulur.\n\nSunucunun tuttuğu şey: paylaştığınız kitapların bir kopyası (başlıklar, yazarlar, ISBN), böylece kişileriniz cihazınız kapalıyken bile ona göz atabilir. Kitaplığınız onay gerekmeden görünürse bu kopya sunucu ve herkes tarafından okunabilir. Aksi halde yalnızca kişileriniz ve onaylı takipçileriniz için şifrelenir ve hepsi uygulamanın güncel bir sürümünü kullandığı sürece sunucu onu okuyamaz. Kapak fotoğraflarınız her iki durumda da sunucu tarafından okunabilir kalır."
+msgstr "Dizin, görünür olmayı seçen kitaplıkları listeler. Dizinde yer almak için Ayarlar > Paylaşım ve ağ bölümünden “Kitaplığımı diğer kitaplıklara görünür yap” seçeneğini açın. Yeni bir takipçinin paylaştığınız kitaplara ulaşmadan önce onayınızı gerektirebilirsiniz ve şehriniz yalnızca paylaşmayı seçerseniz yayımlanır.\n\nAğ > Keşfet bölümünde yayımlanmış kitaplıkları gezer, beğendiklerinizi takip edersiniz: bir kataloğu görmeye ve ödünç istemeye yeter.\n\nEşleştirme başka bir şeydir: iki cihaz arasında doğrudan şifreli bir bağ, cihaz cihaz kurulur.\n\nSunucunun tuttuğu şey: paylaştığınız kitapların bir kopyası (başlıklar, yazarlar, ISBN) ve kapak fotoğraflarınız, böylece kişileriniz cihazınız kapalıyken bile bunlara göz atabilir. Kitaplığınız onay gerekmeden görünürse bunlar sunucu ve herkes tarafından okunabilir. Aksi halde yalnızca kişileriniz ve onaylı takipçileriniz için şifrelenir ve sunucu bunları okumaz; kişilerinizden biri bunları çözemeyecek kadar eski bir uygulama sürümü kullandığı sürece bu geçerli değildir."
 
 #. Help screen quick action: opens the online guides in the browser
 msgid "help_online_docs"
@@ -12925,7 +12925,7 @@ msgstr "paylaştığınız kitapların listesi; onay gerekmeden yayımladığın
 
 #. Online registration - cover photos
 msgid "online_reg_item_covers"
-msgstr "çektiğiniz kapak fotoğrafları; kişileriniz evinizden uzaktayken de görebilsin diye (sunucu tarafından okunabilir)"
+msgstr "çektiğiniz kapak fotoğrafları; kişileriniz evinizden uzaktayken de görebilsin diye"
 
 #. Online registration - library name, count, location
 msgid "online_reg_item_library"
@@ -12953,7 +12953,7 @@ msgstr "Paylaştığınız kitaplar"
 
 #. Online registration details - shared books body
 msgid "online_reg_d_books_body"
-msgstr "Sahip olduğunuz ve özel olarak işaretlemediğiniz kitaplardır. Bu listenin kopyası kişileriniz için şifrelenir; ancak kütüphaneniz dizinde onay gerekmeden görünüyorsa veya takipçilerinizden biri listeyi çözemeyecek kadar eski bir uygulama sürümü kullandığı sürece şifrelenmez. Kapak fotoğrafları sunucu tarafından okunabilir kalır."
+msgstr "Sahip olduğunuz ve özel olarak işaretlemediğiniz kitaplardır. Bu listenin kopyası ve kapak fotoğraflarınız kişileriniz için şifrelenir; ancak kütüphaneniz dizinde onay gerekmeden görünüyorsa veya kişilerinizden biri bunları çözemeyecek kadar eski bir uygulama sürümü kullandığı sürece şifrelenmez."
 
 #. Online registration details - device identifier title
 msgid "online_reg_d_device_id_title"
