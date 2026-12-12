@@ -6183,7 +6183,7 @@ msgstr "Conteúdo indisponível"
 
 #. Hub Borrow - Too many pending requests toward one library
 msgid "hub_borrow_pending_limit"
-msgstr "Há muitos pedidos aguardando resposta desta biblioteca."
+msgstr "Há muitas solicitações aguardando resposta desta biblioteca."
 
 #. Hub Borrow - Follow required
 msgid "hub_borrow_no_follow"
@@ -7314,6 +7314,10 @@ msgstr "Status"
 #. ACCEPTED
 msgid "status_accepted"
 msgstr "ACEITO"
+
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "CANCELADO"
 
 #. Active
 msgid "status_active"

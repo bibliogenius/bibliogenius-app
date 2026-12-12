@@ -6465,6 +6465,10 @@ msgstr "Status"
 msgid "status_accepted"
 msgstr "ACCEPTED"
 
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "CANCELLED"
+
 #. Active
 msgid "status_active"
 msgstr "Active"

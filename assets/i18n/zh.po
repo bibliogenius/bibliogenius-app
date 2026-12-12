@@ -4969,6 +4969,10 @@ msgstr "状态"
 msgid "status_accepted"
 msgstr "已接受"
 
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "已取消"
+
 #. Active
 msgid "status_active"
 msgstr "活跃"

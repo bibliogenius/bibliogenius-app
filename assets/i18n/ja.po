@@ -4969,6 +4969,10 @@ msgstr "ステータス"
 msgid "status_accepted"
 msgstr "承認済み"
 
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "キャンセル済み"
+
 #. Active
 msgid "status_active"
 msgstr "アクティブ"

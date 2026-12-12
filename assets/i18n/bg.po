@@ -5252,6 +5252,10 @@ msgstr "Статус"
 msgid "status_accepted"
 msgstr "ПРИЕТО"
 
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "ОТМЕНЕНО"
+
 #. Active
 msgid "status_active"
 msgstr "Активен"

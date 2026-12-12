@@ -5304,6 +5304,10 @@ msgstr "Durum"
 msgid "status_accepted"
 msgstr "KABUL EDİLDİ"
 
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "İPTAL EDİLDİ"
+
 #. Active
 msgid "status_active"
 msgstr "Aktif"

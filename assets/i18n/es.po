@@ -5676,6 +5676,10 @@ msgstr "Estado"
 msgid "status_accepted"
 msgstr "ACEPTADO"
 
+#. CANCELLED
+msgid "status_cancelled"
+msgstr "CANCELADO"
+
 #. Active
 msgid "status_active"
 msgstr "Activo"
