@@ -1765,9 +1765,16 @@ class FfiService {
   /// Same push as [hubDirectorySyncCatalog], as a ciphertext under this
   /// library's catalog key (ADR-072). The caller decides when every reader
   /// can open it. Returns the number of entries pushed, or -1 on error.
-  Future<int> hubDirectorySyncCatalogEncrypted() async {
+  ///
+  /// [encryptCovers] sends the cover photos encrypted too (ADR-077), which
+  /// the caller decides on its readers and paired peers (D5).
+  Future<int> hubDirectorySyncCatalogEncrypted({
+    required bool encryptCovers,
+  }) async {
     try {
-      final count = await frb.hubDirectorySyncCatalogEncrypted();
+      final count = await frb.hubDirectorySyncCatalogEncrypted(
+        encryptCovers: encryptCovers,
+      );
       lastCatalogSyncError = null;
       return count;
     } catch (e) {

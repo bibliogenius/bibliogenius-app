@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../widgets/cached_book_cover.dart';
 import 'package:intl/intl.dart';
@@ -826,29 +825,27 @@ class _LoansScreenState extends State<LoansScreen>
                     width: 52,
                     height: 72,
                     child: cover != null
-                        ? Semantics(
-                            image: true,
-                            label: loan.bookTitle,
-                            child: CachedNetworkImage(
-                              imageUrl: cover,
-                              fit: BoxFit.cover,
-                              placeholder: (_, __) => Container(
-                                color:
-                                    theme.colorScheme.surfaceContainerHighest,
-                                child: Icon(
-                                  Icons.menu_book,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  size: 24,
-                                ),
+                        // Through the cover widget: a borrowed book
+                        // carries the lender's hub cover address, which
+                        // may be encrypted (ADR-077).
+                        ? CachedBookCover(
+                            imageUrl: cover,
+                            fit: BoxFit.cover,
+                            semanticLabel: loan.bookTitle,
+                            placeholder: Container(
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              child: Icon(
+                                Icons.menu_book,
+                                color: theme.colorScheme.onSurfaceVariant,
+                                size: 24,
                               ),
-                              errorWidget: (_, __, ___) => Container(
-                                color:
-                                    theme.colorScheme.surfaceContainerHighest,
-                                child: Icon(
-                                  Icons.menu_book,
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                  size: 24,
-                                ),
+                            ),
+                            errorWidget: Container(
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              child: Icon(
+                                Icons.menu_book,
+                                color: theme.colorScheme.onSurfaceVariant,
+                                size: 24,
                               ),
                             ),
                           )
@@ -1293,27 +1290,25 @@ class _LoansScreenState extends State<LoansScreen>
                   width: 52,
                   height: 72,
                   child: cover != null && cover.isNotEmpty
-                      ? Semantics(
-                          image: true,
-                          label: '$title',
-                          child: CachedNetworkImage(
-                            imageUrl: cover,
-                            fit: BoxFit.cover,
-                            placeholder: (_, __) => Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: Icon(
-                                Icons.menu_book,
-                                color: theme.colorScheme.onSurfaceVariant,
-                                size: 24,
-                              ),
+                      // Through the cover widget, as for a loan above.
+                      ? CachedBookCover(
+                          imageUrl: cover,
+                          fit: BoxFit.cover,
+                          semanticLabel: '$title',
+                          placeholder: Container(
+                            color: theme.colorScheme.surfaceContainerHighest,
+                            child: Icon(
+                              Icons.menu_book,
+                              color: theme.colorScheme.onSurfaceVariant,
+                              size: 24,
                             ),
-                            errorWidget: (_, __, ___) => Container(
-                              color: theme.colorScheme.surfaceContainerHighest,
-                              child: Icon(
-                                Icons.menu_book,
-                                color: theme.colorScheme.onSurfaceVariant,
-                                size: 24,
-                              ),
+                          ),
+                          errorWidget: Container(
+                            color: theme.colorScheme.surfaceContainerHighest,
+                            child: Icon(
+                              Icons.menu_book,
+                              color: theme.colorScheme.onSurfaceVariant,
+                              size: 24,
                             ),
                           ),
                         )

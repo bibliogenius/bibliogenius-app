@@ -4019,12 +4019,12 @@ class HubDirectoryProvider extends ChangeNotifier {
     // the user chooses the online services.
     if (!await onlineServicesAllowed()) return -1;
     try {
-      var mode = await _decideCatalogPushMode();
+      var mode = await _decideCatalogPush();
       if (mode == null &&
           await _registerAgainAfterRefusal(_followersReadError)) {
         // The followers could not be read because the hub no longer knows
         // this library's token: registered again, they can.
-        mode = await _decideCatalogPushMode();
+        mode = await _decideCatalogPush();
       }
       if (mode == null) {
         // Readers the owner cannot see: neither a clear push, which would
@@ -4040,23 +4040,27 @@ class HubDirectoryProvider extends ChangeNotifier {
       // holds the ciphertext, all on the Rust side (D3, D4); a failed
       // hand-out comes back as an error and keeps the catalog dirty, so the
       // next sync contacts the hub and wraps again.
-      Future<int> push(CatalogPushMode mode) =>
-          mode == CatalogPushMode.encrypted
-          ? _ffi.hubDirectorySyncCatalogEncrypted()
+      // Its cover photos go out encrypted only when the decision says every
+      // holder of their addresses can open them (ADR-077 D5).
+      Future<int> push(CatalogPush push) =>
+          push.mode == CatalogPushMode.encrypted
+          ? _ffi.hubDirectorySyncCatalogEncrypted(
+              encryptCovers: push.encryptsCovers,
+            )
           : _ffi.hubDirectorySyncCatalog();
       var pushed = decided;
       var count = await push(pushed);
       if (count < 0 &&
           await _registerAgainAfterRefusal(_ffi.lastCatalogSyncError)) {
         // Decided again rather than replayed: the profile is a new one.
-        final again = await _decideCatalogPushMode();
+        final again = await _decideCatalogPush();
         if (again == null) return -1;
         pushed = again;
         count = await push(pushed);
       }
       if (count >= 0) {
         _catalogDirty = false;
-        _lastCatalogPushMode = pushed;
+        _lastCatalogPushMode = pushed.mode;
         await _recordCatalogPush();
       }
       debugPrint(
@@ -4086,22 +4090,59 @@ class HubDirectoryProvider extends ChangeNotifier {
     return _ensureSilentRegistration();
   }
 
-  /// Clear or encrypted for the next push. A public library needs no
-  /// followers list; any other reads it fresh. Null when it cannot be
-  /// read: the owner cannot see its readers, so nothing can be decided
-  /// and nothing is pushed.
-  Future<CatalogPushMode?> _decideCatalogPushMode() async {
+  /// What the next push sends: the catalog clear or encrypted, and under an
+  /// encrypted catalog its cover photos clear or encrypted (ADR-077 D5). A
+  /// public library needs no followers list; any other reads it fresh. Null
+  /// when it cannot be read: the owner cannot see its readers, so nothing
+  /// can be decided and nothing is pushed.
+  ///
+  /// The paired peers are read only for an encrypted catalog. When they
+  /// cannot be read, the covers stay clear: a peer this device cannot see
+  /// may run a build that does not open an encrypted cover.
+  Future<CatalogPush?> _decideCatalogPush() async {
     final config = _config;
     if (config == null) return null;
     if (config.isListed && !config.requiresApproval) {
-      return CatalogPushMode.clear;
+      return CatalogPush.clear;
     }
     if (!await loadFollowers()) return null;
-    return decideCatalogPushMode(
+    final mode = decideCatalogPushMode(
       isListed: config.isListed,
       requiresApproval: config.requiresApproval,
       followers: _followers,
     );
+    if (mode == CatalogPushMode.clear) return CatalogPush.clear;
+    final peers = await _peerLibraryUuids();
+    if (peers == null) return CatalogPush.encryptedWithClearCovers;
+    return decideCatalogPush(
+      isListed: config.isListed,
+      requiresApproval: config.requiresApproval,
+      followers: _followers,
+      peerLibraryUuids: peers,
+    );
+  }
+
+  /// The library uuid of every row of the local peers table, pending rows
+  /// included, null for a row that has none. Null when the table could not
+  /// be read, which must never pass for "no paired peer".
+  Future<List<String?>?> _peerLibraryUuids() async {
+    final api = _apiService;
+    if (api == null) return null;
+    try {
+      final data = (await api.getPeersStrict()).data;
+      final rows = data is Map ? data['data'] : null;
+      if (rows is! List) return null;
+      return [
+        for (final row in rows)
+          if (row is Map && row['library_uuid'] is String)
+            row['library_uuid'] as String
+          else
+            null,
+      ];
+    } catch (e) {
+      debugPrint('HubDirectoryProvider: paired peers unreadable: $e');
+      return null;
+    }
   }
 
   /// A registration succeeded on this installation: a later token restored

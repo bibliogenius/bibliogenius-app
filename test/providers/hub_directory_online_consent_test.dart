@@ -290,7 +290,9 @@ class _MockFfiService extends FfiService {
   }
 
   @override
-  Future<int> hubDirectorySyncCatalogEncrypted() async {
+  Future<int> hubDirectorySyncCatalogEncrypted({
+    required bool encryptCovers,
+  }) async {
     catalogPushes++;
     return 7;
   }

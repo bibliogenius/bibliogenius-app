@@ -221,4 +221,252 @@ void main() {
       );
     });
   });
+
+  // ADR-077 D5: the covers of an encrypted catalog are encrypted only when
+  // every follower and every paired peer runs a build that opens them.
+  group('decideCatalogPush', () {
+    const coverFloor = '1.6.0';
+    HubFollow coverReader(int id, {String version = '1.6.0+520'}) =>
+        _follower(id: id, version: version);
+
+    CatalogPush decide({
+      bool isListed = false,
+      bool requiresApproval = true,
+      required List<HubFollow> followers,
+      List<String?> peerLibraryUuids = const [],
+    }) => decideCatalogPush(
+      isListed: isListed,
+      requiresApproval: requiresApproval,
+      followers: followers,
+      peerLibraryUuids: peerLibraryUuids,
+      coverMinAppVersion: coverFloor,
+    );
+
+    test('a clear catalog keeps clear covers, whatever the readers run', () {
+      expect(
+        decide(
+          isListed: true,
+          requiresApproval: false,
+          followers: [coverReader(1)],
+          peerLibraryUuids: ['reader-1'],
+        ),
+        CatalogPush.clear,
+      );
+      // A follower too old for the catalog itself.
+      expect(
+        decide(followers: [_follower(id: 1, version: '1.2.3')]),
+        CatalogPush.clear,
+      );
+    });
+
+    test('every reader on the cover build: catalog and covers encrypted', () {
+      expect(
+        decide(
+          followers: [coverReader(1), coverReader(2, version: '1.7.0')],
+          peerLibraryUuids: ['reader-1'],
+        ),
+        CatalogPush.encryptedWithEncryptedCovers,
+      );
+      expect(
+        decide(followers: const []),
+        CatalogPush.encryptedWithEncryptedCovers,
+      );
+    });
+
+    test('a reader on a build that reads the catalog but not the covers '
+        'keeps the covers clear', () {
+      expect(
+        decide(followers: [coverReader(1), _follower(id: 2)]),
+        CatalogPush.encryptedWithClearCovers,
+      );
+    });
+
+    test('a follower whose key changed counts for the covers, on an old '
+        'build', () {
+      // It still holds cover addresses in the entries it cached: an old
+      // build would hand it an encrypted blob as an image.
+      expect(
+        decide(
+          followers: [
+            coverReader(1),
+            _follower(id: 2, version: '1.5.1', readerStatus: 'key_mismatch'),
+          ],
+        ),
+        CatalogPush.encryptedWithClearCovers,
+      );
+      for (final version in <String?>[null, '']) {
+        expect(
+          decide(
+            followers: [
+              _follower(id: 2, version: version, readerStatus: 'key_mismatch'),
+            ],
+          ),
+          CatalogPush.encryptedWithClearCovers,
+          reason: 'version "$version"',
+        );
+      }
+      expect(
+        decide(
+          followers: [
+            _follower(id: 2, version: '1.6.0', readerStatus: 'key_mismatch'),
+          ],
+        ),
+        CatalogPush.encryptedWithEncryptedCovers,
+      );
+    });
+
+    test('a follower the owner withdrew does not hold the covers back', () {
+      expect(
+        decide(
+          followers: [
+            coverReader(1),
+            _follower(id: 2, version: '1.2.3', readerStatus: 'not_reader'),
+          ],
+        ),
+        CatalogPush.encryptedWithEncryptedCovers,
+      );
+    });
+
+    test('follows that are not active are not consulted', () {
+      expect(
+        decide(
+          followers: [
+            coverReader(1),
+            _follower(id: 2, status: 'pending', version: '1.0.0'),
+            _follower(id: 3, status: 'rejected', version: null),
+            _follower(id: 4, status: 'blocked', version: '1.0.0'),
+          ],
+        ),
+        CatalogPush.encryptedWithEncryptedCovers,
+      );
+    });
+
+    test('a paired peer with no matching follower keeps the covers clear', () {
+      expect(
+        decide(
+          followers: [coverReader(1)],
+          peerLibraryUuids: ['reader-1', 'some-other-library'],
+        ),
+        CatalogPush.encryptedWithClearCovers,
+      );
+    });
+
+    test('a pending pairing counts like any other row', () {
+      // The decision is given every row: a pending one is a uuid like the
+      // others, and matches nothing until its library follows.
+      expect(
+        decide(followers: [coverReader(1)], peerLibraryUuids: ['pending-peer']),
+        CatalogPush.encryptedWithClearCovers,
+      );
+    });
+
+    test('a paired peer without a library uuid matches nothing', () {
+      for (final uuid in <String?>[null, '']) {
+        expect(
+          decide(followers: [coverReader(1)], peerLibraryUuids: [uuid]),
+          CatalogPush.encryptedWithClearCovers,
+          reason: 'uuid "$uuid"',
+        );
+      }
+    });
+
+    test('a paired peer must match a follower that is a reader', () {
+      for (final status in <String?>['key_mismatch', 'not_reader', null]) {
+        expect(
+          decide(
+            followers: [
+              _follower(id: 1, version: '1.6.0', readerStatus: status),
+            ],
+            peerLibraryUuids: ['reader-1'],
+          ),
+          CatalogPush.encryptedWithClearCovers,
+          reason: 'status $status',
+        );
+      }
+    });
+
+    test('a paired peer must match an active follow', () {
+      expect(
+        decide(
+          followers: [_follower(id: 1, status: 'pending', version: '1.6.0')],
+          peerLibraryUuids: ['reader-1'],
+        ),
+        CatalogPush.encryptedWithClearCovers,
+      );
+    });
+
+    test('a paired peer whose follower runs an old build keeps the covers '
+        'clear', () {
+      expect(
+        decide(followers: [_follower(id: 1)], peerLibraryUuids: ['reader-1']),
+        CatalogPush.encryptedWithClearCovers,
+      );
+    });
+
+    test('library uuids are compared as the core compares them', () {
+      // Trimmed and in lower case: a peers row written otherwise is still
+      // the follower's library, and must not keep the covers clear forever.
+      for (final written in ['READER-1', ' reader-1 ', 'Reader-1']) {
+        expect(
+          decide(followers: [coverReader(1)], peerLibraryUuids: [written]),
+          CatalogPush.encryptedWithEncryptedCovers,
+          reason: '"$written"',
+        );
+      }
+      expect(
+        decide(followers: [coverReader(1)], peerLibraryUuids: ['reader-10']),
+        CatalogPush.encryptedWithClearCovers,
+      );
+      // The follower side too: the hub writes node ids, not this device.
+      const upper = HubFollow(
+        id: 9,
+        followerNodeId: ' READER-9 ',
+        followedNodeId: 'owner',
+        status: 'active',
+        createdAt: '2026-10-19T00:00:00Z',
+        followerX25519PublicKey: 'ab',
+        followerAppVersion: '1.6.0',
+        catalogReaderStatus: 'reader',
+      );
+      expect(
+        decideCatalogPush(
+          isListed: false,
+          requiresApproval: true,
+          followers: const [upper],
+          peerLibraryUuids: const ['reader-9'],
+          coverMinAppVersion: coverFloor,
+        ),
+        CatalogPush.encryptedWithEncryptedCovers,
+      );
+      expect(
+        decide(followers: [coverReader(1)], peerLibraryUuids: ['   ']),
+        CatalogPush.encryptedWithClearCovers,
+      );
+    });
+
+    test('the catalog mode of each state', () {
+      expect(CatalogPush.clear.mode, CatalogPushMode.clear);
+      expect(
+        CatalogPush.encryptedWithClearCovers.mode,
+        CatalogPushMode.encrypted,
+      );
+      expect(
+        CatalogPush.encryptedWithEncryptedCovers.mode,
+        CatalogPushMode.encrypted,
+      );
+      expect(CatalogPush.clear.encryptsCovers, isFalse);
+      expect(CatalogPush.encryptedWithClearCovers.encryptsCovers, isFalse);
+      expect(CatalogPush.encryptedWithEncryptedCovers.encryptsCovers, isTrue);
+    });
+
+    test('the cover floor is never below the catalog floor', () {
+      expect(
+        compareAppVersions(
+          encryptedCoverMinAppVersion,
+          encryptedCatalogMinAppVersion,
+        ),
+        greaterThanOrEqualTo(0),
+      );
+    });
+  });
 }

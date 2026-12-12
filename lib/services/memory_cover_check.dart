@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/memory_game.dart';
 import '../widgets/cached_book_cover.dart';
+import 'api_service.dart';
 
 /// Tells whether the cover at a URL will actually draw on this device.
 typedef CoverCheck = Future<bool> Function(String coverUrl);
@@ -101,6 +102,18 @@ const Duration coverCheckTimeout = Duration(seconds: 5);
 /// Library serves for an ISBN it has no cover for.
 const int minDrawableCoverWidth = 10;
 
+/// Fetches a cover into the cache [CachedBookCover] reads, filed under
+/// [key] when given. Replaced in tests, which have no cache store.
+@visibleForTesting
+Future<File> Function(String url, {String? key}) fetchCoverFile =
+    _fetchCoverFile;
+
+Future<File> _fetchCoverFile(String url, {String? key}) =>
+    BookCoverCacheManager.instance.getSingleFile(url, key: key);
+
+@visibleForTesting
+void resetFetchCoverFileForTest() => fetchCoverFile = _fetchCoverFile;
+
 /// The production [CoverCheck]: fetches the cover through the same cache
 /// [CachedBookCover] reads, so a passing cover is already on disk when the
 /// card turns, and reads its header to reject stand-in pixels.
@@ -113,9 +126,18 @@ Future<bool> isCoverDrawable(String coverUrl) async {
   try {
     final Uint8List bytes;
     if (coverUrl.startsWith('http')) {
-      final file = await BookCoverCacheManager.instance
-          .getSingleFile(coverUrl)
-          .timeout(coverCheckTimeout);
+      // A borrowed book carries the lender's hub cover address: it is read
+      // through the core and filed under that address, as the cover widget
+      // does (ADR-077). Fetched as it is, an encrypted cover would fail
+      // here and replace the image the widget has in cache.
+      final hubCover = CachedBookCover.hubCoverSource(
+        coverUrl,
+        localBackendBaseUrl: ApiService.embeddedBackendBaseUrl,
+      );
+      final file = await fetchCoverFile(
+        hubCover?.url ?? coverUrl,
+        key: hubCover?.cacheKey,
+      ).timeout(coverCheckTimeout);
       bytes = await file.readAsBytes();
     } else {
       final file = File(coverUrl);

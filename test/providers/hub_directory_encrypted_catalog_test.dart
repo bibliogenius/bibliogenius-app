@@ -52,6 +52,9 @@ class _MockFfiService extends FfiService {
   int clearPushes = 0;
   int encryptedPushes = 0;
 
+  /// What each encrypted push was told about its cover photos (ADR-077).
+  final List<bool> coversEncrypted = [];
+
   /// The Rust side hands out the wraps after the ciphertext; an encrypted
   /// push that cannot deliver them reports a failure.
   bool failEncryptedPush = false;
@@ -106,8 +109,11 @@ class _MockFfiService extends FfiService {
   }
 
   @override
-  Future<int> hubDirectorySyncCatalogEncrypted() async {
+  Future<int> hubDirectorySyncCatalogEncrypted({
+    required bool encryptCovers,
+  }) async {
     encryptedPushes++;
+    coversEncrypted.add(encryptCovers);
     events.add('push:encrypted');
     return failEncryptedPush ? -1 : 3;
   }
@@ -146,6 +152,12 @@ class _MockDeviceService extends DeviceService {
 class _MockApiService extends ApiService {
   _MockApiService() : super(AuthService(), baseUrl: 'http://localhost:0');
 
+  /// The rows of the local peers table, as the core lists them.
+  List<Map<String, dynamic>> peers = [];
+
+  /// The strict read fails, as on a busy database.
+  bool failStrictPeers = false;
+
   @override
   Future<Response> getPeers() async => Response(
     requestOptions: RequestOptions(path: '/api/peers'),
@@ -154,19 +166,31 @@ class _MockApiService extends ApiService {
   );
 
   @override
+  Future<Response> getPeersStrict() async {
+    if (failStrictPeers) throw Exception('peers unreadable');
+    return Response(
+      requestOptions: RequestOptions(path: '/api/peers'),
+      statusCode: 200,
+      data: {'data': peers},
+    );
+  }
+
+  @override
   Future<Response> deletePeer(int peerId) async => Response(
     requestOptions: RequestOptions(path: '/api/peers/$peerId'),
     statusCode: 204,
   );
 }
 
-Future<(HubDirectoryProvider, _MockFfiService)> _provider() async {
+Future<(HubDirectoryProvider, _MockFfiService)> _provider({
+  _MockApiService? api,
+}) async {
   SharedPreferences.setMockInitialValues({'hub_directory_enabled': false});
   AuthService.storage = MockSecureStorage();
   final ffi = _MockFfiService();
   final p = HubDirectoryProvider(
     ffi: ffi,
-    apiService: _MockApiService(),
+    apiService: api ?? _MockApiService(),
     deviceService: _MockDeviceService(),
   );
   await p.loadHubEnabled();
@@ -180,6 +204,97 @@ Future<(HubDirectoryProvider, _MockFfiService)> _provider() async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('syncCatalog cover photos (ADR-077 D5)', () {
+    frb.FrbHubFollow coverReader(int id, String node) => _follower(
+      id: id,
+      node: node,
+      version: '$encryptedCoverMinAppVersion+900',
+    );
+
+    test('every reader and paired peer on the cover build: the push '
+        'encrypts its covers', () async {
+      final api = _MockApiService()
+        ..peers = [
+          {'library_uuid': _pairedNode, 'connection_status': 'accepted'},
+        ];
+      final (p, ffi) = await _provider(api: api);
+      ffi.followers = [
+        coverReader(1, _readerNode),
+        coverReader(2, _pairedNode),
+      ];
+
+      await p.syncCatalog();
+
+      expect(ffi.coversEncrypted, [true]);
+      expect(p.lastCatalogPushMode, CatalogPushMode.encrypted);
+    });
+
+    test('a reader on an older build: encrypted catalog, clear covers',
+        () async {
+      final (p, ffi) = await _provider();
+      ffi.followers = [
+        coverReader(1, _readerNode),
+        _follower(id: 2, node: 'old-reader'),
+      ];
+
+      await p.syncCatalog();
+
+      expect(ffi.coversEncrypted, [false]);
+      expect(ffi.clearPushes, 0);
+    });
+
+    test('a pending pairing with no follow keeps the covers clear', () async {
+      final api = _MockApiService()
+        ..peers = [
+          {'library_uuid': _pairedNode, 'connection_status': 'pending'},
+        ];
+      final (p, ffi) = await _provider(api: api);
+      ffi.followers = [coverReader(1, _readerNode)];
+
+      await p.syncCatalog();
+
+      expect(ffi.coversEncrypted, [false]);
+    });
+
+    test('a peer row without a library uuid keeps the covers clear', () async {
+      final api = _MockApiService()
+        ..peers = [
+          {'library_uuid': null, 'connection_status': 'accepted'},
+        ];
+      final (p, ffi) = await _provider(api: api);
+      ffi.followers = [coverReader(1, _readerNode)];
+
+      await p.syncCatalog();
+
+      expect(ffi.coversEncrypted, [false]);
+    });
+
+    test('paired peers that cannot be read keep the covers clear, and the '
+        'catalog still goes out encrypted', () async {
+      final api = _MockApiService()..failStrictPeers = true;
+      final (p, ffi) = await _provider(api: api);
+      ffi.followers = [coverReader(1, _readerNode)];
+
+      final count = await p.syncCatalog();
+
+      expect(count, 3);
+      expect(ffi.coversEncrypted, [false]);
+    });
+
+    test('a clear catalog never asks for encrypted covers', () async {
+      final (p, ffi) = await _provider();
+      ffi.isListed = true;
+      ffi.requiresApproval = false;
+      await p.loadConfig();
+      ffi.followers = [coverReader(1, _readerNode)];
+
+      await p.syncCatalog();
+
+      expect(ffi.clearPushes, 1);
+      expect(ffi.coversEncrypted, isEmpty);
+    });
+  });
 
   group('syncCatalog push mode (ADR-072 D8)', () {
     test('encrypts when every active follower can read', () async {

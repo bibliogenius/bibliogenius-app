@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -19,6 +18,7 @@ import '../utils/book_display.dart';
 import '../utils/hub_borrow_request_display.dart';
 import '../utils/publication_year.dart';
 import '../utils/search_text.dart';
+import '../widgets/cached_book_cover.dart';
 import '../widgets/book_cover_card.dart';
 import '../widgets/contact_actions_sheet.dart';
 import '../widgets/genie_app_bar.dart';
@@ -376,6 +376,8 @@ class _LibraryCatalogScreenState extends State<LibraryCatalogScreen> {
                     children: [
                       BookCoverCard(
                         book: book,
+                        // Same cache as the detail sheet below.
+                        isPeerCover: true,
                         onTap: () => _showBookDetail(entry),
                       ),
                       if (isNew)
@@ -731,20 +733,23 @@ class _BookDetailSheetState extends State<_BookDetailSheet> {
                                 : coverUrl != null
                                 ? ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
-                                    child: Semantics(
-                                      image: true,
-                                      label: BookDisplay.resolveCoverLabel(
-                                        title: title,
-                                        author: author,
+                                    // Through the cover widget: the
+                                    // owner's cover may be encrypted on
+                                    // the hub (ADR-077).
+                                    child: CachedBookCover(
+                                      imageUrl: coverUrl,
+                                      fit: BoxFit.cover,
+                                      isPeerCover: true,
+                                      semanticLabel:
+                                          BookDisplay.resolveCoverLabel(
+                                            title: title,
+                                            author: author,
+                                          ),
+                                      placeholder: const Center(
+                                        child: CircularProgressIndicator(),
                                       ),
-                                      child: CachedNetworkImage(
-                                        imageUrl: coverUrl,
-                                        fit: BoxFit.cover,
-                                        placeholder: (_, _) => const Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                        errorWidget: (_, _, _) =>
-                                            _buildPlaceholderCover(context),
+                                      errorWidget: _buildPlaceholderCover(
+                                        context,
                                       ),
                                     ),
                                   )

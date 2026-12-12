@@ -59,6 +59,113 @@ CatalogPushMode decideCatalogPushMode({
   return CatalogPushMode.encrypted;
 }
 
+/// What one push sends to the hub: the catalog and the cover photos each in
+/// clear or encrypted (ADR-077 D5). Covers are never encrypted under a clear
+/// catalog.
+enum CatalogPush {
+  /// Clear catalog, clear covers.
+  clear,
+
+  /// Encrypted catalog, clear covers: a reader or a paired peer runs a build
+  /// that would show an encrypted cover as a broken image.
+  encryptedWithClearCovers,
+
+  /// Encrypted catalog, covers encrypted under a key derived from its key.
+  encryptedWithEncryptedCovers;
+
+  /// What the hub stores for the catalog.
+  CatalogPushMode get mode =>
+      this == clear ? CatalogPushMode.clear : CatalogPushMode.encrypted;
+
+  /// Whether the cover photos of this push go out encrypted.
+  bool get encryptsCovers => this == encryptedWithEncryptedCovers;
+}
+
+/// First app version that opens an encrypted cover (ADR-077). The value must
+/// be the exact version that ships the reader, never lower: below it, a
+/// build hands the encrypted bytes to its image cache.
+const String encryptedCoverMinAppVersion = '1.6.0';
+
+/// Decides the three states of a push (ADR-077 D5).
+///
+/// The catalog follows [decideCatalogPushMode]. Its covers are encrypted
+/// only when [everyCoverHolderOpensEncryptedCovers] holds; otherwise they go
+/// out in clear and the next push decides again.
+///
+/// [peerLibraryUuids] is the library uuid of every row of the local peers
+/// table, pending rows included, null or empty for a row that has none.
+CatalogPush decideCatalogPush({
+  required bool isListed,
+  required bool requiresApproval,
+  required List<HubFollow> followers,
+  required List<String?> peerLibraryUuids,
+  String minAppVersion = encryptedCatalogMinAppVersion,
+  String coverMinAppVersion = encryptedCoverMinAppVersion,
+}) {
+  final mode = decideCatalogPushMode(
+    isListed: isListed,
+    requiresApproval: requiresApproval,
+    followers: followers,
+    minAppVersion: minAppVersion,
+  );
+  if (mode == CatalogPushMode.clear) return CatalogPush.clear;
+  return everyCoverHolderOpensEncryptedCovers(
+        followers: followers,
+        peerLibraryUuids: peerLibraryUuids,
+        minAppVersion: coverMinAppVersion,
+      )
+      ? CatalogPush.encryptedWithEncryptedCovers
+      : CatalogPush.encryptedWithClearCovers;
+}
+
+/// Whether everyone who may hold the hub address of a cover runs a build
+/// that opens an encrypted one (ADR-077 D5). Both must hold:
+///
+/// - every active follower runs at least [minAppVersion], except those the
+///   owner withdrew (`not_reader`: losing access is the intent). A follower
+///   in `key_mismatch` counts, unlike for the catalog: it keeps the cover
+///   addresses of the entries it cached. An unknown version is too old;
+/// - every paired peer matches, by library uuid, an active follower with
+///   the status `reader` on such a build. A peer with no follow receives
+///   cover addresses in the owner's answers, and its build is not known. A
+///   row without a library uuid matches nothing. Uuids are compared as the
+///   core compares them (`node_key`): trimmed, in lower case.
+///
+/// The second rule reads the local peers table because the hub cannot
+/// remove a row from it: a hidden follow keeps covers clear, never breaks a
+/// peer.
+bool everyCoverHolderOpensEncryptedCovers({
+  required List<HubFollow> followers,
+  required List<String?> peerLibraryUuids,
+  String minAppVersion = encryptedCoverMinAppVersion,
+}) {
+  bool runsCoverBuild(HubFollow f) {
+    final version = f.followerAppVersion;
+    if (version == null || version.isEmpty) return false;
+    return compareAppVersions(version, minAppVersion) >= 0;
+  }
+
+  final readers = <String>{};
+  for (final f in followers) {
+    if (!f.isActive) continue;
+    if (f.catalogReaderStatus == 'not_reader') continue;
+    if (!runsCoverBuild(f)) return false;
+    if (f.catalogReaderStatus == 'reader') {
+      readers.add(_nodeKey(f.followerNodeId));
+    }
+  }
+  for (final uuid in peerLibraryUuids) {
+    final key = uuid == null ? '' : _nodeKey(uuid);
+    if (key.isEmpty) return false;
+    if (!readers.contains(key)) return false;
+  }
+  return true;
+}
+
+/// A library uuid as the hub writes node ids: no surrounding spaces, lower
+/// case.
+String _nodeKey(String uuid) => uuid.trim().toLowerCase();
+
 /// Whether one follower could open an encrypted catalog: it has a key to
 /// wrap for and a build that knows the format.
 bool followerCanReadEncryptedCatalog(

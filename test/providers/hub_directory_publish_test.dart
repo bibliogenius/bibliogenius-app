@@ -83,7 +83,9 @@ class _MockFfiService extends FfiService {
   // Listed with approval required and no reader yet: the catalog goes out
   // encrypted (ADR-072 D8).
   @override
-  Future<int> hubDirectorySyncCatalogEncrypted() async {
+  Future<int> hubDirectorySyncCatalogEncrypted({
+    required bool encryptCovers,
+  }) async {
     syncCatalogCallCount++;
     return 0;
   }

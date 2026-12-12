@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import '../widgets/cached_book_cover.dart';
 import '../widgets/wisher_filter_chips.dart';
 import '../widgets/move_shelf_sheet.dart';
 import '../widgets/shelf_actions.dart';
@@ -2035,17 +2035,14 @@ class _BookListScreenState extends State<BookListScreen>
                       onTap: () => onSelected(option),
                       child: ListTile(
                         leading: option.coverUrl != null
-                            ? Semantics(
-                                image: true,
-                                label:
+                            ? CachedBookCover(
+                                imageUrl: option.coverUrl!,
+                                width: 30,
+                                fit: BoxFit.cover,
+                                semanticLabel:
                                     '${option.title}, ${option.author ?? ''}',
-                                child: CachedNetworkImage(
-                                  imageUrl: option.coverUrl!,
-                                  width: 30,
-                                  fit: BoxFit.cover,
-                                  errorWidget: (_, __, ___) =>
-                                      const Icon(Icons.book, size: 30),
-                                ),
+                                placeholder: const SizedBox(width: 30),
+                                errorWidget: const Icon(Icons.book, size: 30),
                               )
                             : const ExcludeSemantics(
                                 child: Icon(
@@ -4041,15 +4038,13 @@ class _BookListScreenState extends State<BookListScreen>
             child: ListTile(
               contentPadding: const EdgeInsets.all(8),
               leading: book.coverUrl != null
-                  ? Semantics(
-                      image: true,
-                      label: '${book.title}, ${book.author ?? ''}',
-                      child: CachedNetworkImage(
-                        imageUrl: book.coverUrl!,
-                        width: 40,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, __, ___) => const Icon(Icons.book),
-                      ),
+                  ? CachedBookCover(
+                      imageUrl: book.coverUrl!,
+                      width: 40,
+                      fit: BoxFit.cover,
+                      semanticLabel: '${book.title}, ${book.author ?? ''}',
+                      placeholder: const SizedBox(width: 40),
+                      errorWidget: const Icon(Icons.book),
                     )
                   : const ExcludeSemantics(
                       child: Icon(Icons.book, size: 40, color: Colors.grey),

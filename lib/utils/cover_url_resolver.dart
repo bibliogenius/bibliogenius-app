@@ -88,4 +88,44 @@ class CoverUrlResolver {
     }
     return null;
   }
+
+  /// The core route that reads a cover stored on the hub (ADR-077).
+  static const String hubCoverRoutePath = '/api/peers/hub-cover';
+
+  static final RegExp _plainId = RegExp(r'^[A-Za-z0-9-]{1,64}$');
+
+  /// The local path that serves [url] when it is a cover address of the hub
+  /// at [hubBaseUrl], null for any other address.
+  ///
+  /// A cover the hub holds may be encrypted for the readers of its library:
+  /// only the core can open it, so such an address is never handed to an
+  /// image widget as it is. The route passes a clear cover through
+  /// unchanged, so the caller does not need to know which kind it gets.
+  ///
+  /// Mirrors `HubCoverAddress::parse` on the Rust side, which refuses with
+  /// a 400 what this lets through by mistake: same scheme, host and port as
+  /// the hub, no credentials, and the path
+  /// `/api/directory/{node}/covers/{book}` under the hub's own path, the two
+  /// identifiers made of letters, digits and dashes. The address is sent
+  /// whole, `?v=` included.
+  static String? hubCoverRoute(String url, {required String? hubBaseUrl}) {
+    if (hubBaseUrl == null || hubBaseUrl.isEmpty) return null;
+    final hub = Uri.tryParse(hubBaseUrl);
+    final uri = Uri.tryParse(url);
+    if (hub == null || uri == null) return null;
+    if (uri.scheme != 'http' && uri.scheme != 'https') return null;
+    if (uri.scheme != hub.scheme ||
+        uri.host.isEmpty ||
+        uri.host != hub.host ||
+        uri.port != hub.port ||
+        uri.userInfo.isNotEmpty) {
+      return null;
+    }
+    final prefix =
+        '${hub.path.replaceFirst(RegExp(r'/+$'), '')}/api/directory/';
+    if (!uri.path.startsWith(prefix)) return null;
+    final ids = uri.path.substring(prefix.length).split('/covers/');
+    if (ids.length != 2 || !ids.every(_plainId.hasMatch)) return null;
+    return '$hubCoverRoutePath?url=${Uri.encodeQueryComponent(url)}';
+  }
 }

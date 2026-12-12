@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +10,7 @@ import '../providers/hangman_provider.dart';
 import '../services/translation_service.dart';
 import '../theme/app_design.dart';
 import '../utils/scan_to_add_book.dart';
+import '../widgets/cached_book_cover.dart';
 import '../widgets/achievement_pop_animation.dart' show AchievementPopAnimation;
 import '../widgets/app_snack_bar.dart';
 import '../widgets/hangman_hint_button.dart';
@@ -584,11 +584,14 @@ class _HangmanScreenState extends State<HangmanScreen> {
                 child: ExcludeSemantics(
                   child: ImageFiltered(
                     imageFilter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                    child: CachedNetworkImage(
+                    child: CachedBookCover(
                       imageUrl: provider.coverUrl!,
                       height: 80,
                       width: 60,
                       fit: BoxFit.cover,
+                      semanticLabel: null,
+                      placeholder: const SizedBox(width: 60, height: 80),
+                      errorWidget: const SizedBox(width: 60, height: 80),
                     ),
                   ),
                 ),
@@ -790,11 +793,20 @@ class _HangmanCompleteViewState extends State<_HangmanCompleteView>
                           borderRadius: BorderRadius.circular(8),
                           // The completed round spells the book out above.
                           child: ExcludeSemantics(
-                            child: CachedNetworkImage(
+                            child: CachedBookCover(
                               imageUrl: provider.coverUrl!,
                               height: 100,
                               width: 70,
                               fit: BoxFit.cover,
+                              semanticLabel: null,
+                              placeholder: const SizedBox(
+                                width: 70,
+                                height: 100,
+                              ),
+                              errorWidget: const SizedBox(
+                                width: 70,
+                                height: 100,
+                              ),
                             ),
                           ),
                         ),

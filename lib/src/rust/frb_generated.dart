@@ -508,7 +508,9 @@ abstract class RustLibApi extends BaseApi {
 
   Future<int> crateApiFrbHubDirectorySyncCatalog();
 
-  Future<int> crateApiFrbHubDirectorySyncCatalogEncrypted();
+  Future<int> crateApiFrbHubDirectorySyncCatalogEncrypted({
+    required bool encryptCovers,
+  });
 
   Future<int> crateApiFrbHubDirectorySyncContacts({
     required Int64List followIds,
@@ -5083,11 +5085,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<int> crateApiFrbHubDirectorySyncCatalogEncrypted() {
+  Future<int> crateApiFrbHubDirectorySyncCatalogEncrypted({
+    required bool encryptCovers,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(encryptCovers, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -5100,7 +5105,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiFrbHubDirectorySyncCatalogEncryptedConstMeta,
-        argValues: [],
+        argValues: [encryptCovers],
         apiImpl: this,
       ),
     );
@@ -5109,7 +5114,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiFrbHubDirectorySyncCatalogEncryptedConstMeta =>
       const TaskConstMeta(
         debugName: "hub_directory_sync_catalog_encrypted",
-        argNames: [],
+        argNames: ["encryptCovers"],
       );
 
   @override

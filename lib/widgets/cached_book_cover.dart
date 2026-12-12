@@ -10,6 +10,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 import '../services/api_service.dart';
+import '../services/ffi_service.dart';
+import '../utils/cover_url_resolver.dart';
 import 'peer_book_cover_cache_manager.dart';
 
 /// Custom Cache Manager for Book Covers.
@@ -460,7 +462,7 @@ class CachedBookCover extends StatelessWidget {
     bool isPeerCover = false,
   }) {
     if (_isLocalPath(imageUrl)) return _localProvider(imageUrl, decode);
-    final resolvedUrl = _resolveNetworkUrl(context, imageUrl);
+    final source = _networkSource(context, imageUrl);
     _networkDecodeSizes.add(decode);
     // The provider CachedNetworkImage builds for a memCacheWidth or
     // memCacheHeight. A cover built while this decode is in flight joins it,
@@ -469,23 +471,29 @@ class CachedBookCover extends StatelessWidget {
       decode.$1,
       decode.$2,
       CachedNetworkImageProvider(
-        resolvedUrl,
+        source.url,
+        cacheKey: source.cacheKey,
         cacheManager: _cacheManagerFor(isPeerCover),
-        errorListener: (_) => _onNetworkError(resolvedUrl, isPeerCover),
+        errorListener: (_) => _onNetworkError(source.entryKey, isPeerCover),
       ),
     );
   }
 
-  /// Drops the stale cache entry for [resolvedUrl] so a retry (user pulls to
-  /// refresh, navigates away and back, etc.) actually hits the network.
-  /// Bounded to once per URL per session to avoid hammering dead URLs.
-  /// Routed to the matching session set so a broken peer URL never shadows a
-  /// local retry (and vice versa).
-  static void _onNetworkError(String resolvedUrl, bool isPeerCover) {
+  /// Drops the stale cache entry filed under [entryKey] so a retry (user
+  /// pulls to refresh, navigates away and back, etc.) actually hits the
+  /// network. Bounded to once per key per session to avoid hammering dead
+  /// URLs. Routed to the matching session set so a broken peer URL never
+  /// shadows a local retry (and vice versa).
+  ///
+  /// The image cache reports an error only when it has nothing to show, or
+  /// on a 404 (flutter_cache_manager, `_pushFileToStream`): a cached cover
+  /// whose refresh fails otherwise stays, which is what keeps a peer's cover
+  /// on screen while the hub or its key cannot be reached (ADR-077).
+  static void _onNetworkError(String entryKey, bool isPeerCover) {
     if (isPeerCover) {
-      PeerBookCoverCacheManager.evictOnce(resolvedUrl);
+      PeerBookCoverCacheManager.evictOnce(entryKey);
     } else {
-      BookCoverCacheManager.evictOnce(resolvedUrl);
+      BookCoverCacheManager.evictOnce(entryKey);
     }
   }
 
@@ -512,6 +520,58 @@ class CachedBookCover extends StatelessWidget {
     if (!url.startsWith('/api')) return url;
     final apiService = Provider.of<ApiService>(context, listen: false);
     return _resolveApiPath(url, apiService.localBackendBaseUrl);
+  }
+
+  /// The hub this installation is configured for, as the core compares
+  /// cover addresses against it. Null when the core is not running in this
+  /// process: nothing is then routed to it.
+  @visibleForTesting
+  static String? Function() configuredHubUrl = _defaultConfiguredHubUrl;
+
+  static String? _defaultConfiguredHubUrl() {
+    final ffi = FfiService();
+    return ffi.isInitialized ? ffi.hubEffectiveUrl() : null;
+  }
+
+  @visibleForTesting
+  static void resetConfiguredHubUrlForTest() =>
+      configuredHubUrl = _defaultConfiguredHubUrl;
+
+  /// Where the network cover at [url] is fetched from, and the key the
+  /// image cache files it under when that is not the fetched address.
+  ///
+  /// A cover stored on the configured hub is read through the core, which
+  /// decrypts it when the hub holds it encrypted (ADR-077). Its cache key
+  /// stays the hub address, `?v=` included: the port of the local route may
+  /// differ from one run to the next, and a key that followed it would lose
+  /// the cached image the reader falls back on.
+  static ({String url, String? cacheKey}) _networkSource(
+    BuildContext context,
+    String url,
+  ) {
+    final route = _hubCoverRouteOf(url);
+    if (route == null) {
+      return (url: _resolveNetworkUrl(context, url), cacheKey: null);
+    }
+    return (url: _resolveNetworkUrl(context, route), cacheKey: url);
+  }
+
+  static String? _hubCoverRouteOf(String url) =>
+      CoverUrlResolver.hubCoverRoute(url, hubBaseUrl: configuredHubUrl());
+
+  /// For a caller that fetches a cover itself instead of drawing it: where
+  /// to fetch [url] and the cache key to file it under when it is a cover
+  /// of the configured hub, null for any other address.
+  ///
+  /// Fetching such an address as it is would put the hub's bytes, possibly
+  /// encrypted, in the entry this widget reads (ADR-077).
+  static ({String url, String cacheKey})? hubCoverSource(
+    String url, {
+    required String localBackendBaseUrl,
+  }) {
+    final route = _hubCoverRouteOf(url);
+    if (route == null) return null;
+    return (url: _resolveApiPath(route, localBackendBaseUrl), cacheKey: url);
   }
 
   /// [url] made absolute against [baseUrl] when it is a relative API path.
@@ -627,12 +687,13 @@ class CachedBookCover extends StatelessWidget {
       return _wrapSemantics(localImage);
     }
 
-    final resolvedUrl = _resolveNetworkUrl(context, imageUrl!);
+    final source = _networkSource(context, imageUrl!);
     _networkDecodeSizes.add(decode);
 
     Widget image = CachedNetworkImage(
-      key: ValueKey(resolvedUrl),
-      imageUrl: resolvedUrl,
+      key: ValueKey(source.entryKey),
+      imageUrl: source.url,
+      cacheKey: source.cacheKey,
       cacheManager: _cacheManagerFor(isPeerCover),
       width: width,
       height: height,
@@ -641,7 +702,7 @@ class CachedBookCover extends StatelessWidget {
       memCacheHeight: decode.$2,
       useOldImageOnUrlChange: true,
       placeholder: (context, url) => placeholder ?? _buildPlaceholder(),
-      errorListener: (_) => _onNetworkError(resolvedUrl, isPeerCover),
+      errorListener: (_) => _onNetworkError(source.entryKey, isPeerCover),
       errorWidget: (context, url, error) {
         return errorWidget ?? _buildTappableFallback();
       },
@@ -732,4 +793,9 @@ class CompactBookCover extends StatelessWidget {
       isPeerCover: isPeerCover,
     );
   }
+}
+
+extension on ({String url, String? cacheKey}) {
+  /// The key the image cache files this cover under.
+  String get entryKey => cacheKey ?? url;
 }

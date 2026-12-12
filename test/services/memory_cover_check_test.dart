@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bibliogenius/models/memory_game.dart';
 import 'package:bibliogenius/providers/memory_game_provider.dart';
 import 'package:bibliogenius/src/rust/api/frb.dart';
+import 'package:bibliogenius/services/api_service.dart';
 import 'package:bibliogenius/services/memory_cover_check.dart';
+import 'package:bibliogenius/widgets/cached_book_cover.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 MemoryCard _card(String id) =>
@@ -101,6 +104,57 @@ void main() {
 
   test('an empty URL never counts as drawable', () async {
     expect(await isCoverDrawable(''), isFalse);
+  });
+
+  group('a cover fetched for the check', () {
+    const hub = 'https://hub.example.org';
+    const hubCover =
+        '$hub/api/directory/0197f2a4-0000-7000-8000-00000000aaaa'
+        '/covers/0197f2a4-1111-7222-8333-444455556666?v=2026-12-12T10:00:00';
+    late List<(String, String?)> fetched;
+    late int savedPort;
+
+    setUp(() {
+      fetched = [];
+      savedPort = ApiService.httpPort;
+      ApiService.httpPort = 8010;
+      CachedBookCover.configuredHubUrl = () => hub;
+      fetchCoverFile = (url, {key}) async {
+        fetched.add((url, key));
+        // No file to read: the check answers false, which is not what is
+        // looked at here.
+        return File('/nonexistent/cover.jpg');
+      };
+    });
+    tearDown(() {
+      ApiService.httpPort = savedPort;
+      CachedBookCover.resetConfiguredHubUrlForTest();
+      resetFetchCoverFileForTest();
+    });
+
+    test('a cover of the configured hub is read through the core route and '
+        'filed under its hub address', () async {
+      // A borrowed book carries the lender's hub cover address, which may
+      // be encrypted (ADR-077). Fetched as it is, the hub's bytes would
+      // replace the image the cover widget keeps under the same key.
+      await isCoverDrawable(hubCover);
+
+      expect(fetched, [
+        (
+          'http://127.0.0.1:8010/api/peers/hub-cover'
+              '?url=${Uri.encodeQueryComponent(hubCover)}',
+          hubCover,
+        ),
+      ]);
+    });
+
+    test('any other address is fetched as given', () async {
+      const web = 'https://covers.openlibrary.org/b/isbn/1-M.jpg';
+
+      await isCoverDrawable(web);
+
+      expect(fetched, [(web, null)]);
+    });
   });
 
   test('the reserve is walked for a bounded number of rounds', () async {
