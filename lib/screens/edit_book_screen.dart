@@ -1418,47 +1418,6 @@ class _EditBookScreenState extends State<EditBookScreen> {
                 ),
               ],
 
-              // Reading Dates (Conditional)
-              if (_readingStatus != 'to_read' &&
-                  _readingStatus != 'wanting' &&
-                  _readingStatus.isNotEmpty) ...[
-                _buildSectionDivider(),
-                _buildLabel(
-                  TranslationService.translate(
-                    context,
-                    'started_reading_label',
-                  ),
-                  helperText: TranslationService.translate(
-                    context,
-                    'started_reading_helper',
-                  ),
-                  icon: Icons.play_arrow_outlined,
-                ),
-                _buildReadingDateField(
-                  _startedDateController,
-                  keyPrefix: 'started_reading',
-                ),
-              ],
-
-              if (_readingStatus == 'read') ...[
-                _buildSectionDivider(),
-                _buildLabel(
-                  TranslationService.translate(
-                    context,
-                    'finished_reading_label',
-                  ),
-                  helperText: TranslationService.translate(
-                    context,
-                    'finished_reading_helper',
-                  ),
-                  icon: Icons.check_circle_outline,
-                ),
-                _buildReadingDateField(
-                  _finishedDateController,
-                  keyPrefix: 'finished_reading',
-                ),
-              ],
-
               // === Section 4: Organization ===
               _buildSectionDivider(),
 
@@ -1519,6 +1478,47 @@ class _EditBookScreenState extends State<EditBookScreen> {
                   );
                 },
               ),
+
+              // Reading Dates (Conditional)
+              if (_readingStatus != 'to_read' &&
+                  _readingStatus != 'wanting' &&
+                  _readingStatus.isNotEmpty) ...[
+                _buildSectionDivider(),
+                _buildLabel(
+                  TranslationService.translate(
+                    context,
+                    'started_reading_label',
+                  ),
+                  helperText: TranslationService.translate(
+                    context,
+                    'started_reading_helper',
+                  ),
+                  icon: Icons.play_arrow_outlined,
+                ),
+                _buildReadingDateField(
+                  _startedDateController,
+                  keyPrefix: 'started_reading',
+                ),
+              ],
+
+              if (_readingStatus == 'read') ...[
+                _buildSectionDivider(),
+                _buildLabel(
+                  TranslationService.translate(
+                    context,
+                    'finished_reading_label',
+                  ),
+                  helperText: TranslationService.translate(
+                    context,
+                    'finished_reading_helper',
+                  ),
+                  icon: Icons.check_circle_outline,
+                ),
+                _buildReadingDateField(
+                  _finishedDateController,
+                  keyPrefix: 'finished_reading',
+                ),
+              ],
 
               const SizedBox(height: 32),
 
@@ -1669,14 +1669,18 @@ class _EditBookScreenState extends State<EditBookScreen> {
     _hasChanges = true;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(TranslationService.translate(context, messageKey))),
+      SnackBar(
+        content: Text(TranslationService.translate(context, messageKey)),
+      ),
     );
   }
 
   void _showCoverError(String messageKey) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(TranslationService.translate(context, messageKey))),
+      SnackBar(
+        content: Text(TranslationService.translate(context, messageKey)),
+      ),
     );
   }
 
