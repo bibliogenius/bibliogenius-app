@@ -1961,6 +1961,9 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
       );
       pendingProvider.onNewPeerDetected = (peer) {
         final isPending = (peer['connection_status'] as String?) == 'pending';
+        // First, so that nothing below can keep the covers from being
+        // decided again for this peer (ADR-077 D5).
+        hubDirectory.peerRowAppeared();
         flashProvider.addEphemeralPeer(
           EphemeralPeerFlash(
             peerId: peer['id'] as int,

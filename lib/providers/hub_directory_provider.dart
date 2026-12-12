@@ -3765,6 +3765,29 @@ class HubDirectoryProvider extends ChangeNotifier {
     await reconcilePairedPeerFollows();
   }
 
+  /// A row appeared in the local peers table, whatever its status: a
+  /// pairing the owner started, a request accepted without asking, a
+  /// pending one. Cover photos are encrypted only while every row matches
+  /// a reader on a recent enough build (ADR-077 D5), and that is decided
+  /// at a push: without this one, the new peer would be handed encrypted
+  /// covers until a book changes. Nothing to decide again under a clear
+  /// catalog, whose covers are clear.
+  ///
+  /// A push under way may have read the peers before this row, and clears
+  /// the mark when it ends: the mark is set again once it has ended.
+  void peerRowAppeared() {
+    if (_lastCatalogPushMode != CatalogPushMode.encrypted) return;
+    markCatalogDirty();
+    final underWay = _catalogSyncRunning;
+    if (underWay == null) return;
+    unawaited(
+      underWay.then(
+        (_) => markCatalogDirty(),
+        onError: (_) => markCatalogDirty(),
+      ),
+    );
+  }
+
   /// Library uuids of accepted paired peers, excluding self and placeholder
   /// ids (peer rows created before the uuid handshake completed).
   /// Whether [nodeId] is also a P2P-paired peer.

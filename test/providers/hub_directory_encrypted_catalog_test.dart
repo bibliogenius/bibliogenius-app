@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +61,9 @@ class _MockFfiService extends FfiService {
   /// push that cannot deliver them reports a failure.
   bool failEncryptedPush = false;
 
+  /// When set, an encrypted push waits for it: a push still under way.
+  Completer<void>? holdEncryptedPush;
+
   /// Every catalog call in order, to pin what happens before what.
   final List<String> events = [];
 
@@ -115,6 +120,7 @@ class _MockFfiService extends FfiService {
     encryptedPushes++;
     coversEncrypted.add(encryptCovers);
     events.add('push:encrypted');
+    await holdEncryptedPush?.future;
     return failEncryptedPush ? -1 : 3;
   }
 
@@ -293,6 +299,66 @@ void main() {
 
       expect(ffi.clearPushes, 1);
       expect(ffi.coversEncrypted, isEmpty);
+    });
+
+    test('a peer row that appears after an encrypted push has the covers '
+        'decided again', () async {
+      // Pairings the owner starts, requests accepted without asking and
+      // pending requests add a row no gesture of the catalog announces.
+      final api = _MockApiService();
+      final (p, ffi) = await _provider(api: api);
+      ffi.followers = [coverReader(1, _readerNode)];
+      await p.syncCatalog();
+
+      api.peers = [
+        {'library_uuid': _pairedNode, 'connection_status': 'pending'},
+      ];
+      p.peerRowAppeared();
+      await p.syncCatalogIfDirty();
+
+      expect(ffi.coversEncrypted, [true, false]);
+    });
+
+    test('a peer row that appears under a clear catalog asks for no push',
+        () async {
+      final (p, ffi) = await _provider();
+      ffi.isListed = true;
+      ffi.requiresApproval = false;
+      await p.loadConfig();
+      await p.syncCatalog();
+
+      p.peerRowAppeared();
+
+      expect(p.catalogDirty, isFalse);
+    });
+
+    test('a peer row that appears while a push is under way is not lost '
+        'when that push ends', () async {
+      // The push decided before the row existed, and clears the mark when
+      // it ends.
+      final api = _MockApiService();
+      final (p, ffi) = await _provider(api: api);
+      ffi.followers = [coverReader(1, _readerNode)];
+      await p.syncCatalog();
+
+      final held = Completer<void>();
+      ffi.holdEncryptedPush = held;
+      final underWay = p.syncCatalog();
+      while (ffi.encryptedPushes < 2) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      api.peers = [
+        {'library_uuid': _pairedNode, 'connection_status': 'accepted'},
+      ];
+      p.peerRowAppeared();
+      ffi.holdEncryptedPush = null;
+      held.complete();
+      await underWay;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(p.catalogDirty, isTrue);
+      await p.syncCatalogIfDirty();
+      expect(ffi.coversEncrypted, [true, true, false]);
     });
   });
 
