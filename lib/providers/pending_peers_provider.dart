@@ -74,6 +74,10 @@ class PendingPeersProvider extends ChangeNotifier {
     if (onNewPeerDetected == null) return;
     try {
       final res = await _apiService.getPeers();
+      // A failed call comes back as an empty list (the local server may not
+      // answer yet at startup). Taken as "no peers", it would make every
+      // existing peer look newly paired on the next poll.
+      if (res.statusCode != 200) return;
       final data = res.data;
       List allPeers = [];
       if (data is Map && data['data'] != null) {
