@@ -3,7 +3,7 @@
 #
 # Forgejo webhook <noreply-webhook-forgejo@weblate.org>, 2026.
 msgid ""
-msgstr "Language: zh\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 09:18+0000\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Language: zh\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 18:28+0000\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Collector Bronze
 msgid "achievement_collector_bronze"
@@ -9579,12 +9579,15 @@ msgstr "撤销"
 msgid "carousel_own_lib_title"
 msgstr "书库顶部栏"
 
+#, fuzzy
 msgid "carousel_own_lib_desc"
 msgstr "在书库顶部显示正在阅读的书、最近添加的书和阅读推荐。"
 
+#, fuzzy
 msgid "carousel_peer_lib_title"
 msgstr "动态：网络同伴"
 
+#, fuzzy
 msgid "carousel_peer_lib_desc"
 msgstr "在网络同伴的图书馆顶部显示他们正在阅读的图书和最新添加的图书。"
 
