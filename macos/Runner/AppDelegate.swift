@@ -50,7 +50,9 @@ class AppDelegate: FlutterAppDelegate {
       window.setContentSize(NSSize(width: 1280, height: 800))
       window.center()
     }
-    super.applicationDidFinishLaunching(notification)
+    // No super call: FlutterAppDelegate does not implement
+    // applicationDidFinishLaunching:, so calling it raised an
+    // unrecognized-selector exception at launch on macOS 14.
   }
 
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
