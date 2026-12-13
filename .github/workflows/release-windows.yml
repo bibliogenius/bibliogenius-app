@@ -100,6 +100,11 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
+      # flutter-action unpacks the SDK with unzip from its bash script, and the
+      # windows-latest image no longer provides it (exit 127 in setup.sh).
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
