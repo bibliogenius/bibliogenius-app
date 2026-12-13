@@ -3,7 +3,7 @@
 #
 # Forgejo webhook <noreply-webhook-forgejo@weblate.org>, 2026.
 msgid ""
-msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 09:18+0000\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 18:28+0000\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Collector Bronze
 msgid "achievement_collector_bronze"
@@ -9579,12 +9579,15 @@ msgstr "실행 취소"
 msgid "carousel_own_lib_title"
 msgstr "내 서재 상단 영역"
 
+#, fuzzy
 msgid "carousel_own_lib_desc"
 msgstr "읽는 중인 책, 최근 추가한 책, 독서 추천을 서재 상단에 표시합니다."
 
+#, fuzzy
 msgid "carousel_peer_lib_title"
 msgstr "활동: 네트워크 서재"
 
+#, fuzzy
 msgid "carousel_peer_lib_desc"
 msgstr "네트워크 서재 상단에 상대방이 현재 읽고 있는 책과 최근 추가한 책을 표시합니다."
 
