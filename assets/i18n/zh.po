@@ -7089,7 +7089,7 @@ msgstr "在 Wi-Fi 上自动发现"
 
 #. Makes your library visible to nearby devices on the same Wi-Fi
 msgid "settings_network_discovery_desc"
-msgstr "让您的图书馆对同一 Wi-Fi 上的附近设备可见"
+msgstr "向同一 Wi-Fi 上的附近设备宣告您的图书馆，并发现它们的图书馆"
 
 #. Libraries detected
 msgid "settings_network_peers_detected"

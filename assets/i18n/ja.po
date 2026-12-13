@@ -7089,7 +7089,7 @@ msgstr "Wi-Fiでの自動検出"
 
 #. Makes your library visible to nearby devices on the same Wi-Fi
 msgid "settings_network_discovery_desc"
-msgstr "同じWi-Fi上の近くのデバイスにライブラリを表示します"
+msgstr "同じWi-Fi上の近くのデバイスにライブラリを知らせ、相手のライブラリを見つけます"
 
 #. Libraries detected
 msgid "settings_network_peers_detected"

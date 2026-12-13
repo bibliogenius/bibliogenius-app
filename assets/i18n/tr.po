@@ -6928,7 +6928,7 @@ msgstr "Wi-Fi'de otomatik keşif"
 
 #. Makes your library visible to nearby devices on the same Wi-Fi
 msgid "settings_network_discovery_desc"
-msgstr "Kütüphanenizi aynı Wi-Fi'deki yakın cihazlara görünür yapar"
+msgstr "Kütüphanenizi aynı Wi-Fi'deki yakın cihazlara duyurur ve onların kütüphanelerini bulur"
 
 #. Libraries detected
 msgid "settings_network_peers_detected"

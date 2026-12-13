@@ -7538,7 +7538,7 @@ msgid "settings_network_discovery"
 msgstr "Automatische Erkennung im Wi-Fi"
 
 msgid "settings_network_discovery_desc"
-msgstr "Macht Ihre Bibliothek für Geräte in der Nähe im selben Wi-Fi sichtbar"
+msgstr "Kündigt Ihre Bibliothek Geräten in der Nähe im selben Wi-Fi an und findet deren Bibliotheken"
 
 msgid "settings_network_enable_first"
 msgstr "Aktivieren Sie zuerst die Netzwerkfunktionen, um die Datenschutzoptionen zu konfigurieren."

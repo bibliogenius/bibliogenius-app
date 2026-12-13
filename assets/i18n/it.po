@@ -5998,7 +5998,7 @@ msgstr "Rilevamento automatico su Wi-Fi"
 
 #. Makes your library visible to nearby devices on the same Wi-Fi
 msgid "settings_network_discovery_desc"
-msgstr "Rende la tua biblioteca visibile ai dispositivi vicini sulla stessa rete Wi-Fi"
+msgstr "Annuncia la tua biblioteca ai dispositivi vicini sulla stessa rete Wi-Fi e trova le loro"
 
 #. Libraries detected
 msgid "settings_network_peers_detected"

@@ -6772,7 +6772,7 @@ msgstr "Descoberta automática no Wi-Fi"
 
 #. Makes your library visible to nearby devices on the same Wi-Fi
 msgid "settings_network_discovery_desc"
-msgstr "Torna sua biblioteca visível para dispositivos próximos na mesma rede Wi-Fi"
+msgstr "Anuncia sua biblioteca para dispositivos próximos na mesma rede Wi-Fi e encontra as deles"
 
 #. Libraries detected
 msgid "settings_network_peers_detected"
