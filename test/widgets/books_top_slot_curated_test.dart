@@ -75,23 +75,6 @@ CuratedList _eligibleList() => CuratedList(
   ],
 );
 
-/// A library with real activity, so the Activity segment exists too.
-List<Book> _activeLibrary() => [
-  Book(
-    id: 'reading',
-    title: 'Currently Reading',
-    readingStatus: 'reading',
-    startedReadingAt: DateTime.now().subtract(const Duration(days: 2)),
-    addedAt: DateTime.now().subtract(const Duration(days: 300)),
-  ),
-  for (var i = 0; i < 20; i++)
-    Book(
-      id: 'old$i',
-      title: 'Old $i',
-      addedAt: DateTime.now().subtract(const Duration(days: 400)),
-    ),
-];
-
 void main() {
   late ThemeProvider theme;
 
@@ -126,7 +109,7 @@ void main() {
               value: provider,
             ),
           ],
-          child: Scaffold(body: BooksTopSlot(books: _activeLibrary())),
+          child: const Scaffold(body: BooksTopSlot()),
         ),
       ),
     );
@@ -139,9 +122,7 @@ void main() {
     theme = ThemeProvider();
     TranslationService.setPoTranslationsForTest({
       'en': {
-        'books_slot_segment_activity': 'Activity',
         'books_slot_segment_discover': 'To discover · {count}',
-        'books_slot_tab_discover': 'To discover',
         'recently_added_title': 'Recent activity',
         'carousel_collapse_tooltip': 'Collapse',
         'carousel_hide_long_press_tooltip': 'Long press to hide',
@@ -160,8 +141,6 @@ void main() {
     tester,
   ) async {
     await pumpSlot(tester, suggestionCount: 3, corpus: [_eligibleList()]);
-    theme.setBooksSlotShowsDiscovery(true);
-    await tester.pump();
 
     expect(find.byType(CuratedListSuggestionCard), findsOneWidget);
     expect(find.byType(CompactSuggestionCard), findsWidgets);
@@ -169,8 +148,6 @@ void main() {
 
   testWidgets('it sits AFTER the book cards', (tester) async {
     await pumpSlot(tester, suggestionCount: 3, corpus: [_eligibleList()]);
-    theme.setBooksSlotShowsDiscovery(true);
-    await tester.pump();
 
     final lastBook = tester
         .getTopLeft(find.byType(CompactSuggestionCard).last)
@@ -203,8 +180,6 @@ void main() {
     tester,
   ) async {
     await pumpSlot(tester, suggestionCount: 3, corpus: const []);
-    theme.setBooksSlotShowsDiscovery(true);
-    await tester.pump();
 
     expect(find.byType(CuratedListSuggestionCard), findsNothing);
     expect(find.byType(CompactSuggestionCard), findsWidgets);
@@ -221,8 +196,6 @@ void main() {
     // count now rides on the collapsed summary alone, which is the only
     // place with room for it, so that is where the rule is pinned.
     await pumpSlot(tester, suggestionCount: 3, corpus: [_eligibleList()]);
-    theme.setBooksSlotShowsDiscovery(true);
-    await tester.pump();
     expect(find.byType(CuratedListSuggestionCard), findsOneWidget);
 
     theme.setCarouselCollapsedOwnLib(true);
@@ -239,8 +212,6 @@ void main() {
       suggestionCount: 3,
       corpus: [_eligibleList()],
     );
-    theme.setBooksSlotShowsDiscovery(true);
-    await tester.pump();
     expect(find.byType(CuratedListSuggestionCard), findsOneWidget);
 
     await provider.dismissExternal('list:goncourt');

@@ -46,7 +46,7 @@ class RecentlyAddedCarousel extends StatelessWidget {
 
   /// Replaces the default title in the header row, keeping the collapse
   /// chevron and its long-press-to-hide beside it. The library top slot
-  /// (ADR-062) passes its segmented control here so the whole slot rides
+  /// (ADR-062) passes its suggestions header here so the whole slot rides
   /// on this widget's hide/collapse machinery instead of duplicating it.
   final Widget? headerTitle;
 
@@ -56,7 +56,7 @@ class RecentlyAddedCarousel extends StatelessWidget {
   final Widget? bodyOverride;
 
   /// Replaces the collapsed bar's summary line, so a collapsed slot does
-  /// not describe recent additions while the reader is on another segment.
+  /// not describe recent additions when it is showing something else.
   final String? collapsedSummary;
 
   /// Optional override for tap handling. Defaults to GoRouter push to
@@ -179,9 +179,9 @@ class RecentlyAddedCarousel extends StatelessWidget {
   }
 
   /// The Activity selection, empty when the strip has nothing worth
-  /// showing. Public so the library top slot (ADR-062 section 4) can ask
-  /// whether the Activity segment exists at all without copying the
-  /// auto-hide heuristic, which would then drift from this one.
+  /// showing: the same selection and auto-hide the strip applies, exposed
+  /// so tests can pin that heuristic without pumping the widget.
+  @visibleForTesting
   static List<Book> activitySelection(List<Book> books, {int maxItems = 20}) {
     final selected = _select(books, maxItems);
     return _autoHide(books, selected) ? const [] : selected;
@@ -375,9 +375,8 @@ class _ExpandedStrip extends StatelessWidget {
 
     return Padding(
       // The same inset above the header as the one between it and the strip:
-      // the header is a row of pills when the slot is segmented, and a pill
-      // pinned tighter to the card's edge than to its own content read as
-      // clipped.
+      // a header pinned tighter to the card's edge than to its own content
+      // reads as clipped.
       padding: const EdgeInsets.fromLTRB(
         AppDesign.spacingMd,
         _headerInset,

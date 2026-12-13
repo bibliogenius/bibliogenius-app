@@ -9501,20 +9501,13 @@ msgid "carousel_own_lib_title"
 msgstr "Горна лента на библиотеката ми"
 
 msgid "carousel_own_lib_desc"
-msgstr "Показва в горната част на библиотеката ми текущите четива, последните добавяния и предложенията за четене."
-
-#. Settings switch for the Activity segment of the library top slot (ADR-062)
-msgid "books_slot_activity_title"
-msgstr "Активност в горната лента"
-
-msgid "books_slot_activity_desc"
-msgstr "Показва в горната лента на библиотеката ми текущите четива и последните добавяния, до предложенията за четене."
+msgstr "Показва в горната част на библиотеката ми предложенията за четене."
 
 msgid "carousel_peer_lib_title"
-msgstr "Активност: партньори"
+msgstr "Активност на контактите ми"
 
 msgid "carousel_peer_lib_desc"
-msgstr "Показва книгите, които партньорите четат в момента, и последните добавяния в горната част на техните библиотеки."
+msgstr "Показва в горната част на библиотеката на даден контакт книгите, които чете в момента, а след това последните добавяния."
 
 #. Save order (shelf reorder mode)
 msgid "save_shelf_order"
@@ -10957,17 +10950,9 @@ msgstr "Няма книга от това издателство във ваша
 msgid "publisher_page_open_semantic"
 msgstr "Книги, издадени от {publisher}"
 
-#. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
-msgid "books_slot_segment_activity"
-msgstr "Активност · {count}"
-
 #. Segment of the library top slot showing reading suggestions, {count} is how many are available (ADR-062)
 msgid "books_slot_segment_discover"
 msgstr "За откриване · {count}"
-
-#. Discovery tab of the library top slot. Countless on purpose: the two tabs and the collapse control share one phone-width row, and a count on each truncated this one (ADR-062)
-msgid "books_slot_tab_discover"
-msgstr "За откриване"
 
 #. Tooltip of the library app-bar action opening the reading suggestions (ADR-062)
 msgid "tooltip_open_recommendations"

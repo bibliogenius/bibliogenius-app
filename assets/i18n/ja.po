@@ -9574,13 +9574,6 @@ msgstr "ライブラリ上部の帯"
 msgid "carousel_own_lib_desc"
 msgstr "読書中の本、最近の追加、読書のおすすめをライブラリ上部に表示します。"
 
-#. Settings switch for the Activity segment of the library top slot (ADR-062)
-msgid "books_slot_activity_title"
-msgstr "上部の帯にアクティビティを表示"
-
-msgid "books_slot_activity_desc"
-msgstr "読書中の本と最近の追加を、読書のおすすめと並べてライブラリ上部の帯に表示します。"
-
 msgid "carousel_peer_lib_title"
 msgstr "アクティビティ: ピア"
 
@@ -10476,17 +10469,9 @@ msgstr "この出版社の本は蔵書にありません。"
 msgid "publisher_page_open_semantic"
 msgstr "{publisher} 刊行の本"
 
-#. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
-msgid "books_slot_segment_activity"
-msgstr "最近の動き · {count}"
-
 #. Segment of the library top slot showing reading suggestions, {count} is how many are available (ADR-062)
 msgid "books_slot_segment_discover"
 msgstr "発見 · {count}"
-
-#. Discovery tab of the library top slot. Countless on purpose: the two tabs and the collapse control share one phone-width row, and a count on each truncated this one (ADR-062)
-msgid "books_slot_tab_discover"
-msgstr "発見"
 
 #. Tooltip of the library app-bar action opening the reading suggestions (ADR-062)
 msgid "tooltip_open_recommendations"

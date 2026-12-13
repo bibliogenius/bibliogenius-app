@@ -9574,13 +9574,6 @@ msgstr "书库顶部栏"
 msgid "carousel_own_lib_desc"
 msgstr "在书库顶部显示正在阅读的书、最近添加的书和阅读推荐。"
 
-#. Settings switch for the Activity segment of the library top slot (ADR-062)
-msgid "books_slot_activity_title"
-msgstr "顶部栏显示动态"
-
-msgid "books_slot_activity_desc"
-msgstr "在书库顶部栏中与阅读推荐一起显示正在阅读的书和最近添加的书。"
-
 msgid "carousel_peer_lib_title"
 msgstr "动态：网络同伴"
 
@@ -10476,17 +10469,9 @@ msgstr "您的藏书中没有这家出版社的书。"
 msgid "publisher_page_open_semantic"
 msgstr "{publisher} 出版的图书"
 
-#. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
-msgid "books_slot_segment_activity"
-msgstr "近期动态 · {count}"
-
 #. Segment of the library top slot showing reading suggestions, {count} is how many are available (ADR-062)
 msgid "books_slot_segment_discover"
 msgstr "待发现 · {count}"
-
-#. Discovery tab of the library top slot. Countless on purpose: the two tabs and the collapse control share one phone-width row, and a count on each truncated this one (ADR-062)
-msgid "books_slot_tab_discover"
-msgstr "待发现"
 
 #. Tooltip of the library app-bar action opening the reading suggestions (ADR-062)
 msgid "tooltip_open_recommendations"

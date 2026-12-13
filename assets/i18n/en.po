@@ -9549,20 +9549,13 @@ msgid "carousel_own_lib_title"
 msgstr "Top of my library"
 
 msgid "carousel_own_lib_desc"
-msgstr "Shows your currently-reading books, latest additions and reading suggestions at the top of your library."
-
-#. Settings switch for the Activity segment of the library top slot (ADR-062)
-msgid "books_slot_activity_title"
-msgstr "Activity at the top"
-
-msgid "books_slot_activity_desc"
-msgstr "Shows your currently-reading books and latest additions at the top of your library, next to the reading suggestions."
+msgstr "Shows reading suggestions at the top of your library."
 
 msgid "carousel_peer_lib_title"
-msgstr "Activity: peers"
+msgstr "My contacts' activity"
 
 msgid "carousel_peer_lib_desc"
-msgstr "Shows peers' currently-reading books and latest additions at the top of their libraries."
+msgstr "Shows a contact's currently-reading books, then their latest additions, at the top of their library."
 
 #. Save order (shelf reorder mode)
 msgid "save_shelf_order"
@@ -10997,17 +10990,9 @@ msgstr "No book from this publisher in your library."
 msgid "publisher_page_open_semantic"
 msgstr "Books published by {publisher}"
 
-#. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
-msgid "books_slot_segment_activity"
-msgstr "Activity · {count}"
-
 #. Segment of the library top slot showing reading suggestions, {count} is how many are available (ADR-062)
 msgid "books_slot_segment_discover"
 msgstr "To discover · {count}"
-
-#. Discovery tab of the library top slot. Countless on purpose: the two tabs and the collapse control share one phone-width row, and a count on each truncated this one (ADR-062)
-msgid "books_slot_tab_discover"
-msgstr "To discover"
 
 #. Tooltip of the library app-bar action opening the reading suggestions (ADR-062)
 msgid "tooltip_open_recommendations"

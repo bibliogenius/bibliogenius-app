@@ -9574,13 +9574,6 @@ msgstr "내 서재 상단 영역"
 msgid "carousel_own_lib_desc"
 msgstr "읽는 중인 책, 최근 추가한 책, 독서 추천을 서재 상단에 표시합니다."
 
-#. Settings switch for the Activity segment of the library top slot (ADR-062)
-msgid "books_slot_activity_title"
-msgstr "상단 영역에 활동 표시"
-
-msgid "books_slot_activity_desc"
-msgstr "읽는 중인 책과 최근 추가한 책을 독서 추천과 함께 서재 상단 영역에 표시합니다."
-
 msgid "carousel_peer_lib_title"
 msgstr "활동: 네트워크 서재"
 
@@ -10476,17 +10469,9 @@ msgstr "내 서재에 이 출판사의 책이 없습니다."
 msgid "publisher_page_open_semantic"
 msgstr "{publisher}에서 출간한 책"
 
-#. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
-msgid "books_slot_segment_activity"
-msgstr "최근 활동 · {count}"
-
 #. Segment of the library top slot showing reading suggestions, {count} is how many are available (ADR-062)
 msgid "books_slot_segment_discover"
 msgstr "발견하기 · {count}"
-
-#. Discovery tab of the library top slot. Countless on purpose: the two tabs and the collapse control share one phone-width row, and a count on each truncated this one (ADR-062)
-msgid "books_slot_tab_discover"
-msgstr "발견하기"
 
 #. Tooltip of the library app-bar action opening the reading suggestions (ADR-062)
 msgid "tooltip_open_recommendations"

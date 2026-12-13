@@ -149,7 +149,6 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   // UI memory (transient, device-local).
   'carousel_hidden_own_lib',
   'carousel_hidden_peer_lib',
-  'books_slot_activity_hidden',
   'streak_celebration_last_shown',
   'streak_last_celebrated_milestone',
   'yearly_goal_celebrated_year',

@@ -668,7 +668,7 @@ class _BookListScreenState extends State<BookListScreen>
                     _filterBooks();
                   }),
                 ),
-              if (!_isLoading && !_isPlacePage) BooksTopSlot(books: _books),
+              if (!_isLoading && !_isPlacePage) const BooksTopSlot(),
               Expanded(
                 child: NotificationListener<ScrollNotification>(
                   onNotification: _handleBodyScroll,
@@ -930,7 +930,7 @@ class _BookListScreenState extends State<BookListScreen>
                     _filterBooks();
                   }),
                 ),
-              if (!_isLoading) BooksTopSlot(books: _books),
+              if (!_isLoading) const BooksTopSlot(),
               Expanded(
                 child: NotificationListener<ScrollNotification>(
                   onNotification: _handleBodyScroll,

@@ -9499,20 +9499,13 @@ msgid "carousel_own_lib_title"
 msgstr "Kitaplığımın üst bölümü"
 
 msgid "carousel_own_lib_desc"
-msgstr "Kitaplığımın üstünde okumakta olduklarımı, son eklenenleri ve okuma önerilerini gösterir."
-
-#. Settings switch for the Activity segment of the library top slot (ADR-062)
-msgid "books_slot_activity_title"
-msgstr "Üst bölümde etkinlik"
-
-msgid "books_slot_activity_desc"
-msgstr "Kitaplığımın üstünde, okuma önerilerinin yanında okumakta olduklarımı ve son eklenenleri gösterir."
+msgstr "Kitaplığımın üstünde okuma önerilerini gösterir."
 
 msgid "carousel_peer_lib_title"
-msgstr "Etkinlik: eşler"
+msgstr "Kişilerimin etkinliği"
 
 msgid "carousel_peer_lib_desc"
-msgstr "Eşlerin kütüphanelerinin üstünde şu anda okudukları kitapları ve son eklediklerini gösterir."
+msgstr "Bir kişinin kitaplığının üstünde şu anda okuduklarını, ardından son eklediklerini gösterir."
 
 #. Save order (shelf reorder mode)
 msgid "save_shelf_order"
@@ -10955,17 +10948,9 @@ msgstr "Kitaplığınızda bu yayınevine ait kitap yok."
 msgid "publisher_page_open_semantic"
 msgstr "{publisher} tarafından yayımlanan kitaplar"
 
-#. Segment of the library top slot showing recent activity, {count} is how many books it lists (ADR-062)
-msgid "books_slot_segment_activity"
-msgstr "Etkinlik · {count}"
-
 #. Segment of the library top slot showing reading suggestions, {count} is how many are available (ADR-062)
 msgid "books_slot_segment_discover"
 msgstr "Keşfedilecek · {count}"
-
-#. Discovery tab of the library top slot. Countless on purpose: the two tabs and the collapse control share one phone-width row, and a count on each truncated this one (ADR-062)
-msgid "books_slot_tab_discover"
-msgstr "Keşfedilecek"
 
 #. Tooltip of the library app-bar action opening the reading suggestions (ADR-062)
 msgid "tooltip_open_recommendations"
