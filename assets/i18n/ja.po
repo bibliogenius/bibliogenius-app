@@ -3,7 +3,7 @@
 #
 # Forgejo webhook <noreply-webhook-forgejo@weblate.org>, 2026.
 msgid ""
-msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 09:17+0000\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 18:28+0000\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Collector Bronze
 msgid "achievement_collector_bronze"
@@ -9579,12 +9579,15 @@ msgstr "元に戻す"
 msgid "carousel_own_lib_title"
 msgstr "ライブラリ上部の帯"
 
+#, fuzzy
 msgid "carousel_own_lib_desc"
 msgstr "読書中の本、最近の追加、読書のおすすめをライブラリ上部に表示します。"
 
+#, fuzzy
 msgid "carousel_peer_lib_title"
 msgstr "アクティビティ: ピア"
 
+#, fuzzy
 msgid "carousel_peer_lib_desc"
 msgstr "ピアの読書中の本と最近追加した本を、各ライブラリの上部に表示します。"
 
