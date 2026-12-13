@@ -1,5 +1,6 @@
 import 'package:bibliogenius/models/book.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
+import 'package:bibliogenius/theme/app_design.dart';
 import 'package:bibliogenius/utils/book_status.dart';
 import 'package:bibliogenius/widgets/book_cover_card.dart';
 import 'package:bibliogenius/widgets/book_cover_grid.dart';
@@ -261,6 +262,27 @@ void main() {
     final title = tester.getRect(find.text('reading_status_to_read'));
     final link = tester.getRect(find.byType(SeeAllLink));
     expect(link.top, greaterThanOrEqualTo(title.bottom));
+  });
+
+  testWidgets('the first header sits close under the filter, the others '
+      'keep their gap', (tester) async {
+    await pumpOverview(tester, [
+      MapEntry('reading', [book('a', 'reading')]),
+      MapEntry('read', [book('b', 'read')]),
+    ]);
+
+    final gridTop = tester.getTopLeft(find.byType(BookCoverGrid)).dy;
+    final firstHeaderTop = tester.getTopLeft(header('reading')).dy;
+    // The filter bar above already pads itself: a full section gap on top
+    // of it left a hole between the filter and the first row.
+    expect(firstHeaderTop - gridTop, AppDesign.spacingXs);
+
+    final firstRowBottom = tester
+        .getBottomLeft(find.byType(BookCoverCard).first)
+        .dy;
+    final secondHeaderTop = tester.getTopLeft(header('read')).dy;
+    // Between two sections: the row's bottom inset plus the section gap.
+    expect(secondHeaderTop - firstRowBottom, 8 + AppDesign.spacingLg);
   });
 
   testWidgets('no section at all shows the empty state', (tester) async {

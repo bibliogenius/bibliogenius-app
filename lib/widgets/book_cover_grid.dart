@@ -176,11 +176,13 @@ class BookCoverGrid extends StatelessWidget {
       // Keeps pull-to-refresh working when the rows are short.
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
-        for (final section in sections)
+        for (final (index, section) in sections.indexed)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               coverGridPadding,
-              AppDesign.spacingLg,
+              // The filter bar above pads itself: a full section gap on top
+              // of it reads as a hole before the first row.
+              index == 0 ? AppDesign.spacingXs : AppDesign.spacingLg,
               coverGridPadding,
               8,
             ),
