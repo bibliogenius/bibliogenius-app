@@ -66,6 +66,22 @@ bool shouldReplaceDisplayedBooks({
   return cachedCount > 0 || displayedCount == 0;
 }
 
+/// Whether a full background refresh brought back the peer's whole catalogue.
+///
+/// A page that fails on the way (unreadable answer, database error on the
+/// peer) comes back as "no books, nothing more" rather than as an error, so
+/// the page loop ends early without noticing. Only a refresh that received
+/// exactly the number of books the first page announced may replace the
+/// display and be cached as a full snapshot: a snapshot prunes every cached
+/// book it does not list.
+@visibleForTesting
+bool isCompleteCatalogueRefresh({
+  required int receivedCount,
+  required int announcedTotal,
+}) {
+  return receivedCount == announcedTotal;
+}
+
 class PeerBookListScreen extends StatefulWidget {
   final int peerId;
   final String peerName;
@@ -187,6 +203,10 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
   bool _isLoadingMore = false;
   bool _allBooksLoaded = false;
   static const int _pageSize = 20;
+
+  /// Page size of the full background refresh: the largest page a peer
+  /// serves, so the whole catalogue takes as few round trips as possible.
+  static const int _refreshPageSize = 50;
 
   /// LAN URL resolved from mDNS (overrides relay:// URL for this session)
   String? _lanUrl;
@@ -716,11 +736,13 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         debugPrint('Peer online - fetching books live from $url');
         try {
           if (cacheDisplayed || _books.isNotEmpty) {
-            // Cache or hub data already shown — quick background check via page 0
+            // Cache or hub data already shown: quick background check via
+            // page 0, asked at the refresh page size so a full refresh can
+            // start from it instead of fetching it again.
             final checkRes = await api.getPeerBooksPage(
               url,
               page: 0,
-              limit: _pageSize,
+              limit: _refreshPageSize,
             );
             if (!mounted) return;
 
@@ -738,7 +760,7 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
               debugPrint(
                 'Peer library changed (cached=${_books.length}, remote total=$total), refreshing',
               );
-              await _fullBackgroundRefresh(api);
+              await _fullBackgroundRefresh(api, firstPage: checkRes.data);
             }
           } else {
             // No cache, no hub data — paginated first page for instant display
@@ -963,71 +985,39 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
   /// Full background refresh: replace current data with a fresh snapshot
   /// of the peer's library.
   ///
-  /// Prefers a single delta-aware call when the peer supports it (ADR-028):
-  /// one HTTP round trip reconstructs the full catalog and the progress bar
-  /// does not restart from zero. Falls back to the paginated proxy loop on
-  /// any failure (peer unreachable direct, legacy peer without delta, etc.),
-  /// which transparently handles E2EE / relay.
-  Future<void> _fullBackgroundRefresh(ApiService api) async {
-    // Attempt delta refresh first.
-    try {
-      final res = await api.getPeerBooksDelta(_effectiveUrl);
-      if (!mounted) return;
-
-      final parsed = _parsePaginatedResponse(res.data);
-      // Shape must look like a full catalog. A raw list or a map with `books`
-      // both work via _parsePaginatedResponse. Defend against a totally
-      // empty / malformed body by not trusting a zero-total silently.
-      if (parsed.booksData.isNotEmpty || parsed.total == 0) {
-        final freshBooks = parsed.booksData
-            .map((json) => Book.fromJson(json as Map<String, dynamic>))
-            .toList();
-        setState(() {
-          _books = freshBooks;
-          _filteredBooks = _books;
-          _totalBooks = freshBooks.length;
-          _hasMorePages = false;
-          _allBooksLoaded = true;
-          _isRefreshing = false;
-          _isHubOnly = false;
-          // A successful direct fetch proves the peer is reachable, even if
-          // an earlier probe marked it offline. Keep the label in sync so
-          // the UI does not contradict the data freshly rendered below it.
-          _isPeerOnline = true;
-        });
-        if (_offlineCachingEnabled && widget.peerId > 0) {
-          // Full background refresh loaded the entire catalog → snapshot.
-          api
-              .cachePeerBooks(widget.peerId, _books, isFullSnapshot: true)
-              .catchError((_) {});
-        }
-        debugPrint(
-          'Delta refresh OK: ${freshBooks.length} books in one round trip',
-        );
-        return;
-      }
-      debugPrint(
-        'Delta refresh returned empty body; falling back to paginated',
-      );
-    } catch (e) {
-      debugPrint('Delta refresh failed ($e); falling back to paginated');
-    }
-
-    // Fallback: original paginated loop (supports E2EE / relay via proxy).
+  /// Every page goes through the local backend, which tries the end-to-end
+  /// encrypted lane first. The backend still falls back to the peer's public
+  /// catalogue when that lane fails or cannot be used. The screen itself never
+  /// dials the peer: a direct call would skip the encrypted lane altogether.
+  ///
+  /// [firstPage] is the body of page 0 at [_refreshPageSize] when the caller
+  /// already fetched it; the loop then starts at page 1.
+  Future<void> _fullBackgroundRefresh(
+    ApiService api, {
+    dynamic firstPage,
+  }) async {
     try {
       final allBooks = <Book>[];
       int page = 0;
       bool hasMore = true;
+      int? announcedTotal;
 
       while (hasMore && mounted) {
-        final res = await api.getPeerBooksPage(
-          _effectiveUrl,
-          page: page,
-          limit: _pageSize,
-        );
-        if (!mounted) return;
+        final dynamic data;
+        if (page == 0 && firstPage != null) {
+          data = firstPage;
+        } else {
+          final res = await api.getPeerBooksPage(
+            _effectiveUrl,
+            page: page,
+            limit: _refreshPageSize,
+          );
+          if (!mounted) return;
+          data = res.data;
+        }
 
-        final parsed = _parsePaginatedResponse(res.data);
+        final parsed = _parsePaginatedResponse(data);
+        announcedTotal ??= parsed.total;
         allBooks.addAll(
           parsed.booksData.map((json) => Book.fromJson(json)).toList(),
         );
@@ -1035,24 +1025,41 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         page++;
       }
 
-      if (mounted) {
-        setState(() {
-          _books = allBooks;
-          _filteredBooks = _books;
-          _totalBooks = allBooks.length;
-          _hasMorePages = false;
-          _allBooksLoaded = true;
-          _currentPage = page - 1;
-          _isRefreshing = false;
-          _isHubOnly = false;
-        });
+      if (!mounted) return;
 
-        if (_offlineCachingEnabled && widget.peerId > 0) {
-          // Full background refresh loaded the entire catalog → snapshot.
-          api
-              .cachePeerBooks(widget.peerId, _books, isFullSnapshot: true)
-              .catchError((_) {});
-        }
+      if (!isCompleteCatalogueRefresh(
+        receivedCount: allBooks.length,
+        announcedTotal: announcedTotal ?? 0,
+      )) {
+        // Keep what is on screen and leave the cache alone: the next refresh
+        // starts over from page 0.
+        debugPrint(
+          'Full background refresh incomplete (${allBooks.length} of '
+          '$announcedTotal books), keeping the current list',
+        );
+        setState(() => _isRefreshing = false);
+        return;
+      }
+
+      setState(() {
+        _books = allBooks;
+        _filteredBooks = _books;
+        _totalBooks = allBooks.length;
+        _hasMorePages = false;
+        _allBooksLoaded = true;
+        // Counted in refresh-size pages, unlike the scroll pages of
+        // [_loadMoreBooks]. Harmless while nothing is left to load: every
+        // path that sets [_hasMorePages] again also resets this to 0.
+        _currentPage = page - 1;
+        _isRefreshing = false;
+        _isHubOnly = false;
+      });
+
+      if (_offlineCachingEnabled && widget.peerId > 0) {
+        // The whole catalogue arrived: a full snapshot.
+        api
+            .cachePeerBooks(widget.peerId, _books, isFullSnapshot: true)
+            .catchError((_) {});
       }
     } catch (e) {
       debugPrint('Full background refresh failed: $e');
