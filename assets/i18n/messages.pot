@@ -13183,3 +13183,35 @@ msgstr ""
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr ""
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr ""
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr ""
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr ""
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr ""
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr ""
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr ""
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr ""
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr ""

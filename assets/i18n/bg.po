@@ -13233,3 +13233,35 @@ msgstr "Копирайте адреса и текста"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "Адресът и текстът са копирани"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "Това устройство ще излезе от акаунта"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "Преди това възстановяване устройството ще излезе от акаунта ви. Другите ви устройства не се променят.\n\nЗа да го свържете отново след това, ще ви трябва тайната фраза или друго устройство, свързано с акаунта."
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "Изход и възстановяване"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "Това устройство вече не е свързано с акаунта ви. Когато го свържете отново, библиотеката му ще бъде обединена с тази от акаунта; където двете се различават, се запазва версията от акаунта."
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "Това устройство излезе от акаунта ви заради възстановяването."
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "Свързване отново"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "Това устройство все още е свързано с акаунт. Излезте от него от екрана на акаунта и опитайте отново."
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "Устройството не можа да излезе от акаунта, затова нищо не беше възстановено. Опитайте отново."

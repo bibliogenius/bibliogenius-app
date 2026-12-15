@@ -13247,3 +13247,35 @@ msgstr "Copy the address and the text"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "Address and text copied"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "This device will be signed out of the account"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "Before this restore, this device will be signed out of your account. Your other devices do not change.\n\nTo sign it in again afterwards, you will need your passphrase, or another device signed in to the account."
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "Sign out and restore"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "This device is no longer signed in to your account. When you sign it in again, its library will be brought together with the account's; where the two differ, the account's version is kept."
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "This device was signed out of your account for the restore."
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "Sign in again"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "This device is still signed in to an account. Sign it out on the account screen, then try again."
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "This device could not be signed out of the account, so nothing was restored. Try again."

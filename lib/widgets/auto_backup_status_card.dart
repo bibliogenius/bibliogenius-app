@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/account_sync_provider.dart';
 import '../providers/hub_directory_provider.dart';
 import '../screens/backup_restore_wizard_screen.dart';
 import '../services/auth_service.dart';
@@ -428,6 +429,9 @@ class _AutoBackupBottomSheetState extends State<_AutoBackupBottomSheet> {
   Future<void> _restorePreviousVersion() async {
     final info = _rollback;
     if (info == null) return;
+    final accountSync = context.read<AccountSyncProvider>();
+    final willSignOut = await BackupActions.restoreWillSignOut(accountSync);
+    if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -435,9 +439,10 @@ class _AutoBackupBottomSheetState extends State<_AutoBackupBottomSheet> {
           ctx,
           'backup_rollback_dialog_title',
         )),
-        content: Text(TranslationService.translate(
+        content: Text(BackupActions.restoreConfirmationMessage(
           ctx,
-          'backup_rollback_dialog_message',
+          TranslationService.translate(ctx, 'backup_rollback_dialog_message'),
+          willSignOut: willSignOut,
         )),
         actions: [
           TextButton(
@@ -451,7 +456,9 @@ class _AutoBackupBottomSheetState extends State<_AutoBackupBottomSheet> {
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(TranslationService.translate(
               ctx,
-              'backup_rollback_dialog_confirm',
+              willSignOut
+                  ? 'restore_sign_out_confirm_button'
+                  : 'backup_rollback_dialog_confirm',
             )),
           ),
         ],
@@ -459,6 +466,8 @@ class _AutoBackupBottomSheetState extends State<_AutoBackupBottomSheet> {
     );
     if (confirmed != true) return;
     try {
+      // The engine refuses to restore over a signed-in library.
+      await BackupActions.signOutBeforeRestore(accountSync);
       final root = await getApplicationSupportDirectory();
       final dbPath = p.join(root.path, 'bibliogenius.db');
       await rust.restoreFromRollbackFfi(
@@ -474,11 +483,14 @@ class _AutoBackupBottomSheetState extends State<_AutoBackupBottomSheet> {
       exit(0);
     } catch (e) {
       if (!mounted) return;
-      _showSnack(TranslationService.translate(
-        context,
-        'backup_rollback_error',
-        params: {'error': '$e'},
-      ));
+      _showSnack(
+        BackupActions.restoreAccountFailureMessage(context, e) ??
+            TranslationService.translate(
+              context,
+              'backup_rollback_error',
+              params: {'error': '$e'},
+            ),
+      );
     }
   }
 

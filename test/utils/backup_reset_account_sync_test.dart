@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bibliogenius/providers/account_sync_provider.dart';
 import 'package:bibliogenius/services/ffi_service.dart';
+import 'package:bibliogenius/services/restore_sign_out_notice.dart';
 import 'package:bibliogenius/utils/backup_actions.dart';
 
 // A reset deletes rows from the account-sync replicated tables, and those
@@ -117,6 +119,163 @@ void main() {
         throwsException,
       );
       expect(ffi.logoutCalls, 0);
+    });
+  });
+
+  // A restore over a signed-in library is refused by the engine: the device
+  // signs out first, and the next launch owes the user a word about it.
+  group('signOutBeforeRestore', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({
+        '${RestoreSignOutNotice.flashKey}_dismissed': true,
+      });
+      await RestoreSignOutNotice.load();
+    });
+
+    test('leaves a device without an account alone', () async {
+      expect(await BackupActions.signOutBeforeRestore(provider), isFalse);
+      expect(ffi.logoutCalls, 0);
+      expect(RestoreSignOutNotice.pending, isFalse);
+    });
+
+    test('signs a signed-in device out and leaves a notice', () async {
+      ffi.statusJson = _signedIn;
+      expect(await BackupActions.signOutBeforeRestore(provider), isTrue);
+      expect(ffi.logoutCalls, 1);
+      expect(provider.signedIn, isFalse);
+      expect(RestoreSignOutNotice.pending, isTrue);
+
+      // The notice survives the restart that ends a restore, and one closed
+      // after an earlier restore shows again.
+      final prefs = await SharedPreferences.getInstance();
+      expect(
+        prefs.getBool('${RestoreSignOutNotice.flashKey}_dismissed'),
+        isNull,
+      );
+      await RestoreSignOutNotice.load();
+      expect(RestoreSignOutNotice.pending, isTrue);
+
+      await RestoreSignOutNotice.clear();
+      await RestoreSignOutNotice.load();
+      expect(RestoreSignOutNotice.pending, isFalse);
+    });
+
+    test('throws when sign-out fails, so nothing is restored', () async {
+      ffi.statusJson = _signedIn;
+      ffi.logoutError = Exception('db locked');
+      await expectLater(
+        BackupActions.signOutBeforeRestore(provider),
+        throwsException,
+      );
+      expect(RestoreSignOutNotice.pending, isFalse);
+    });
+
+    test('throws when the account status cannot be read', () async {
+      ffi.statusError = Exception('db locked');
+      await expectLater(
+        BackupActions.signOutBeforeRestore(provider),
+        throwsException,
+      );
+      expect(ffi.logoutCalls, 0);
+    });
+  });
+
+  // The engine refuses a restore over a signed-in library only once the
+  // secret is known to open the archive: the sign-out waits for that refusal.
+  group('restoreSigningOutIfRefused', () {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      await RestoreSignOutNotice.load();
+    });
+
+    test('does not sign out when the restore goes through', () async {
+      ffi.statusJson = _signedIn;
+      var runs = 0;
+      final result = await BackupActions.restoreSigningOutIfRefused(
+        provider,
+        () async => ++runs,
+      );
+      expect(result, 1);
+      expect(ffi.logoutCalls, 0);
+    });
+
+    test('does not sign out for a wrong secret', () async {
+      ffi.statusJson = _signedIn;
+      await expectLater(
+        BackupActions.restoreSigningOutIfRefused<int>(
+          provider,
+          () async => throw Exception('bad signature: wrong secret'),
+        ),
+        throwsException,
+      );
+      expect(ffi.logoutCalls, 0);
+      expect(RestoreSignOutNotice.pending, isFalse);
+    });
+
+    test('signs out on the refusal, then restores', () async {
+      ffi.statusJson = _signedIn;
+      var runs = 0;
+      var signedOut = false;
+      final result = await BackupActions.restoreSigningOutIfRefused(
+        provider,
+        () async {
+          runs++;
+          if (ffi.logoutCalls == 0) {
+            throw Exception('account signed in: sign out first');
+          }
+          return runs;
+        },
+        onSignedOut: () => signedOut = true,
+      );
+      expect(result, 2);
+      expect(ffi.logoutCalls, 1);
+      expect(signedOut, isTrue);
+      expect(RestoreSignOutNotice.pending, isTrue);
+    });
+
+    test('reports a second failure once signed out', () async {
+      ffi.statusJson = _signedIn;
+      var signedOut = false;
+      await expectLater(
+        BackupActions.restoreSigningOutIfRefused<int>(
+          provider,
+          () async => throw Exception(
+            ffi.logoutCalls == 0 ? 'account signed in' : 'io error: disk full',
+          ),
+          onSignedOut: () => signedOut = true,
+        ),
+        throwsA(predicate((e) => e.toString().contains('disk full'))),
+      );
+      expect(signedOut, isTrue);
+    });
+
+    test('does not loop when the device already reads as signed out', () async {
+      var runs = 0;
+      await expectLater(
+        BackupActions.restoreSigningOutIfRefused<int>(provider, () async {
+          runs++;
+          throw Exception('account signed in');
+        }),
+        throwsException,
+      );
+      expect(runs, 1);
+      expect(ffi.logoutCalls, 0);
+    });
+  });
+
+  group('restoreWillSignOut', () {
+    test('is false without an account', () async {
+      expect(await BackupActions.restoreWillSignOut(provider), isFalse);
+    });
+
+    test('is true when signed in', () async {
+      ffi.statusJson = _signedIn;
+      expect(await BackupActions.restoreWillSignOut(provider), isTrue);
+    });
+
+    test('is true when the account status cannot be read', () async {
+      ffi.statusError = Exception('db locked');
+      expect(await BackupActions.restoreWillSignOut(provider), isTrue);
     });
   });
 

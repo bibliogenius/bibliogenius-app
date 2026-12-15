@@ -13226,3 +13226,35 @@ msgstr "Copia l'indirizzo e il testo"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "Indirizzo e testo copiati"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "Questo dispositivo verrà disconnesso dall'account"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "Prima di questo ripristino, questo dispositivo verrà disconnesso dal tuo account. Gli altri tuoi dispositivi non cambiano.\n\nPer ricollegarlo in seguito ti servirà la tua passphrase, oppure un altro dispositivo collegato all'account."
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "Disconnetti e ripristina"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "Questo dispositivo non è più collegato al tuo account. Quando lo ricollegherai, la sua biblioteca sarà riunita a quella dell'account; dove le due differiscono, resta la versione dell'account."
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "Questo dispositivo è stato disconnesso dal tuo account per il ripristino."
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "Ricollega"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "Questo dispositivo è ancora collegato a un account. Disconnettilo dalla schermata dell'account, poi riprova."
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "Non è stato possibile disconnettere questo dispositivo dall'account, quindi non è stato ripristinato nulla. Riprova."

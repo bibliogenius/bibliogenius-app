@@ -3,7 +3,9 @@ import 'dart:io' as io;
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/account_sync_provider.dart';
 import '../../widgets/contextual_help_sheet.dart';
 import '../../services/translation_service.dart';
 import '../../utils/backup_actions.dart';
@@ -233,6 +235,9 @@ class _RollbackTileState extends State<_RollbackTile> {
   Future<void> _confirm() async {
     final info = _info;
     if (info == null) return;
+    final accountSync = context.read<AccountSyncProvider>();
+    final willSignOut = await BackupActions.restoreWillSignOut(accountSync);
+    if (!mounted) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -240,7 +245,11 @@ class _RollbackTileState extends State<_RollbackTile> {
           TranslationService.translate(ctx, 'backup_rollback_dialog_title'),
         ),
         content: Text(
-          TranslationService.translate(ctx, 'backup_rollback_dialog_message'),
+          BackupActions.restoreConfirmationMessage(
+            ctx,
+            TranslationService.translate(ctx, 'backup_rollback_dialog_message'),
+            willSignOut: willSignOut,
+          ),
         ),
         actions: [
           TextButton(
@@ -254,7 +263,9 @@ class _RollbackTileState extends State<_RollbackTile> {
             child: Text(
               TranslationService.translate(
                 ctx,
-                'backup_rollback_dialog_confirm',
+                willSignOut
+                    ? 'restore_sign_out_confirm_button'
+                    : 'backup_rollback_dialog_confirm',
               ),
             ),
           ),
@@ -263,6 +274,8 @@ class _RollbackTileState extends State<_RollbackTile> {
     );
     if (confirmed != true) return;
     try {
+      // The engine refuses to restore over a signed-in library.
+      await BackupActions.signOutBeforeRestore(accountSync);
       final dbPath = await _liveDbPath();
       await rust.restoreFromRollbackFfi(
         rollbackPath: info.path,
@@ -279,11 +292,12 @@ class _RollbackTileState extends State<_RollbackTile> {
         SnackBar(
           backgroundColor: Colors.red,
           content: Text(
-            TranslationService.translate(
-              context,
-              'backup_rollback_error',
-              params: {'error': '$e'},
-            ),
+            BackupActions.restoreAccountFailureMessage(context, e) ??
+                TranslationService.translate(
+                  context,
+                  'backup_rollback_error',
+                  params: {'error': '$e'},
+                ),
           ),
         ),
       );

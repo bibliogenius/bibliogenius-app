@@ -251,6 +251,10 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   // "Don't show again" on the cover scan tips: a fact about this install's
   // UI, like the dismissals above.
   'cover_scan_tips_dismissed', // CoverCameraHelper.scanTipsDismissedPrefKey
+  // A restore signed this install out of its account and owes the user a
+  // word about it at the next launch: a fact about this install, which must
+  // survive the restore that raised it rather than come from an archive.
+  'restore_signed_out_pending', // RestoreSignOutNotice
 
   // Bookshop/library linking (POC). Conservative v1 call: dropped on
   // restore. The three JSON lists are String-restorable and could be

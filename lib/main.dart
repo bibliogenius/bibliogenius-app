@@ -23,6 +23,7 @@ import 'services/mdns_service.dart';
 import 'services/ffi_service.dart';
 import 'services/network_use_signals_reader.dart';
 import 'services/online_services_consent.dart';
+import 'services/restore_sign_out_notice.dart';
 import 'services/avatar_sync_service.dart';
 import 'services/curated_lists_service.dart';
 import 'src/rust/api/frb.dart' as frb;
@@ -1832,6 +1833,31 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
         ),
       );
 
+      // A restore signed this device out of its account, then closed the
+      // app: say so on the way back in, with the door to join again. Owed
+      // until the device joins an account or the user closes the notice.
+      final accountSync = Provider.of<AccountSyncProvider>(
+        context,
+        listen: false,
+      );
+      accountSync.addListener(() {
+        if (accountSync.signedIn) unawaited(RestoreSignOutNotice.clear());
+      });
+      flashProvider.register(
+        FlashMessageDefinition(
+          key: RestoreSignOutNotice.flashKey,
+          textKey: 'restore_signed_out_banner',
+          actionTextKey: 'restore_signed_out_banner_action',
+          actionRoute: '/account-sync',
+          icon: Icons.cloud_off_outlined,
+          condition: (ctx) =>
+              RestoreSignOutNotice.pending &&
+              !Provider.of<AccountSyncProvider>(ctx).signedIn,
+          excludedRoutes: ['/account-sync', '/onboarding'],
+          onDismissed: () => unawaited(RestoreSignOutNotice.clear()),
+        ),
+      );
+
       // Diagnostic: a foreign application holds the usual port, so the embedded
       // server slid to the next free one. Peers keep contacting the usual port,
       // where that application answers in our place, so direct reachability is
@@ -1941,7 +1967,10 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
       );
       updateCheck.load().then((_) => updateCheck.checkIfDue());
 
-      flashProvider.loadDismissedFlags();
+      // The notice is read first: its banner's condition looks at it.
+      RestoreSignOutNotice.load().whenComplete(
+        flashProvider.loadDismissedFlags,
+      );
 
       // Both signals come from two local queries; loading them once here keeps
       // the banner out of every screen's build path.

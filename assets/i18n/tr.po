@@ -13231,3 +13231,35 @@ msgstr "Adresi ve metni kopyala"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "Adres ve metin kopyalandı"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "Bu cihazın hesap oturumu kapatılacak"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "Bu geri yüklemeden önce bu cihazın hesap oturumu kapatılacak. Diğer cihazlarınız değişmez.\n\nSonrasında yeniden bağlamak için gizli ifadeniz ya da hesaba bağlı başka bir cihaz gerekir."
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "Oturumu kapat ve geri yükle"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "Bu cihaz artık hesabınıza bağlı değil. Yeniden bağladığınızda kitaplığı hesaptakiyle birleştirilecek; ikisinin farklı olduğu yerde hesaptaki sürüm korunur."
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "Geri yükleme için bu cihazın hesap oturumu kapatıldı."
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "Yeniden bağla"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "Bu cihaz hâlâ bir hesaba bağlı. Hesap ekranından oturumu kapatın, sonra yeniden deneyin."
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "Bu cihazın hesap oturumu kapatılamadı, bu yüzden hiçbir şey geri yüklenmedi. Yeniden deneyin."

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
@@ -7,12 +8,14 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../providers/account_sync_provider.dart';
 import '../services/online_services_consent.dart';
 import '../services/auth_service.dart';
 import '../services/backup_prefs_whitelist.dart';
 import '../services/backup_scheduler_service.dart';
 import '../services/translation_service.dart';
 import '../utils/app_restart.dart';
+import '../utils/backup_actions.dart';
 import '../src/rust/api/frb.dart' as rust;
 
 /// 7-step wizard that drives a full `.bgbackup` restore (ADR-037 §5).
@@ -58,6 +61,9 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
   rust.FrbBackupManifestPreview? _manifest;
   Uint8List? _secretBytes;
   String _mode = 'replace';
+  /// True once this restore has signed the device out of its account: the
+  /// result step then says so, whether the restore went through or not.
+  bool _signedOutForRestore = false;
   // Default: aligned with the writer's heuristic. Pre-checked when archive
   // includes identity AND was written with `unlock_kind == "passphrase"`,
   // i.e. the user explicitly opted into clone export.
@@ -266,6 +272,7 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
     // Capture the AuthService reference now so we don't need to reach back
     // into the `context` after the heavy async restore call.
     final auth = context.read<AuthService>();
+    final accountSync = context.read<AccountSyncProvider>();
 
     setState(() {
       _step = _WizardStep.progress;
@@ -275,6 +282,7 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
     try {
       final db = await _liveDbPath();
       final coverDir = await _coverDir();
+      if (!mounted) return;
 
       setState(() => _progressLabel = _mode == 'replace'
           ? _t('wizard_restore_progress_replacing')
@@ -289,14 +297,18 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
       // value is passed through honestly as "unknown identity".
       final localLibraryUuid = _localLibraryUuid;
 
-      final summary = await rust.restoreBackupFfi(
-        archivePath: path,
-        secretBytes: secret,
-        mode: _mode,
-        restoreIdentity: _restoreIdentity,
-        localLibraryUuid: localLibraryUuid,
-        dbPath: db,
-        coverDir: coverDir,
+      final summary = await BackupActions.restoreSigningOutIfRefused(
+        accountSync,
+        () => rust.restoreBackupFfi(
+          archivePath: path,
+          secretBytes: secret,
+          mode: _mode,
+          restoreIdentity: _restoreIdentity,
+          localLibraryUuid: localLibraryUuid,
+          dbPath: db,
+          coverDir: coverDir,
+        ),
+        onSignedOut: () => _signedOutForRestore = true,
       );
 
       // Apply identity-related side effects on the Flutter side, per
@@ -355,7 +367,13 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
         return;
       }
       String friendly;
-      if (msg.contains('bad signature')) {
+      final accountFailure = BackupActions.restoreAccountFailureMessage(
+        context,
+        e,
+      );
+      if (accountFailure != null) {
+        friendly = accountFailure;
+      } else if (msg.contains('bad signature')) {
         friendly = _t('wizard_restore_error_bad_secret');
       } else if (msg.contains('schema_version')) {
         friendly = _t('wizard_restore_error_schema_too_new_short');
@@ -421,8 +439,11 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
     // until they tap the explicit restart button.
     final mustBlockExit =
         _step == _WizardStep.result && _resultSummary != null;
+    // Leaving mid-restore would wipe the secret a second attempt still needs
+    // (after the sign-out), and hide the result of a restore that goes on.
+    final restoring = _step == _WizardStep.progress;
     return PopScope(
-      canPop: !mustBlockExit,
+      canPop: !mustBlockExit && !restoring,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && mustBlockExit) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -434,7 +455,7 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          automaticallyImplyLeading: !mustBlockExit,
+          automaticallyImplyLeading: !mustBlockExit && !restoring,
           title: Text(_t('wizard_restore_app_bar_title')),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(2),
@@ -667,7 +688,11 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
             ),
             const Spacer(),
             FilledButton(
-              onPressed: () => setState(() => _step = _WizardStep.confirm),
+              onPressed: () {
+                // The confirm step says whether the device will be signed out.
+                unawaited(context.read<AccountSyncProvider>().refreshStatus());
+                setState(() => _step = _WizardStep.confirm);
+              },
               child: Text(_t('wizard_restore_button_continue')),
             ),
           ],
@@ -779,24 +804,49 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
     final summary = isReplace
         ? _t('wizard_restore_confirm_summary_replace')
         : _t('wizard_restore_confirm_summary_merge');
+    final accountSync = context.watch<AccountSyncProvider>();
+    final willSignOut = accountSync.signedIn || accountSync.error != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_t('wizard_restore_step_confirm_title'),
-            style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 16),
-        Card(
-          color: Theme.of(context).colorScheme.surfaceContainerHigh,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(summary),
+        // Scrolls: with the account warning and a large text size, the
+        // texts no longer fit above the buttons.
+        Expanded(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_t('wizard_restore_step_confirm_title'),
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 16),
+                Card(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(summary),
+                  ),
+                ),
+                if (isReplace) ...[
+                  const SizedBox(height: 16),
+                  Text(_t('wizard_restore_confirm_restart_warning')),
+                ],
+                if (willSignOut) ...[
+                  const SizedBox(height: 16),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      _t('restore_sign_out_warning_title'),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(_t('restore_sign_out_warning_body')),
+                ],
+              ],
+            ),
           ),
         ),
-        if (isReplace) ...[
-          const SizedBox(height: 16),
-          Text(_t('wizard_restore_confirm_restart_warning')),
-        ],
-        const Spacer(),
+        const SizedBox(height: 16),
         Row(
           children: [
             TextButton(
@@ -807,7 +857,13 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
             FilledButton.icon(
               onPressed: _runRestore,
               icon: const Icon(Icons.restart_alt),
-              label: Text(_t('wizard_restore_button_restore')),
+              label: Text(
+                _t(
+                  willSignOut
+                      ? 'restore_sign_out_confirm_button'
+                      : 'wizard_restore_button_restore',
+                ),
+              ),
             ),
           ],
         ),
@@ -873,6 +929,10 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
           if (summary.rollbackPath != null)
             _kvRow(
                 _t('wizard_restore_kv_rollback_path'), summary.rollbackPath!),
+          if (_signedOutForRestore) ...[
+            const SizedBox(height: 16),
+            Text(_t('restore_signed_out_result')),
+          ],
           const Spacer(),
           if (isReplace)
             FilledButton.icon(
@@ -906,6 +966,10 @@ class _BackupRestoreWizardScreenState extends State<BackupRestoreWizardScreen> {
         const SizedBox(height: 16),
         Text(_t('wizard_restore_step_result_failure_intact'),
             style: Theme.of(context).textTheme.bodyMedium),
+        if (_signedOutForRestore) ...[
+          const SizedBox(height: 16),
+          Text(_t('restore_signed_out_result')),
+        ],
         const Spacer(),
         Row(
           children: [

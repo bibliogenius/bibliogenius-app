@@ -25,6 +25,7 @@ import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/backup_prefs_whitelist.dart';
 import '../services/mdns_service.dart';
+import '../services/restore_sign_out_notice.dart';
 import '../services/translation_service.dart';
 import '../src/rust/api/frb.dart' as rust;
 import 'app_restart.dart';
@@ -921,15 +922,112 @@ class BackupActions {
   static Future<void> signOutBeforeFullReset(
     AccountSyncProvider accountSync,
   ) async {
+    await _signOut(accountSync);
+  }
+
+  /// Sign this device out of the account for a restore, and leave a notice
+  /// for the next launch. The engine refuses to restore over a signed-in
+  /// library: a backup carries the sync clocks of the day it was made, and
+  /// the account's other devices would discard what this one writes after
+  /// going back to them. Returns whether the device was signed in. Throws
+  /// when it cannot be sure the device is signed out.
+  ///
+  /// A restore that asks for a secret goes through
+  /// [restoreSigningOutIfRefused] instead of calling this first.
+  static Future<bool> signOutBeforeRestore(
+    AccountSyncProvider accountSync,
+  ) async {
+    final wasSignedIn = await _signOut(accountSync);
+    if (wasSignedIn) await RestoreSignOutNotice.raise();
+    return wasSignedIn;
+  }
+
+  /// Run [restore]; when the engine refuses it because the device is signed
+  /// in to an account, sign the device out and run it once more.
+  ///
+  /// The sign-out waits for that refusal on purpose: the engine only gives it
+  /// once the secret is known to open the archive, so a mistyped secret or an
+  /// archive this version cannot read never costs the user their session.
+  /// [onSignedOut] is called as soon as the device is signed out, whatever
+  /// the second run gives.
+  static Future<T> restoreSigningOutIfRefused<T>(
+    AccountSyncProvider accountSync,
+    Future<T> Function() restore, {
+    VoidCallback? onSignedOut,
+  }) async {
+    try {
+      return await restore();
+    } catch (e) {
+      if (!isSignedInRefusal(e)) rethrow;
+      // Refused although the device reads as signed out: signing out again
+      // would change nothing, so the refusal stands.
+      if (!await signOutBeforeRestore(accountSync)) rethrow;
+    }
+    onSignedOut?.call();
+    return restore();
+  }
+
+  /// Whether [error] is the engine refusing to restore over a library signed
+  /// in to an account.
+  static bool isSignedInRefusal(Object error) =>
+      error.toString().contains('account signed in');
+
+  /// The translated message for a restore that failed because of the account,
+  /// or null for any other failure.
+  static String? restoreAccountFailureMessage(
+    BuildContext context,
+    Object error,
+  ) {
+    final text = error.toString();
+    if (text.contains('account sign-out failed') ||
+        text.contains('account status unreadable')) {
+      return TranslationService.translate(context, 'restore_sign_out_failed');
+    }
+    if (isSignedInRefusal(error)) {
+      return TranslationService.translate(
+        context,
+        'restore_error_account_signed_in',
+      );
+    }
+    return null;
+  }
+
+  /// Whether a restore started now would sign this device out first, for the
+  /// confirmation to say so. An unreadable status answers true: the restore
+  /// will not go through without settling it.
+  static Future<bool> restoreWillSignOut(AccountSyncProvider accountSync) async {
+    await accountSync.refreshStatus();
+    return accountSync.error != null || accountSync.signedIn;
+  }
+
+  /// The message of a restore confirmation, with the sign-out warning after
+  /// it when [willSignOut].
+  static String restoreConfirmationMessage(
+    BuildContext context,
+    String message, {
+    required bool willSignOut,
+  }) {
+    if (!willSignOut) return message;
+    final warning = TranslationService.translate(
+      context,
+      'restore_sign_out_warning_body',
+    );
+    return '$message\n\n$warning';
+  }
+
+  /// Returns whether the device was signed in. Throws when the status cannot
+  /// be read or the sign-out did not go through.
+  static Future<bool> _signOut(AccountSyncProvider accountSync) async {
     await accountSync.refreshStatus();
     if (accountSync.error != null) {
       throw Exception('account status unreadable (${accountSync.error})');
     }
-    if (!accountSync.signedIn) return;
+    if (!accountSync.signedIn) return false;
     await accountSync.logout();
     if (accountSync.error != null || accountSync.signedIn) {
       throw Exception('account sign-out failed (${accountSync.error})');
     }
+    return true;
   }
 
   /// `ApiService.resetApp` reports an FFI failure as a 500 response instead of

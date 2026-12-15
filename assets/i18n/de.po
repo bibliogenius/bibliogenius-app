@@ -13094,3 +13094,35 @@ msgstr "Adresse und Text kopieren"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "Adresse und Text kopiert"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "Dieses Gerät wird vom Konto abgemeldet"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "Vor dieser Wiederherstellung wird dieses Gerät von deinem Konto abgemeldet. Deine anderen Geräte ändern sich nicht.\n\nUm es danach wieder anzumelden, brauchst du deine Passphrase oder ein anderes Gerät, das am Konto angemeldet ist."
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "Abmelden und wiederherstellen"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "Dieses Gerät ist nicht mehr an deinem Konto angemeldet. Wenn du es wieder anmeldest, wird seine Bibliothek mit der des Kontos zusammengeführt; wo sich beide unterscheiden, bleibt die Version des Kontos erhalten."
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "Dieses Gerät wurde für die Wiederherstellung von deinem Konto abgemeldet."
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "Wieder anmelden"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "Dieses Gerät ist noch an einem Konto angemeldet. Melde es im Kontobildschirm ab und versuche es erneut."
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "Dieses Gerät konnte nicht vom Konto abgemeldet werden, daher wurde nichts wiederhergestellt. Versuche es erneut."
