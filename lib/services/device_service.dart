@@ -46,8 +46,7 @@ class DeviceService {
         final info = await _deviceInfo.macOsInfo;
         return info.model; // e.g. "MacBook Pro"
       } else if (Platform.isLinux) {
-        final info = await _deviceInfo.linuxInfo;
-        return info.prettyName; // e.g. "Ubuntu 22.04"
+        return linuxDeviceName(); // e.g. "Ubuntu 22.04", "Linux" in a snap
       } else if (Platform.isWindows) {
         final info = await _deviceInfo.windowsInfo;
         return info.productName; // e.g. "Windows 11"
@@ -56,6 +55,29 @@ class DeviceService {
       debugPrint('DeviceService.getDeviceModel error: $e');
     }
     return null;
+  }
+
+  /// Human-readable name of a Linux machine, shared by the default library
+  /// name and [getDeviceModel].
+  ///
+  /// Inside a snap (the `SNAP` variable is set), /etc/os-release is the one
+  /// of the snap's base, so its pretty name would read "Ubuntu Core 22" on
+  /// every machine. The host's os-release is not readable without the broad
+  /// system-observe plug, and the hostname often carries the user's first
+  /// name, so a generic "Linux" is reported instead. Outside a snap
+  /// (AppImage, dev build), the os-release pretty name is kept.
+  ///
+  /// [environment] and [loadPrettyName] are injectable for tests.
+  static Future<String?> linuxDeviceName({
+    Map<String, String>? environment,
+    Future<String?> Function()? loadPrettyName,
+  }) async {
+    final env = environment ?? Platform.environment;
+    if ((env['SNAP'] ?? '').isNotEmpty) return 'Linux';
+    final load =
+        loadPrettyName ??
+        () async => (await DeviceInfoPlugin().linuxInfo).prettyName;
+    return load();
   }
 
   /// Salt mixed into the fingerprint of non-release builds (`flutter run`,

@@ -16,6 +16,7 @@ import 'services/api_service.dart';
 import 'services/account_sync_scheduler.dart';
 import 'services/backup_scheduler_service.dart';
 import 'services/cover_enrichment_coordinator.dart';
+import 'services/device_service.dart';
 import 'services/sync_service.dart';
 import 'services/translation_service.dart';
 import 'services/mdns_service.dart';
@@ -340,8 +341,7 @@ Future<String?> _getDeviceName() async {
       // Fallback to hostname if computerName is empty
       return Platform.localHostname;
     } else if (Platform.isLinux) {
-      final linux = await deviceInfo.linuxInfo;
-      return linux.prettyName; // e.g. "Ubuntu 22.04"
+      return DeviceService.linuxDeviceName(); // e.g. "Ubuntu 22.04"
     } else if (Platform.isWindows) {
       final windows = await deviceInfo.windowsInfo;
       return windows.productName; // e.g. "Windows 11"
