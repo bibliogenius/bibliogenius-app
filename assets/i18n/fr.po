@@ -4124,7 +4124,7 @@ msgstr "Formats"
 
 #. Enable support for managing physical and digital formats.
 msgid "module_digital_formats_desc"
-msgstr "Activer la gestion des formats physiques et numériques (papie, e-books, audio)."
+msgstr "Activer la gestion des formats physiques et numériques (papier, e-books, audio)."
 
 #. Gamification
 msgid "module_gamification"
