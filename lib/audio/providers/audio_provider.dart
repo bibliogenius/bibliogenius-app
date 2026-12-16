@@ -69,6 +69,12 @@ class AudioProvider extends ChangeNotifier {
   /// Check if we've already searched for a book (regardless of result)
   bool hasSearched(String bookId) => _audioCache.containsKey(bookId);
 
+  /// Whether the module is on and an earlier search found audio for the book.
+  ///
+  /// Reads the cache only: it never starts a search.
+  bool hasAudioFor(String bookId) =>
+      _isEnabled && (_audioCache[bookId]?.isNotEmpty ?? false);
+
   /// Initialize provider: load settings and check connectivity
   Future<void> _initialize() async {
     try {

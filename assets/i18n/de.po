@@ -373,6 +373,10 @@ msgstr "Hörbuch wird gesucht..."
 msgid "audio_available"
 msgstr "Hörbuch verfügbar"
 
+#. Listen to the audiobook
+msgid "audio_go_to_player"
+msgstr "Hörbuch anhören"
+
 #. Listen on {source} (the audiobook source name)
 msgid "audio_listen_on"
 msgstr "Anhören auf {source}"

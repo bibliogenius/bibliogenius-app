@@ -6171,6 +6171,10 @@ msgstr "正在搜索有声书…"
 msgid "audio_available"
 msgstr "有声书可用"
 
+#. Listen to the audiobook
+msgid "audio_go_to_player"
+msgstr "收听有声书"
+
 #. Listen on {source} (the audiobook source name)
 msgid "audio_listen_on"
 msgstr "在 {source} 上收听"

@@ -1,11 +1,17 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:bibliogenius/audio/models/audio_resource.dart';
 import 'package:bibliogenius/audio/providers/audio_provider.dart';
+import 'package:bibliogenius/audio/services/audiobook_service.dart';
 import 'package:bibliogenius/data/repositories/book_repository.dart';
 import 'package:bibliogenius/data/repositories/collection_repository.dart';
 import 'package:bibliogenius/data/repositories/contact_repository.dart';
@@ -130,8 +136,63 @@ const _catalogue = {
     'status_change_ownership_no_desc': 'It stays under its reading status.',
     'status_change_ownership_show_all': 'Show everything in my library',
     'status_change_ownership_show_all_desc': 'Owned or not, together.',
+    'audio_available': 'Audiobook Available',
+    'audio_go_to_player': 'Listen to the audiobook',
+    'audio_wifi_required': 'Wi-Fi required',
+    'audio_open': 'Open',
   },
 };
+
+/// An audiobook search the test answers when it chooses, counting the
+/// requests it receives.
+class _FakeAudiobookService extends Fake implements AudiobookService {
+  final _pending = Completer<AudioResource?>();
+  int calls = 0;
+
+  void answer(AudioResource? result) => _pending.complete(result);
+
+  @override
+  Future<AudioResource?> searchByTitleAndAuthor({
+    required String bookId,
+    required String title,
+    String? author,
+    String? preferredLanguage,
+  }) {
+    calls++;
+    return _pending.future;
+  }
+
+  @override
+  Future<List<AudioResource>> searchAllLanguages({
+    required String bookId,
+    required String title,
+    String? author,
+    required List<String> languages,
+  }) async {
+    calls++;
+    final result = await _pending.future;
+    return result == null ? [] : [result];
+  }
+}
+
+/// Offline, so the audio section shows its Wi-Fi notice rather than the
+/// streaming player, which needs a platform audio plugin.
+class _OfflineConnectivity extends Fake implements Connectivity {
+  @override
+  Future<List<ConnectivityResult>> checkConnectivity() async =>
+      [ConnectivityResult.none];
+
+  @override
+  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
+      const Stream.empty();
+}
+
+AudioResource _audiobook() => AudioResource(
+  bookId: 'b1',
+  source: AudioSource.librivox,
+  sourceId: 'lv-1',
+  title: 'The Anomaly',
+);
 
 Copy _copy(String id, String status) => Copy(
   id: id,
@@ -163,7 +224,7 @@ void main() {
   late MockLoanRepository loans;
   late OwnershipPreferenceProvider ownershipPrefs;
 
-  Widget _wrap(Widget child) {
+  Widget _wrap(Widget child, {AudioProvider? audio}) {
     final favorites = FavoritesProvider(collections, BookRefreshNotifier());
     final recommendations = RecommendationProvider(
       _FakeRecommendationRepository(),
@@ -195,7 +256,10 @@ void main() {
         // Two sections of the page own their state: the audio module and
         // the reading notes. Neither is under test here, both must be able
         // to build.
-        ChangeNotifierProvider<AudioProvider>(create: (_) => AudioProvider()),
+        if (audio != null)
+          ChangeNotifierProvider<AudioProvider>.value(value: audio)
+        else
+          ChangeNotifierProvider<AudioProvider>(create: (_) => AudioProvider()),
         ChangeNotifierProvider<BookNoteProvider>(
           create: (_) => BookNoteProvider(),
         ),
@@ -217,11 +281,11 @@ void main() {
   /// The page reached by id alone, as a deep link or a loan row does it.
   Widget harnessById(String bookId) => _wrap(BookDetailsScreen(bookId: bookId));
 
-  Widget harness(Book book) {
+  Widget harness(Book book, {AudioProvider? audio}) {
     // The screen re-fetches on open; without this the mock throws and the
     // page never leaves its spinner.
     books.mockBook = book;
-    return _wrap(BookDetailsScreen(book: book, bookId: book.id!));
+    return _wrap(BookDetailsScreen(book: book, bookId: book.id!), audio: audio);
   }
 
 
@@ -1007,5 +1071,163 @@ void main() {
     await tester.pump(const Duration(seconds: 9));
     await settle(tester);
     expect(find.text('No data found for this ISBN'), findsNothing);
+  });
+  group('the audiobook shortcut in the header', () {
+    late _FakeAudiobookService service;
+    late AudioProvider audio;
+
+    Future<void> open(WidgetTester tester, {required bool enabled}) async {
+      SharedPreferences.setMockInitialValues({
+        'languageCode': 'en',
+        'audioEnabled': enabled,
+      });
+      service = _FakeAudiobookService();
+      audio = AudioProvider(
+        service: service,
+        connectivity: _OfflineConnectivity(),
+      );
+      copies.mockCopies = [_copy('c1', 'available')];
+      await tester.pumpWidget(harness(book(), audio: audio));
+      await settle(tester);
+    }
+
+    Finder shortcut() => find.byTooltip('Listen to the audiobook');
+
+    testWidgets('appears once the page search finds an audiobook', (
+      tester,
+    ) async {
+      await open(tester, enabled: true);
+      // The search the page started is still running: nothing to offer yet.
+      expect(shortcut(), findsNothing);
+
+      service.answer(_audiobook());
+      await settle(tester);
+
+      expect(shortcut(), findsOneWidget);
+      // The shortcut reads the page's search result, it asks for nothing.
+      expect(service.calls, 1);
+    });
+
+    testWidgets('stays away when no audiobook exists', (tester) async {
+      await open(tester, enabled: true);
+      service.answer(null);
+      await settle(tester);
+
+      expect(shortcut(), findsNothing);
+      expect(service.calls, 1);
+    });
+
+    testWidgets('stays away when the audio module is off', (tester) async {
+      await open(tester, enabled: false);
+
+      expect(shortcut(), findsNothing);
+      expect(service.calls, 0);
+    });
+
+    testWidgets('brings the audio section on screen, under the bar', (
+      tester,
+    ) async {
+      await open(tester, enabled: true);
+      service.answer(_audiobook());
+      await settle(tester);
+
+      final section = find.text('Audiobook Available');
+      final screenHeight =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      expect(tester.getTopLeft(section).dy, greaterThan(screenHeight));
+
+      await tester.tap(shortcut());
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      final top = tester.getTopLeft(section).dy;
+      expect(top, greaterThanOrEqualTo(kToolbarHeight));
+      expect(top, lessThan(screenHeight));
+    });
+
+    testWidgets('hands the focus to the audio section and says so', (
+      tester,
+    ) async {
+      await open(tester, enabled: true);
+      service.answer(_audiobook());
+      await settle(tester);
+      tester.takeAnnouncements();
+
+      await tester.tap(shortcut());
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Like a skip link: the next key press or swipe goes on from the
+      // section, not from the top of the page.
+      expect(Focus.of(tester.element(find.text('Open'))).hasPrimaryFocus, isTrue);
+      expect(
+        tester.takeAnnouncements().map((a) => a.message),
+        ['Audiobook Available'],
+      );
+    });
+
+    testWidgets('leaves the audio section as screen readers saw it', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, enabled: true);
+      service.answer(_audiobook());
+      await settle(tester);
+
+      // The focus hand-over is wired in code only: it must not turn the
+      // section into one focusable node for screen readers.
+      final data = tester
+          .getSemantics(find.text('Audiobook Available'))
+          .getSemanticsData();
+      expect(data.hasAction(SemanticsAction.focus), isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('is a named button with a 48 x 48 target', (tester) async {
+      await open(tester, enabled: true);
+      service.answer(_audiobook());
+      await settle(tester);
+
+      final button = find.ancestor(
+        of: shortcut(),
+        matching: find.byType(IconButton),
+      );
+      final size = tester.getSize(button);
+      expect(size.width, greaterThanOrEqualTo(48));
+      expect(size.height, greaterThanOrEqualTo(48));
+
+      final handle = tester.ensureSemantics();
+      expect(
+        tester.getSemantics(button),
+        // An IconButton names itself through its tooltip, which screen
+        // readers announce.
+        matchesSemantics(
+          tooltip: 'Listen to the audiobook',
+          isButton: true,
+          hasTapAction: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          isFocusable: true,
+          hasFocusAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('its arrival moves nothing else on the page', (tester) async {
+      await open(tester, enabled: true);
+      final favorite = find.byKey(const Key('favoriteToggleButton'));
+      // The author line of the identity block, under the header.
+      final title = find.text('Herve Le Tellier').last;
+      final favoriteBefore = tester.getTopLeft(favorite);
+      final titleBefore = tester.getTopLeft(title);
+
+      service.answer(_audiobook());
+      await settle(tester);
+
+      expect(shortcut(), findsOneWidget);
+      expect(tester.getTopLeft(favorite), favoriteBefore);
+      expect(tester.getTopLeft(title), titleBefore);
+    });
   });
 }

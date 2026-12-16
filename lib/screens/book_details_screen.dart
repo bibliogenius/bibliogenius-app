@@ -150,6 +150,13 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   /// and never simply sit on every finished book's page.
   bool _justFinishedReading = false;
   int _coverVersion = 0;
+
+  /// Marks the audio section, for the header shortcut to scroll to.
+  final GlobalKey _audioSectionKey = GlobalKey();
+
+  /// Lets the header shortcut hand the focus over to the audio section.
+  /// Not a stop of its own when tabbing through the page.
+  final FocusNode _audioSectionFocus = FocusNode(skipTraversal: true);
   bool _isRefreshing = false;
 
   /// Whether the reader asked to see the whole publisher's blurb.
@@ -225,6 +232,7 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     _completion.removeListener(_onCompletionChanged);
     // The notice lasts as long as the reader stays on the page.
     _completion.dismiss(_completionBookId);
+    _audioSectionFocus.dispose();
     super.dispose();
   }
 
@@ -1242,14 +1250,21 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
                     ),
                     // Audio module section (decoupled - only shows if enabled)
                     if (book.id != null)
-                      AudioSection(
-                        bookId: book.id!,
-                        bookTitle: book.title,
-                        bookAuthor: book.author,
-                        bookLanguage: book.language,
-                        userLanguages: context
-                            .read<ThemeProvider>()
-                            .userLanguages,
+                      Focus(
+                        key: _audioSectionKey,
+                        focusNode: _audioSectionFocus,
+                        // Code hands the focus over; screen readers keep the
+                        // section's own nodes, not one merged focusable node.
+                        includeSemantics: false,
+                        child: AudioSection(
+                          bookId: book.id!,
+                          bookTitle: book.title,
+                          bookAuthor: book.author,
+                          bookLanguage: book.language,
+                          userLanguages: context
+                              .read<ThemeProvider>()
+                              .userLanguages,
+                        ),
                       ),
                     const SizedBox(height: 32),
                     ..._buildSummarySection(context, book),
@@ -1563,6 +1578,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
         ),
       ),
       actions: [
+        // First, so that its late arrival grows the row leftwards and moves
+        // none of the buttons already there.
+        _buildAudioAction(context, book, scrim),
         ..._buildStepActions(context, scrim),
         _buildFavoriteAction(context, book, scrim),
         const SizedBox(width: 8),
@@ -1576,11 +1594,20 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
           // with nothing but a back arrow to say which book it was.
           final collapsed =
               constraints.maxHeight <= kToolbarHeight + topPadding + 8;
+          // Selected here, in the bar's own builder, so that the search
+          // ending rebuilds the bar and not the whole page.
+          final hasAudio =
+              book.id != null &&
+              context.select<AudioProvider, bool>(
+                (audio) => audio.hasAudioFor(book.id!),
+              );
           return FlexibleSpaceBar(
             collapseMode: CollapseMode.pin,
             titlePadding: EdgeInsetsDirectional.only(
               start: 56,
-              end: widget.stepper == null ? 116 : 212,
+              end:
+                  (widget.stepper == null ? 116 : 212) +
+                  (hasAudio ? _audioActionWidth : 0),
               bottom: 16,
             ),
             title: AnimatedOpacity(
@@ -2442,6 +2469,59 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
       ),
       const SizedBox(width: 8),
     ];
+  }
+
+  /// Room the audio shortcut takes in the bar: the button and its gap.
+  static const double _audioActionWidth = 56;
+
+  /// The audio shortcut: shown once the audio section's own search has found
+  /// an audiobook, it scrolls the page down to the player.
+  ///
+  /// It reads that search's result and never starts one. It sits in the
+  /// pinned bar, so it stays reachable over the whole page.
+  Widget _buildAudioAction(BuildContext context, Book book, Color scrim) {
+    final bookId = book.id;
+    if (bookId == null) return const SizedBox.shrink();
+    return Selector<AudioProvider, bool>(
+      selector: (_, audio) => audio.hasAudioFor(bookId),
+      builder: (context, hasAudio, _) {
+        if (!hasAudio) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsetsDirectional.only(end: 8),
+          child: IconButton(
+            key: const Key('audioShortcutButton'),
+            tooltip: TranslationService.translate(
+              context,
+              'audio_go_to_player',
+            ),
+            onPressed: _scrollToAudioSection,
+            style: IconButton.styleFrom(
+              backgroundColor: scrim,
+              foregroundColor: Colors.white,
+            ),
+            icon: const Icon(Icons.headphones, size: 22),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Brings the audio section just under the pinned bar, then moves the
+  /// focus into it, as a skip link does: otherwise the next key press or
+  /// swipe would start again from the top of the page. Screen readers do
+  /// not always follow the input focus, hence the announcement.
+  Future<void> _scrollToAudioSection() async {
+    final target = _audioSectionKey.currentContext;
+    if (target == null) return;
+    await Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+    );
+    if (!mounted) return;
+    final firstControl = _audioSectionFocus.traversalDescendants.firstOrNull;
+    (firstControl ?? _audioSectionFocus).requestFocus();
+    _announce('audio_available');
   }
 
   /// The favorite toggle (ADR-064): the star-bookmark glyph, outline when off,

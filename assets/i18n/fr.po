@@ -403,6 +403,10 @@ msgstr "Recherche de livre audio..."
 msgid "audio_available"
 msgstr "Livre audio disponible"
 
+#. Listen to the audiobook
+msgid "audio_go_to_player"
+msgstr "Écouter le livre audio"
+
 #. Listen on {source} (the audiobook source name)
 msgid "audio_listen_on"
 msgstr "Écouter sur {source}"
