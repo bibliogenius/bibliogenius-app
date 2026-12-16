@@ -660,15 +660,16 @@ class AudiobookService {
     final docLang = doc['language'] is List
         ? (doc['language'] as List).firstOrNull?.toString()
         : doc['language']?.toString();
+    final isAudiocite = _isAudiocite(doc['collection']);
 
     return AudioResource(
       bookId: bookId,
-      source: _isAudiocite(doc['collection'])
-          ? AudioSource.audiocite
-          : AudioSource.archive,
+      source: isAudiocite ? AudioSource.audiocite : AudioSource.archive,
       sourceId: identifier,
       title: doc['title'] as String? ?? title,
-      language: docLang,
+      // Audiocite publishes in French only: an upload with no language
+      // field is still French.
+      language: docLang ?? (isAudiocite ? 'fre' : null),
       durationSeconds: _parseArchiveRuntime(doc['runtime']),
       streamUrl: 'https://archive.org/details/$identifier',
       rssUrl: null,

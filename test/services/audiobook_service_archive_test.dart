@@ -165,6 +165,20 @@ void main() {
       expect(results.single.sourceId, 'guy-de-maupassant-_-le-horla');
     });
 
+    test('an Audiocite item with no language is labelled French', () async {
+      final adapter = _ArchiveOnlyAdapter([
+        {
+          'identifier': 'LaMortDolivierBecaille',
+          'title': "La mort d'Olivier Becaille",
+          'collection': ['livre_audio'],
+        },
+      ]);
+      final results = await _searchFrench(_serviceWith(adapter));
+
+      expect(results.single.source, AudioSource.audiocite);
+      expect(results.single.language, 'fre');
+    });
+
     test('the search asks for the collection field', () async {
       final adapter = _ArchiveOnlyAdapter([]);
       await _searchFrench(_serviceWith(adapter));
