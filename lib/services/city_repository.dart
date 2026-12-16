@@ -94,8 +94,9 @@ class CityRecord {
   final String country;
   final String name;
 
-  /// GeoNames admin1 code (region in FR / state in US). Empty when the
-  /// row is the legacy ADR-035 5-element format.
+  /// GeoNames admin1 code (region in FR / state in US). Present in both
+  /// the current format and the legacy ADR-035 5-element format; empty
+  /// when GeoNames has no admin1 for the row.
   final String admin1Code;
 
   /// Localized admin1 name resolved at build time from
