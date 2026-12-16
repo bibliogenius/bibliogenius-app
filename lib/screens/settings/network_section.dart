@@ -641,6 +641,25 @@ class LocalNetworkCard extends StatelessWidget {
                 onChanged: (value) => themeProvider.setNetworkEnabled(value),
               ),
               const Divider(height: 1),
+              SwitchListTile(
+                key: const Key('shareCatalogueBeforePairingSwitch'),
+                secondary: const Icon(Icons.menu_book),
+                title: Text(t('share_catalogue_before_pairing')),
+                subtitle: Text(t('share_catalogue_before_pairing_desc')),
+                value: themeProvider.shareCatalogueBeforePairing,
+                onChanged: (value) async {
+                  final applied = await themeProvider
+                      .setShareCatalogueBeforePairing(
+                        value,
+                        apiService: context.read<ApiService>(),
+                      );
+                  if (applied || !context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(t('error_save_failed'))),
+                  );
+                },
+              ),
+              const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.mail_outline),
                 title: Text(t('settings_reshow_invite_banner')),

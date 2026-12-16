@@ -1477,6 +1477,63 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
     );
   }
 
+  /// Connects to a library discovered on the Wi-Fi, from its tile or from its
+  /// catalogue when it shows only once connected.
+  Future<void> _connectToLocalPeer(
+    DiscoveredPeer peer,
+    String displayName,
+  ) async {
+    final api = context.read<ApiService>();
+    final hub = context.read<HubDirectoryProvider>();
+    // Pairing registers this library on the hub: the
+    // question comes first (ADR-073 D2). This peer is on
+    // the local network, so declining the registration
+    // pairs there without the hub.
+    final consent = await confirmOnlineServicesForPairing(
+      context,
+      localAddress: true,
+    );
+    if (consent == PairingConsent.cancelled) return;
+    try {
+      // The relay mailbox is created before the handshake
+      // (nothing happens without the consent).
+      await hub.startOnlineServices(maxWait: kPairingConsentMaxWait);
+      await api.connectPeer(
+        displayName,
+        'http://${peer.host}:${peer.port}',
+        libraryUuid: peer.libraryId,
+        ed25519PublicKey: peer.ed25519PublicKey,
+        x25519PublicKey: peer.x25519PublicKey,
+        localOnly: consent == PairingConsent.localOnly,
+      );
+      if (mounted) {
+        context.read<FlashMessageProvider>().addEphemeralPeer(
+          EphemeralPeerFlash(
+            peerId: 'http://${peer.host}:${peer.port}'.hashCode & 0x7FFFFFFF,
+            peerName: displayName,
+            peerUrl: 'http://${peer.host}:${peer.port}',
+            nodeId: peer.libraryId,
+            connectedAt: DateTime.now(),
+          ),
+          showAccepted: context
+              .read<HubDirectoryProvider>()
+              .shouldInviteContactCard,
+        );
+        _loadAll();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              TranslationService.translate(context, 'connection_error'),
+            ),
+          ),
+        );
+      }
+    }
+  }
+
   Widget _buildLocalPeerTile(DiscoveredPeer peer) {
     final defaultName = '${peer.host}:${peer.port}';
     final rawName = peer.name;
@@ -1495,16 +1552,21 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => context.push(
-            '/peers/0/books',
-            extra: {
-              'id': 0,
-              'name': displayName,
-              'url': 'http://${peer.host}:${peer.port}',
-              'hasRelayCredentials': false,
-              'nodeId': peer.libraryId,
-            },
-          ),
+          onTap: () async {
+            final connect = await context.push<bool>(
+              '/peers/0/books',
+              extra: {
+                'id': 0,
+                'name': displayName,
+                'url': 'http://${peer.host}:${peer.port}',
+                'hasRelayCredentials': false,
+                'nodeId': peer.libraryId,
+              },
+            );
+            if (connect == true && mounted) {
+              await _connectToLocalPeer(peer, displayName);
+            }
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             child: Row(
@@ -1564,68 +1626,10 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
                     ],
                   ),
                 ),
-                Consumer<ApiService>(
-                  builder: (context, api, _) => IconButton(
-                    icon: const Icon(Icons.person_add),
-                    tooltip: TranslationService.translate(context, 'connect'),
-                    onPressed: () async {
-                      final hub = context.read<HubDirectoryProvider>();
-                      // Pairing registers this library on the hub: the
-                      // question comes first (ADR-073 D2). This peer is on
-                      // the local network, so declining the registration
-                      // pairs there without the hub.
-                      final consent = await confirmOnlineServicesForPairing(
-                        context,
-                        localAddress: true,
-                      );
-                      if (consent == PairingConsent.cancelled) return;
-                      try {
-                        // The relay mailbox is created before the handshake
-                        // (nothing happens without the consent).
-                        await hub.startOnlineServices(
-                          maxWait: kPairingConsentMaxWait,
-                        );
-                        await api.connectPeer(
-                          displayName,
-                          'http://${peer.host}:${peer.port}',
-                          libraryUuid: peer.libraryId,
-                          ed25519PublicKey: peer.ed25519PublicKey,
-                          x25519PublicKey: peer.x25519PublicKey,
-                          localOnly: consent == PairingConsent.localOnly,
-                        );
-                        if (context.mounted) {
-                          context.read<FlashMessageProvider>().addEphemeralPeer(
-                            EphemeralPeerFlash(
-                              peerId:
-                                  'http://${peer.host}:${peer.port}'.hashCode &
-                                  0x7FFFFFFF,
-                              peerName: displayName,
-                              peerUrl: 'http://${peer.host}:${peer.port}',
-                              nodeId: peer.libraryId,
-                              connectedAt: DateTime.now(),
-                            ),
-                            showAccepted: context
-                                .read<HubDirectoryProvider>()
-                                .shouldInviteContactCard,
-                          );
-                          _loadAll();
-                        }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                TranslationService.translate(
-                                  context,
-                                  'connection_error',
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-                      }
-                    },
-                  ),
+                IconButton(
+                  icon: const Icon(Icons.person_add),
+                  tooltip: TranslationService.translate(context, 'connect'),
+                  onPressed: () => _connectToLocalPeer(peer, displayName),
                 ),
               ],
             ),

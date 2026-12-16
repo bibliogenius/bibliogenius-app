@@ -281,6 +281,10 @@ class ApiService {
     debugPrint('⚠️ Server marked as unhealthy');
   }
 
+  /// Set in `Response.extra` when [updateProfile] answers success although the
+  /// embedded server did not store the change.
+  static const notPersistedFlag = 'not_persisted';
+
   ApiService(
     this._authService, {
     String? baseUrl,
@@ -4714,6 +4718,7 @@ class ApiService {
           requestOptions: RequestOptions(path: '/api/profile'),
           statusCode: 200,
           data: {'message': 'Profile saved locally (server unavailable)'},
+          extra: {notPersistedFlag: true},
         );
       }
       // Call local HTTP server to persist in database
@@ -4737,6 +4742,7 @@ class ApiService {
           requestOptions: RequestOptions(path: '/api/profile'),
           statusCode: 200,
           data: {'message': 'Profile saved locally (server error)'},
+          extra: {notPersistedFlag: true},
         );
       } catch (e) {
         debugPrint('❌ updateProfile local error: $e');
@@ -4745,6 +4751,7 @@ class ApiService {
           requestOptions: RequestOptions(path: '/api/profile'),
           statusCode: 200,
           data: {'message': 'Profile saved locally'},
+          extra: {notPersistedFlag: true},
         );
       }
     }

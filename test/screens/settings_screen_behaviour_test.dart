@@ -909,6 +909,11 @@ void main() {
         _inSheet(find.text(_t(tester, 'settings_network_discovery'))),
         findsOneWidget,
       );
+      // Off unless the owner chose otherwise.
+      final shareSwitch = tester.widget<SwitchListTile>(
+        _inSheet(find.byKey(const Key('shareCatalogueBeforePairingSwitch'))),
+      );
+      expect(shareSwitch.value, isFalse);
     });
 
     testWidgets('focus=public opens the public directory sheet', (

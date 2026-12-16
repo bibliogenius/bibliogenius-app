@@ -220,6 +220,12 @@ class ThemeProvider with ChangeNotifier {
   bool _allowLibraryCaching = true;
   bool get allowLibraryCaching => _allowLibraryCaching;
 
+  /// Whether nearby devices may browse this library before pairing. Off unless
+  /// the owner opts in, and independent from discovery on purpose: turning
+  /// discovery on must not open the catalogue.
+  bool _shareCatalogueBeforePairing = false;
+  bool get shareCatalogueBeforePairing => _shareCatalogueBeforePairing;
+
   // Peer Book Cover Display: when off, peer library views skip cover
   // fetching entirely (forces the colored-spine fallback view) so the user
   // can bound the disk and bandwidth cost of browsing peers.
@@ -487,6 +493,8 @@ class ThemeProvider with ChangeNotifier {
     _peerOfflineCachingEnabled =
         prefs.getBool('peerOfflineCachingEnabled') ?? true;
     _allowLibraryCaching = prefs.getBool('allowLibraryCaching') ?? true;
+    _shareCatalogueBeforePairing =
+        prefs.getBool('shareCatalogueBeforePairing') ?? false;
     _peerCoverDisplayEnabled = prefs.getBool('peerCoverDisplayEnabled') ?? true;
     final savedPeerCap = prefs.getInt('peerCoverCacheCapMb') ?? 100;
     // Clamp to the set of values exposed in the Settings selector so a
@@ -1366,6 +1374,30 @@ class ThemeProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Let nearby devices browse this library before pairing, or stop them.
+  ///
+  /// [apiService] is the app-wide instance, the one that reaches the embedded
+  /// server directly: the server enforces this setting, so a change that went
+  /// elsewhere would leave the catalogue open while the switch says closed.
+  /// For the same reason, a change the server did not store is undone here and
+  /// answered `false`.
+  Future<bool> setShareCatalogueBeforePairing(
+    bool enabled, {
+    required ApiService apiService,
+  }) async {
+    final previous = _shareCatalogueBeforePairing;
+    _shareCatalogueBeforePairing = enabled;
+    final applied = await _updateEnabledModules(apiService: apiService);
+    if (applied) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('shareCatalogueBeforePairing', enabled);
+    } else {
+      _shareCatalogueBeforePairing = previous;
+    }
+    notifyListeners();
+    return applied;
+  }
+
   /// Toggle peer cover display. When disabled, peer library views fall back
   /// to the colored-spine shelf layout: no CachedNetworkImage is built, so
   /// no fetch leaves the device and no file is written to disk. The cache
@@ -1560,9 +1592,10 @@ class ThemeProvider with ChangeNotifier {
     await _updateEnabledModules();
   }
 
-  /// Collects all module states and syncs with the backend
-  Future<void> _updateEnabledModules() async {
-    final apiService = ApiService(AuthService());
+  /// Collects all module states and syncs with the backend. Answers whether
+  /// the backend stored them.
+  Future<bool> _updateEnabledModules({ApiService? apiService}) async {
+    final api = apiService ?? ApiService(AuthService());
     final List<String> enabledModules = [];
 
     if (networkEnabled) enabledModules.add('network');
@@ -1575,6 +1608,9 @@ class ThemeProvider with ChangeNotifier {
     if (mcpEnabled) enabledModules.add('mcp');
     if (peerOfflineCachingEnabled) enabledModules.add('peer_offline_caching');
     if (allowLibraryCaching) enabledModules.add('allow_library_caching');
+    if (shareCatalogueBeforePairing) {
+      enabledModules.add('share_catalogue_before_pairing');
+    }
     if (connectionValidationEnabled) {
       enabledModules.add('connection_validation');
     }
@@ -1623,14 +1659,19 @@ class ThemeProvider with ChangeNotifier {
       // Non-fatal: if we cannot read them, fall through rather than risk
       // sending a list that wipes settings on a transient read failure.
       debugPrint('Could not preserve search-source flags, skipping sync: $e');
-      return;
+      return false;
     }
 
     try {
-      await apiService.updateProfile(data: {'enabled_modules': enabledModules});
+      final response = await api.updateProfile(
+        data: {'enabled_modules': enabledModules},
+      );
+      if (response.extra[ApiService.notPersistedFlag] == true) return false;
       debugPrint('✅ Synced enabled modules: $enabledModules');
+      return true;
     } catch (e) {
       debugPrint('Error syncing enabled modules: $e');
+      return false;
     }
   }
 }

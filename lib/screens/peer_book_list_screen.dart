@@ -23,6 +23,7 @@ import '../widgets/contact_actions_sheet.dart';
 import '../widgets/bookshelf_view.dart';
 import '../widgets/hub_location_label.dart';
 import '../widgets/library_avatar.dart';
+import '../widgets/network_empty_state.dart';
 import '../widgets/cached_book_cover.dart';
 import '../widgets/peer_book_cover_cache_manager.dart';
 import '../widgets/recently_added_carousel.dart';
@@ -122,6 +123,10 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
   bool _isLoading = true;
   _PeerViewMode _viewMode = _PeerViewMode.coverGrid;
   bool _isPeerOnline = true;
+
+  /// A nearby library, not paired, answered that its catalogue shows only
+  /// once connected.
+  bool _catalogueNotShared = false;
   String? _lastSynced;
   bool _isSyncing = false;
   final TextEditingController _searchController = TextEditingController();
@@ -814,6 +819,7 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
           return;
         } catch (e) {
           debugPrint('Live fetch failed: $e');
+          if (mounted) _noteCatalogueRefusal(e);
           // If data was displayed, stop refreshing indicator
           if (_books.isNotEmpty && mounted) {
             setState(() => _isRefreshing = false);
@@ -872,6 +878,14 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         });
       }
     }
+  }
+
+  /// Records that [error] is a nearby library keeping its catalogue closed.
+  /// Never for a paired library: "connect to see it" would make no sense.
+  bool _noteCatalogueRefusal(Object error) {
+    final refused = widget.peerId <= 0 && isCatalogueNotShared(error);
+    setState(() => _catalogueNotShared = refused);
+    return refused;
   }
 
   // ── Pagination helpers ──────────────────────────────────────────────
@@ -1826,6 +1840,7 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         _allBooksLoaded = !parsed.hasMore;
         _isSyncing = false;
         _isHubOnly = false;
+        _catalogueNotShared = false;
         _lastSynced = DateTime.now().toIso8601String();
       });
 
@@ -1860,11 +1875,13 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
     } catch (e) {
       debugPrint('Sync failed: $e');
       if (mounted) {
+        final refused = _noteCatalogueRefusal(e);
         setState(() {
           _isSyncing = false;
-          _isPeerOnline = false; // Mark as offline on sync failure
+          // A refusal is an answer: the library is there.
+          _isPeerOnline = refused;
         });
-        if (showFeedback) {
+        if (showFeedback && !refused) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
@@ -2672,6 +2689,12 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
                                     context,
                                     'connecting_via_relay',
                                   ),
+                                )
+                              : _catalogueNotShared && _books.isEmpty
+                              // The screen that opened this one knows the
+                              // library's keys: it runs the connection.
+                              ? CatalogueNotSharedState(
+                                  onConnect: () => Navigator.pop(context, true),
                                 )
                               : Center(
                                   child: SingleChildScrollView(

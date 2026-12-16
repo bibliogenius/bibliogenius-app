@@ -7096,6 +7096,18 @@ msgstr "Wi-Fi에서 자동 검색"
 msgid "settings_network_discovery_desc"
 msgstr "같은 Wi-Fi에 있는 가까운 기기에 내 서재를 알리고, 그 기기들의 서재를 찾습니다"
 
+#. Show my catalogue before connecting
+msgid "share_catalogue_before_pairing"
+msgstr "연결 전에 내 카탈로그 보여주기"
+
+#. Nearby devices on the same Wi-Fi can browse your non-private books before connecting to you. This browsing is not encrypted.
+msgid "share_catalogue_before_pairing_desc"
+msgstr "같은 Wi-Fi에 있는 가까운 기기는 나와 연결하기 전에 비공개가 아닌 책을 둘러볼 수 있습니다. 이 열람은 암호화되지 않습니다."
+
+#. This library shows its catalogue once you are connected.
+msgid "catalogue_not_shared"
+msgstr "이 라이브러리는 연결한 후에 카탈로그를 보여줍니다."
+
 #. Libraries detected
 msgid "settings_network_peers_detected"
 msgstr "감지된 서재"

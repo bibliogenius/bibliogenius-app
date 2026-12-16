@@ -177,6 +177,9 @@ const Set<String> kBackupPrefsBlacklist = <String>{
   // from my old phone?" discussion. Default: keep device-local until that
   // discussion happens.
   'allowLibraryCaching',
+  // Opens the catalogue to the local network: a consent given on one device,
+  // never carried to another by a restore.
+  'shareCatalogueBeforePairing',
   'allowPrivateBooks',
   'audioEnabled',
   'autoApproveLoanRequests',

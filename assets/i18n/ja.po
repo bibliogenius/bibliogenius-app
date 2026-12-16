@@ -7096,6 +7096,18 @@ msgstr "Wi-Fiでの自動検出"
 msgid "settings_network_discovery_desc"
 msgstr "同じWi-Fi上の近くのデバイスにライブラリを知らせ、相手のライブラリを見つけます"
 
+#. Show my catalogue before connecting
+msgid "share_catalogue_before_pairing"
+msgstr "接続前にカタログを表示する"
+
+#. Nearby devices on the same Wi-Fi can browse your non-private books before connecting to you. This browsing is not encrypted.
+msgid "share_catalogue_before_pairing_desc"
+msgstr "同じWi-Fi上の近くのデバイスは、あなたに接続する前に、非公開ではない本を閲覧できます。この閲覧は暗号化されません。"
+
+#. This library shows its catalogue once you are connected.
+msgid "catalogue_not_shared"
+msgstr "このライブラリは、接続するとカタログを表示します。"
+
 #. Libraries detected
 msgid "settings_network_peers_detected"
 msgstr "検出されたライブラリ"

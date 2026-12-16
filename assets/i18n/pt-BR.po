@@ -6775,6 +6775,18 @@ msgstr "Descoberta automática no Wi-Fi"
 msgid "settings_network_discovery_desc"
 msgstr "Anuncia sua biblioteca para dispositivos próximos na mesma rede Wi-Fi e encontra as deles"
 
+#. Show my catalogue before connecting
+msgid "share_catalogue_before_pairing"
+msgstr "Mostrar meu catálogo antes de conectar"
+
+#. Nearby devices on the same Wi-Fi can browse your non-private books before connecting to you. This browsing is not encrypted.
+msgid "share_catalogue_before_pairing_desc"
+msgstr "Dispositivos próximos na mesma rede Wi-Fi podem ver seus livros não privados antes de se conectar a você. Essa consulta não é criptografada."
+
+#. This library shows its catalogue once you are connected.
+msgid "catalogue_not_shared"
+msgstr "Esta biblioteca mostra o catálogo depois de conectada."
+
 #. Libraries detected
 msgid "settings_network_peers_detected"
 msgstr "Bibliotecas detectadas"

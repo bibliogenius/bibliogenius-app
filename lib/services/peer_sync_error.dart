@@ -32,6 +32,16 @@ String describePeerSyncErrorForLog(Object error) {
   return message == null ? '$error' : '$error (backend: $message)';
 }
 
+/// The `error` the local backend forwards when a library keeps its catalogue
+/// closed to devices it is not connected to. Mirrors `CATALOGUE_NOT_SHARED` in
+/// the Rust core.
+const catalogueNotSharedCode = 'catalogue_not_shared';
+
+/// Whether [error] is a library answering that its catalogue shows only once
+/// connected, as opposed to a library that cannot be reached.
+bool isCatalogueNotShared(Object error) =>
+    _syncErrorField(error, 'error') == catalogueNotSharedCode;
+
 String? _syncErrorField(Object error, String key) {
   if (error is! DioException) return null;
   final data = error.response?.data;

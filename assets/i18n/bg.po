@@ -7030,6 +7030,18 @@ msgstr "Автоматично откриване в Wi-Fi"
 msgid "settings_network_discovery_desc"
 msgstr "Обявява библиотеката ви пред близки устройства в същия Wi-Fi и открива техните"
 
+#. Show my catalogue before connecting
+msgid "share_catalogue_before_pairing"
+msgstr "Показвай каталога ми преди свързване"
+
+#. Nearby devices on the same Wi-Fi can browse your non-private books before connecting to you. This browsing is not encrypted.
+msgid "share_catalogue_before_pairing_desc"
+msgstr "Близките устройства в същата Wi-Fi мрежа могат да разглеждат книгите ви, които не са лични, преди да се свържат с вас. Това разглеждане не е криптирано."
+
+#. This library shows its catalogue once you are connected.
+msgid "catalogue_not_shared"
+msgstr "Тази библиотека показва каталога си, след като се свържете."
+
 #. Libraries detected
 msgid "settings_network_peers_detected"
 msgstr "Открити библиотеки"

@@ -137,3 +137,47 @@ class NearbyEmptyState extends StatelessWidget {
     );
   }
 }
+
+/// Shown instead of an empty shelf when a nearby library keeps its catalogue
+/// closed until connected: "no books" would be wrong, and the way forward is
+/// to connect.
+class CatalogueNotSharedState extends StatelessWidget {
+  final VoidCallback onConnect;
+
+  const CatalogueNotSharedState({super.key, required this.onConnect});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                Icons.lock_outline,
+                size: 64,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              TranslationService.translate(context, 'catalogue_not_shared'),
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              key: const Key('connectToSeeCatalogueBtn'),
+              onPressed: onConnect,
+              icon: const Icon(Icons.person_add),
+              label: Text(TranslationService.translate(context, 'connect')),
+              style: ElevatedButton.styleFrom(minimumSize: const Size(48, 48)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
