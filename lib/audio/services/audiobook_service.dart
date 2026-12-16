@@ -647,7 +647,12 @@ class AudiobookService {
     final docs = responseObj?['docs'] as List?;
     if (docs == null || docs.isEmpty) return null;
 
-    final doc = docs.first as Map<String, dynamic>;
+    // Prefer an Audiocite recording: Internet Archive's ranking can put other
+    // uploads of the same text first, and Audiocite's are curated and credited.
+    final doc = (docs.cast<Map<String, dynamic>>().firstWhere(
+      (d) => _isAudiocite(d['collection']),
+      orElse: () => docs.first as Map<String, dynamic>,
+    ));
     final identifier = doc['identifier'] as String?;
     if (identifier == null) return null;
 

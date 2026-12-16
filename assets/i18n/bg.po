@@ -6077,6 +6077,10 @@ msgstr "Търсене на аудиокнига..."
 msgid "audio_available"
 msgstr "Налична аудиокнига"
 
+#. Listen on {source} (the audiobook source name)
+msgid "audio_listen_on"
+msgstr "Слушайте в {source}"
+
 #. Connect to WiFi to stream
 msgid "audio_wifi_required"
 msgstr "Свържете се с WiFi за слушане"

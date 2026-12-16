@@ -353,6 +353,10 @@ msgstr "Sesli kitap aranıyor..."
 msgid "audio_available"
 msgstr "Sesli Kitap Mevcut"
 
+#. Listen on {source} (the audiobook source name)
+msgid "audio_listen_on"
+msgstr "{source} üzerinden dinle"
+
 #. Connect to WiFi to stream
 msgid "audio_wifi_required"
 msgstr "Akış için WiFi'ye bağlanın"

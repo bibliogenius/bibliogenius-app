@@ -6171,6 +6171,10 @@ msgstr "正在搜索有声书…"
 msgid "audio_available"
 msgstr "有声书可用"
 
+#. Listen on {source} (the audiobook source name)
+msgid "audio_listen_on"
+msgstr "在 {source} 上收听"
+
 #. Connect to WiFi to stream
 msgid "audio_wifi_required"
 msgstr "连接 WiFi 以在线收听"

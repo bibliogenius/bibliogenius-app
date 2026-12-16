@@ -23,7 +23,10 @@ String normalizeLanguageCode(String code) {
 /// editorial affinity tier (ADR-066) both call this, so a list can never be
 /// eligible under one definition of "my languages" and imported under
 /// another.
-List<String> resolveReaderLanguages(String uiLocale, List<String> userLanguages) {
+List<String> resolveReaderLanguages(
+  String uiLocale,
+  List<String> userLanguages,
+) {
   final ordered = <String>[];
   for (final code in [uiLocale, ...userLanguages]) {
     final normalized = normalizeLanguageCode(code);
@@ -110,3 +113,77 @@ const Map<String, String> kLanguageNativeNames = {
   'uk': 'Українська',
   'bg': 'Български',
 };
+
+/// ISO 639-2 codes (bibliographic and terminology) and English language
+/// names, as audiobook sources return them, mapped to the ISO 639-1 key of
+/// [kLanguageNativeNames]: LibriVox says "French", Internet Archive "fre".
+const Map<String, String> _languageAliases = {
+  'fre': 'fr',
+  'fra': 'fr',
+  'french': 'fr',
+  'eng': 'en',
+  'english': 'en',
+  'spa': 'es',
+  'spanish': 'es',
+  'ger': 'de',
+  'deu': 'de',
+  'german': 'de',
+  'ita': 'it',
+  'italian': 'it',
+  'por': 'pt',
+  'portuguese': 'pt',
+  'dut': 'nl',
+  'nld': 'nl',
+  'dutch': 'nl',
+  'rus': 'ru',
+  'russian': 'ru',
+  'jpn': 'ja',
+  'japanese': 'ja',
+  'ara': 'ar',
+  'arabic': 'ar',
+  'kor': 'ko',
+  'korean': 'ko',
+  'pol': 'pl',
+  'polish': 'pl',
+  'swe': 'sv',
+  'swedish': 'sv',
+  'dan': 'da',
+  'danish': 'da',
+  'nob': 'nb',
+  'nor': 'nb',
+  'norwegian': 'nb',
+  'fin': 'fi',
+  'finnish': 'fi',
+  'cze': 'cs',
+  'ces': 'cs',
+  'czech': 'cs',
+  'gre': 'el',
+  'ell': 'el',
+  'greek': 'el',
+  'tur': 'tr',
+  'turkish': 'tr',
+  'heb': 'he',
+  'hebrew': 'he',
+  'lat': 'la',
+  'latin': 'la',
+  'rum': 'ro',
+  'ron': 'ro',
+  'romanian': 'ro',
+  'hun': 'hu',
+  'hungarian': 'hu',
+  'cat': 'ca',
+  'catalan': 'ca',
+  'ukr': 'uk',
+  'ukrainian': 'uk',
+  'bul': 'bg',
+  'bulgarian': 'bg',
+};
+
+/// The native name of a language given as an ISO 639-1 or 639-2 code or as
+/// an English name ("fr", "fre", "French" all give "Français"), or null when
+/// the value is not recognized.
+String? languageNativeName(String value) {
+  final key = value.trim().toLowerCase();
+  if (key.isEmpty) return null;
+  return kLanguageNativeNames[_languageAliases[key] ?? key];
+}

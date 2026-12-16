@@ -6171,6 +6171,10 @@ msgstr "オーディオブックを検索中..."
 msgid "audio_available"
 msgstr "オーディオブックあり"
 
+#. Listen on {source} (the audiobook source name)
+msgid "audio_listen_on"
+msgstr "{source}で聴く"
+
 #. Connect to WiFi to stream
 msgid "audio_wifi_required"
 msgstr "再生するには WiFi に接続してください"

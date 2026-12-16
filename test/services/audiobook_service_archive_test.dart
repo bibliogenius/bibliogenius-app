@@ -141,6 +141,30 @@ void main() {
       },
     );
 
+    test('an Audiocite item is preferred over a better-ranked one', () async {
+      // Searching two languages, Internet Archive ranks other French uploads
+      // of "Le Horla" before Audiocite's: the credited Audiocite recording
+      // should still be the one offered.
+      final adapter = _ArchiveOnlyAdapter([
+        {
+          'identifier': 'maupassant-le-horla',
+          'title': 'Le Horla de Guy de Maupassant',
+          'language': 'fre',
+          'collection': ['audio_bookspoetry'],
+        },
+        {
+          'identifier': 'guy-de-maupassant-_-le-horla',
+          'title': 'Guy De Maupassant - Le Horla',
+          'language': 'fre',
+          'collection': ['audiocitenet', 'folksoundomy'],
+        },
+      ]);
+      final results = await _searchFrench(_serviceWith(adapter));
+
+      expect(results.single.source, AudioSource.audiocite);
+      expect(results.single.sourceId, 'guy-de-maupassant-_-le-horla');
+    });
+
     test('the search asks for the collection field', () async {
       final adapter = _ArchiveOnlyAdapter([]);
       await _searchFrench(_serviceWith(adapter));

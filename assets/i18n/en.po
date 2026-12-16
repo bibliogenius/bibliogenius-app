@@ -405,6 +405,10 @@ msgstr "Searching for audiobook..."
 msgid "audio_available"
 msgstr "Audiobook Available"
 
+#. Listen on {source} (the audiobook source name)
+msgid "audio_listen_on"
+msgstr "Listen on {source}"
+
 #. Connect to WiFi to stream
 msgid "audio_wifi_required"
 msgstr "Connect to WiFi to stream"

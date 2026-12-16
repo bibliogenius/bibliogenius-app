@@ -595,7 +595,13 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Écouter sur ${widget.audioResource.source.displayName}',
+                    TranslationService.translate(
+                      context,
+                      'audio_listen_on',
+                      params: {
+                        'source': widget.audioResource.source.displayName,
+                      },
+                    ),
                     style: TextStyle(
                       fontSize: 12,
                       color: colorScheme.onSurfaceVariant,

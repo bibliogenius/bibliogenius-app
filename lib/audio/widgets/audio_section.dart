@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../services/translation_service.dart';
+import '../../utils/language_constants.dart';
 import '../screens/audio_webview_screen.dart';
 import '../models/audio_resource.dart';
 import '../providers/audio_provider.dart';
@@ -281,7 +282,8 @@ class _AudioSectionState extends State<AudioSection> {
   }
 
   String _buildChipLabel(AudioResource resource) {
-    final lang = resource.language ?? '';
+    final raw = resource.language ?? '';
+    final lang = languageNativeName(raw) ?? raw;
     final source = resource.source.displayName;
     if (lang.isNotEmpty) {
       return '$lang - $source';

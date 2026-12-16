@@ -92,4 +92,31 @@ void main() {
       expect(kLanguageNativeNames['ko'], '한국어');
     });
   });
+
+  group('languageNativeName', () {
+    test('names an ISO 639-1 code in its own language', () {
+      expect(languageNativeName('fr'), 'Français');
+      expect(languageNativeName('en'), 'English');
+    });
+
+    test('names ISO 639-2 codes, bibliographic and terminology', () {
+      // Internet Archive items carry these, e.g. Audiocite's "fre".
+      expect(languageNativeName('fre'), 'Français');
+      expect(languageNativeName('fra'), 'Français');
+      expect(languageNativeName('ger'), 'Deutsch');
+      expect(languageNativeName('deu'), 'Deutsch');
+    });
+
+    test('names English language names, whatever the case', () {
+      // LibriVox returns "French", "English"...
+      expect(languageNativeName('French'), 'Français');
+      expect(languageNativeName('english'), 'English');
+      expect(languageNativeName('Spanish'), 'Español');
+    });
+
+    test('returns null for an unknown or empty value', () {
+      expect(languageNativeName('klingon'), isNull);
+      expect(languageNativeName(''), isNull);
+    });
+  });
 }

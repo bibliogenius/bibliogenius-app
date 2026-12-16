@@ -6171,6 +6171,10 @@ msgstr "오디오북 검색 중..."
 msgid "audio_available"
 msgstr "오디오북 이용 가능"
 
+#. Listen on {source} (the audiobook source name)
+msgid "audio_listen_on"
+msgstr "{source}에서 듣기"
+
 #. Connect to WiFi to stream
 msgid "audio_wifi_required"
 msgstr "스트리밍하려면 WiFi에 연결하세요"
