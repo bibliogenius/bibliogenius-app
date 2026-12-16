@@ -583,18 +583,20 @@ class AudiobookService {
     String? author, {
     List<String>? languages,
   }) async {
-    // Map ISO 639-1 codes to language names used by Internet Archive
+    // Map ISO 639-1 codes to the values Internet Archive items carry: the
+    // language name, or an ISO 639-2 code (bibliographic, then terminology)
+    // as many uploads use, Audiocite's among them ("fre").
     const langNames = {
-      'fr': 'French',
-      'en': 'English',
-      'es': 'Spanish',
-      'de': 'German',
-      'it': 'Italian',
-      'pt': 'Portuguese',
-      'nl': 'Dutch',
-      'ru': 'Russian',
-      'zh': 'Chinese',
-      'ja': 'Japanese',
+      'fr': 'French OR fre OR fra',
+      'en': 'English OR eng',
+      'es': 'Spanish OR spa',
+      'de': 'German OR ger OR deu',
+      'it': 'Italian OR ita',
+      'pt': 'Portuguese OR por',
+      'nl': 'Dutch OR dut OR nld',
+      'ru': 'Russian OR rus',
+      'zh': 'Chinese OR chi OR zho',
+      'ja': 'Japanese OR jpn',
     };
 
     // Build search query for audio items
@@ -606,7 +608,15 @@ class AudiobookService {
       final langFilter = languages
           .map((l) => langNames[l.toLowerCase()] ?? l)
           .join(' OR ');
-      searchTerms.add('language:($langFilter)');
+      // Audiocite publishes in French only, yet some of its uploads carry
+      // no language field: a French search takes its collections as French.
+      final wantsFrench = languages.any((l) => l.toLowerCase() == 'fr');
+      searchTerms.add(
+        wantsFrench
+            ? '(language:($langFilter) '
+                  'OR collection:(${_audiociteCollections.join(' OR ')}))'
+            : 'language:($langFilter)',
+      );
     }
 
     final response = await _dio.get(
@@ -615,7 +625,7 @@ class AudiobookService {
         'q': searchTerms.join(' AND '),
         'output': 'json',
         'rows': 5,
-        'fl[]': 'identifier,title,creator,runtime,language',
+        'fl[]': 'identifier,title,creator,runtime,language,collection',
       },
     );
 
@@ -648,7 +658,9 @@ class AudiobookService {
 
     return AudioResource(
       bookId: bookId,
-      source: AudioSource.archive,
+      source: _isAudiocite(doc['collection'])
+          ? AudioSource.audiocite
+          : AudioSource.archive,
       sourceId: identifier,
       title: doc['title'] as String? ?? title,
       language: docLang,
@@ -657,6 +669,16 @@ class AudiobookService {
       rssUrl: null,
       narrator: doc['creator'] as String?,
     );
+  }
+
+  /// Internet Archive collections holding Audiocite's uploads.
+  static const _audiociteCollections = {'audiocitenet', 'livre_audio'};
+
+  /// Whether an Internet Archive item belongs to an Audiocite collection.
+  /// The `collection` field is a list, or a plain string for one collection.
+  static bool _isAudiocite(Object? collection) {
+    final names = collection is List ? collection : [collection];
+    return names.any(_audiociteCollections.contains);
   }
 
   /// Fetch chapters for a LibriVox audiobook from its RSS feed

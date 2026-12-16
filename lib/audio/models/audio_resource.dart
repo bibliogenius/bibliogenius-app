@@ -133,7 +133,11 @@ class AudioResource {
 enum AudioSource {
   librivox,
   litteratureaudio,
-  archive;
+  archive,
+
+  /// Audiocite recordings, hosted on Internet Archive and found through its
+  /// search, credited to Audiocite as their licences require.
+  audiocite;
 
   String get displayName {
     switch (this) {
@@ -143,6 +147,8 @@ enum AudioSource {
         return 'Littérature Audio';
       case AudioSource.archive:
         return 'Internet Archive';
+      case AudioSource.audiocite:
+        return 'Audiocite';
     }
   }
 
@@ -154,6 +160,8 @@ enum AudioSource {
         return 'https://www.litteratureaudio.com';
       case AudioSource.archive:
         return 'https://archive.org';
+      case AudioSource.audiocite:
+        return 'https://www.audiocite.net';
     }
   }
 
