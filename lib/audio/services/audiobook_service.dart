@@ -840,7 +840,8 @@ class AudiobookService {
       final postTitleRaw = titleRendered?['rendered'] as String? ?? '';
       final normalizedPostTitle = _normalizeForComparison(postTitleRaw);
 
-      if (_isTitleMatch(normalizedSearchTitle, normalizedPostTitle)) {
+      if (_isTitleMatch(normalizedSearchTitle, normalizedPostTitle) &&
+          _isLitteratureAuthorMatch(post, author)) {
         return post;
       }
     }
@@ -853,12 +854,39 @@ class AudiobookService {
       final postTitleRaw = titleRendered?['rendered'] as String? ?? '';
       final normalizedPostTitle = _normalizeForComparison(postTitleRaw);
 
-      if (_isTitleMatch(normalizedSearchTitle, normalizedPostTitle)) {
+      if (_isTitleMatch(normalizedSearchTitle, normalizedPostTitle) &&
+          _isLitteratureAuthorMatch(post, author)) {
         return post;
       }
     }
 
     return null;
+  }
+
+  /// Whether a Litteratureaudio post is by [author]. Its slug starts with the
+  /// author's name ("marcel-schwob-la-peste"), so the author's last name must
+  /// be one of the slug's words. Without an author, or without a slug, the
+  /// title alone decides, as before.
+  bool _isLitteratureAuthorMatch(Map<String, dynamic> post, String? author) {
+    if (author == null || author.trim().isEmpty) return true;
+    final slug = post['slug'] as String?;
+    if (slug == null || slug.isEmpty) return true;
+    // "Last, First" puts the last name first; "First Last" puts it last.
+    final lastName = author.contains(',')
+        ? _normalizeAuthorName(author.split(',').first).split(' ').last
+        : _normalizeAuthorName(author).split(' ').last;
+    if (lastName.isEmpty) return true;
+    return slug.toLowerCase().split('-').contains(lastName);
+  }
+
+  /// Lowercase, accent-free, punctuation-free author name. Unlike
+  /// [_normalizeForComparison], keeps leading "a", "le", "des"...: they are
+  /// part of names such as "Apollinaire" or "Desnos".
+  String _normalizeAuthorName(String name) {
+    return _removeDiacritics(name.toLowerCase())
+        .replaceAll(RegExp(r'[^\w\s]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   /// Clear the not-found cache (useful for testing or manual refresh)
