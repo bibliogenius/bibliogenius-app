@@ -5975,9 +5975,6 @@ msgstr "%s Kütüphanesi"
 msgid "settings_linked_devices"
 msgstr "Cihazlarımı senkronize et"
 
-msgid "settings_linked_devices_desc"
-msgstr "Aynı Wi-Fi ağına bağlı tüm cihazlarınızda (mobil / tablet / masaüstü) kütüphanenizi güncel tutun. Uçtan uca şifreli aktarım."
-
 #. 10 Books Collected
 msgid "achievement_collector_10"
 msgstr "Büyüyen Koleksiyon"

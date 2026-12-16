@@ -7521,9 +7521,6 @@ msgstr "Herramientas de desarrollador"
 msgid "settings_linked_devices"
 msgstr "Sincronizar mis dispositivos"
 
-msgid "settings_linked_devices_desc"
-msgstr "Mantén tu biblioteca actualizada en todos tus dispositivos (móvil / tableta / escritorio) conectados a la misma red Wi-Fi. Transferencia cifrada de extremo a extremo."
-
 msgid "settings_mode_directory_desc"
 msgstr "Estar listada para que otros puedan descubrirte y seguirte."
 

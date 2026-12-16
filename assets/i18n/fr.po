@@ -8140,9 +8140,6 @@ msgstr "Annuler l'appairage"
 msgid "settings_linked_devices"
 msgstr "Synchroniser mes appareils"
 
-msgid "settings_linked_devices_desc"
-msgstr "Gardez votre bibliothèque à jour sur tous vos appareils (mobile / tablette / bureau) connectés au même réseau Wi-Fi. Transfert chiffré de bout en bout."
-
 msgid "settings_auto_backup"
 msgstr "Sauvegarde automatique"
 

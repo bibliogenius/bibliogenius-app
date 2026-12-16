@@ -8408,9 +8408,6 @@ msgstr "Annulla accoppiamento"
 msgid "settings_linked_devices"
 msgstr "Sincronizza i miei dispositivi"
 
-msgid "settings_linked_devices_desc"
-msgstr "Mantieni la tua biblioteca aggiornata su tutti i tuoi dispositivi (mobile / tablet / desktop) connessi alla stessa rete Wi-Fi. Trasferimento crittografato end-to-end."
-
 msgid "settings_auto_backup"
 msgstr "Backup automatico"
 

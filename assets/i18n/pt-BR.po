@@ -9496,9 +9496,6 @@ msgstr "Defina uma duração de empréstimo diferente para cada livro"
 msgid "settings_linked_devices"
 msgstr "Sincronizar meus dispositivos"
 
-msgid "settings_linked_devices_desc"
-msgstr "Mantenha sua biblioteca atualizada em todos os seus dispositivos (celular / tablet / desktop) conectados à mesma rede Wi-Fi. Transferência criptografada de ponta a ponta."
-
 msgid "settings_auto_backup"
 msgstr "Backup automático"
 

@@ -5632,9 +5632,6 @@ msgstr "%s的书房"
 msgid "settings_linked_devices"
 msgstr "同步我的设备"
 
-msgid "settings_linked_devices_desc"
-msgstr "在连接到同一 Wi-Fi 网络的所有设备（手机 / 平板 / 电脑）上保持您的图书馆同步更新。端到端加密传输。"
-
 msgid "monthly_progress_empty"
 msgstr "过去 12 个月内还没有读完的书。"
 

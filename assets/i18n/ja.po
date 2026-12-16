@@ -5632,9 +5632,6 @@ msgstr "%sの本棚"
 msgid "settings_linked_devices"
 msgstr "デバイスを同期"
 
-msgid "settings_linked_devices_desc"
-msgstr "同じ Wi-Fi ネットワークに接続されたすべてのデバイス（モバイル / タブレット / デスクトップ）でライブラリを最新の状態に保ちます。エンドツーエンドで暗号化された転送。"
-
 msgid "monthly_progress_empty"
 msgstr "過去12か月間に読み終えた本はまだありません。"
 

@@ -7340,9 +7340,6 @@ msgstr ""
 msgid "settings_linked_devices"
 msgstr ""
 
-msgid "settings_linked_devices_desc"
-msgstr ""
-
 msgid "settings_auto_backup"
 msgstr ""
 

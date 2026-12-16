@@ -5632,9 +5632,6 @@ msgstr "%s의 서재"
 msgid "settings_linked_devices"
 msgstr "내 기기 동기화"
 
-msgid "settings_linked_devices_desc"
-msgstr "동일한 Wi-Fi 네트워크에 연결된 모든 기기(모바일 / 태블릿 / 데스크톱)에서 라이브러리를 최신 상태로 유지하세요. 종단 간 암호화 전송."
-
 msgid "monthly_progress_empty"
 msgstr "최근 12개월 동안 완독한 책이 없습니다."
 

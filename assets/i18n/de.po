@@ -7521,9 +7521,6 @@ msgstr "Entwicklertools"
 msgid "settings_linked_devices"
 msgstr "Meine Geräte synchronisieren"
 
-msgid "settings_linked_devices_desc"
-msgstr "Halten Sie Ihre Bibliothek auf allen Ihren Geräten (Smartphone / Tablet / Desktop) im selben WLAN auf dem neuesten Stand. Ende-zu-Ende verschlüsselte Übertragung."
-
 msgid "settings_mode_directory_desc"
 msgstr "Im Verzeichnis gelistet werden, damit andere Sie entdecken und Ihnen folgen können."
 

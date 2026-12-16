@@ -8142,9 +8142,6 @@ msgstr "Cancel pairing"
 msgid "settings_linked_devices"
 msgstr "Sync my devices"
 
-msgid "settings_linked_devices_desc"
-msgstr "Keep your library up to date across all your devices (mobile / tablet / desktop) connected to the same Wi-Fi network. End-to-end encrypted transfer."
-
 msgid "settings_auto_backup"
 msgstr "Auto-backup"
 

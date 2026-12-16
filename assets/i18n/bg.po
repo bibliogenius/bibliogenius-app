@@ -6002,9 +6002,6 @@ msgstr "Библиотека на %s"
 msgid "settings_linked_devices"
 msgstr "Синхронизирай моите устройства"
 
-msgid "settings_linked_devices_desc"
-msgstr "Поддържайте библиотеката си актуална на всички ваши устройства (мобилно / таблет / настолен), свързани към същата Wi-Fi мрежа. Криптиран от край до край трансфер."
-
 #. 10 Books Collected
 msgid "achievement_collector_10"
 msgstr "Растяща колекция"
