@@ -385,7 +385,7 @@ class CollectionImportService {
   /// reader's own recommendations toward another person's taste, silently and
   /// with no obvious way back.
   ///
-  /// So a collision is answered by NAMING: "Favoris de Nohemi". Only on a
+  /// So a collision is answered by NAMING: "Favoris d'Alice". Only on a
   /// collision, because decorating a name nothing clashes with is noise. And
   /// only when the file names its sender: without a contributor the bare
   /// title is kept and the duplicate is accepted, which is honest rather than
