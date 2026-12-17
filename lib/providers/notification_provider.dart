@@ -194,7 +194,7 @@ class NotificationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Clear (hard delete) all notifications.
+  /// Clear all notifications (soft delete in the core; pruning removes them later).
   Future<void> clearAll() async {
     await _ffi.notificationsDismissAll();
     _notifications = [];
@@ -202,7 +202,7 @@ class NotificationProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Dismiss (hard delete) a notification.
+  /// Dismiss a notification (soft delete in the core; pruning removes it later).
   Future<void> dismiss(int id) async {
     final n = _notifications.firstWhere(
       (n) => n.id == id,

@@ -1699,11 +1699,13 @@ Future<bool> notificationsMarkRead({required int id}) =>
 Future<int> notificationsMarkAllRead() =>
     RustLib.instance.api.crateApiFrbNotificationsMarkAllRead();
 
-/// Dismiss (hard delete) a single notification.
+/// Dismiss a single notification (soft delete: stamps `dismissed_at`;
+/// pruning removes the row later).
 Future<bool> notificationsDismiss({required int id}) =>
     RustLib.instance.api.crateApiFrbNotificationsDismiss(id: id);
 
-/// Dismiss (hard delete) all notifications. Returns count of deleted rows.
+/// Dismiss all notifications (soft delete, as `notifications_dismiss`).
+/// Returns count of dismissed rows.
 Future<int> notificationsDismissAll() =>
     RustLib.instance.api.crateApiFrbNotificationsDismissAll();
 
