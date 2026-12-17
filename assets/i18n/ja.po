@@ -13260,3 +13260,35 @@ msgstr "アドレスと本文をコピー"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "アドレスと本文をコピーしました"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "このデバイスはアカウントからサインアウトされます"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "復元の前に、このデバイスはアカウントからサインアウトされます。ほかのデバイスは変わりません。\n\n復元後に再びログインするには、パスフレーズ、またはこのアカウントにログインしている別のデバイスが必要です。"
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "サインアウトして復元"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "このデバイスはアカウントにログインしていません。再びログインすると、このデバイスのライブラリはアカウントのものとまとめられます。内容が異なる場合は、アカウント側が優先されます。"
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "復元のため、このデバイスはアカウントからサインアウトされました。"
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "再びログイン"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "このデバイスはまだアカウントにログインしています。アカウント画面でサインアウトしてから、もう一度お試しください。"
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "このデバイスをアカウントからサインアウトできなかったため、何も復元されていません。もう一度お試しください。"

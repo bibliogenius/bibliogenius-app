@@ -13260,3 +13260,35 @@ msgstr "주소와 본문 복사"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "주소와 본문을 복사했습니다"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "이 기기는 계정에서 로그아웃됩니다"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "복원하기 전에 이 기기는 계정에서 로그아웃됩니다. 다른 기기는 바뀌지 않습니다.\n\n복원 후 다시 로그인하려면 암호 문구 또는 이 계정에 로그인된 다른 기기가 필요합니다."
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "로그아웃하고 복원"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "이 기기는 더 이상 계정에 로그인되어 있지 않습니다. 다시 로그인하면 이 기기의 서재가 계정의 서재와 합쳐지며, 서로 다른 부분은 계정의 내용이 유지됩니다."
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "복원을 위해 이 기기가 계정에서 로그아웃되었습니다."
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "다시 로그인"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "이 기기는 아직 계정에 로그인되어 있습니다. 계정 화면에서 로그아웃한 후 다시 시도하세요."
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "이 기기를 계정에서 로그아웃할 수 없어 아무것도 복원되지 않았습니다. 다시 시도하세요."

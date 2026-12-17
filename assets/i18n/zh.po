@@ -13260,3 +13260,35 @@ msgstr "复制地址和正文"
 #. Contact by email - confirmation after copying
 msgid "support_mail_copied"
 msgstr "已复制地址和正文"
+
+#. Heading of the warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_title"
+msgstr "此设备将退出账号登录"
+
+#. Warning shown before a restore on a device signed in to an account
+msgid "restore_sign_out_warning_body"
+msgstr "恢复之前，此设备将退出你的账号登录。你的其他设备不受影响。\n\n之后若要重新登录，你需要密码短语，或另一台已登录此账号的设备。"
+
+#. Confirm button of a restore that signs the device out first
+msgid "restore_sign_out_confirm_button"
+msgstr "退出登录并恢复"
+
+#. Shown on the restore result when the restore signed the device out of its account
+msgid "restore_signed_out_result"
+msgstr "此设备已不再登录你的账号。重新登录后，它的书库将与账号的书库合并；两者不同之处，以账号的版本为准。"
+
+#. Banner shown after a restore signed the device out of its account
+msgid "restore_signed_out_banner"
+msgstr "为进行恢复，此设备已退出你的账号登录。"
+
+#. Action of the banner shown after a restore signed the device out
+msgid "restore_signed_out_banner_action"
+msgstr "重新登录"
+
+#. Restore refused because the device is still signed in to an account
+msgid "restore_error_account_signed_in"
+msgstr "此设备仍登录着一个账号。请在账号页面退出登录，然后重试。"
+
+#. Restore aborted because the device could not be signed out of its account
+msgid "restore_sign_out_failed"
+msgstr "无法让此设备退出账号登录，因此未恢复任何内容。请重试。"
