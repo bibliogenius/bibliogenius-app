@@ -42,6 +42,20 @@ const catalogueNotSharedCode = 'catalogue_not_shared';
 bool isCatalogueNotShared(Object error) =>
     _syncErrorField(error, 'error') == catalogueNotSharedCode;
 
+/// The `error` a library that has not accepted ours yet answers in place of
+/// its catalogue. The local backend forwards it with a 403 on the network
+/// routes, and the relayed manifest carries it as is. Mirrors
+/// `CONNECTION_PENDING` in the Rust core.
+const connectionPendingCode = 'connection_pending';
+
+/// Whether [error] is a library answering that it has not accepted ours yet.
+bool isConnectionPending(Object error) =>
+    _syncErrorField(error, 'error') == connectionPendingCode;
+
+/// Whether a relayed [answer] (the manifest) says the same.
+bool isConnectionPendingAnswer(Object? answer) =>
+    answer is Map && answer['error'] == connectionPendingCode;
+
 String? _syncErrorField(Object error, String key) {
   if (error is! DioException) return null;
   final data = error.response?.data;

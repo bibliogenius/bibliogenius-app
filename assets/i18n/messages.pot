@@ -1190,6 +1190,10 @@ msgstr ""
 msgid "connection_pending_approval"
 msgstr ""
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr ""
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr ""

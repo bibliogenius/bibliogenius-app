@@ -1136,6 +1136,10 @@ msgstr "Verbindung fehlgeschlagen"
 msgid "connection_pending_approval"
 msgstr "Verbindung wartet auf Genehmigung"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "Die Bücher dieser Bibliothek erscheinen hier, sobald sie Ihre Anfrage angenommen hat."
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "Verbindungsanfrage ausstehend"

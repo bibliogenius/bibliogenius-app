@@ -1239,6 +1239,10 @@ msgstr "Failed to connect"
 msgid "connection_pending_approval"
 msgstr "Pending approval"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "Its books will appear here once this library has accepted your request."
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "Awaiting approval from"

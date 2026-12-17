@@ -1048,6 +1048,10 @@ msgstr "연결에 실패했습니다"
 msgid "connection_pending_approval"
 msgstr "승인 대기 중"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "이 서재가 요청을 수락하면 여기에 책이 표시됩니다."
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "승인 대기 중"

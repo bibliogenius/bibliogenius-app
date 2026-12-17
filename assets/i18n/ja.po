@@ -1048,6 +1048,10 @@ msgstr "接続に失敗しました"
 msgid "connection_pending_approval"
 msgstr "承認待ち"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "このライブラリがリクエストを承認すると、ここに本が表示されます。"
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "承認待ち："

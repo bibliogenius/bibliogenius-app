@@ -127,6 +127,10 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
   /// A nearby library, not paired, answered that its catalogue shows only
   /// once connected.
   bool _catalogueNotShared = false;
+
+  /// A paired library answered that it has not accepted ours yet: it holds
+  /// books, they show once it does.
+  bool _connectionPending = false;
   String? _lastSynced;
   bool _isSyncing = false;
   final TextEditingController _searchController = TextEditingController();
@@ -410,6 +414,13 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
 
     if (!mounted) return;
 
+    // The library has not accepted ours yet: the legacy flow would be
+    // refused the same way.
+    if (outcome == connectionPendingCode) {
+      _showConnectionPending();
+      return;
+    }
+
     // `reset_required` (optionally suffixed `:<N>`) means the peer
     // responded but our saved cursor is older than its retained delta log
     // (log pruned or recreated). The peer is online so the legacy
@@ -423,6 +434,7 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
     // so the value is observable when the fallback completes.
     final resetRequired =
         outcome == 'reset_required' || outcome.startsWith('reset_required:');
+    if (applied || resetRequired) _noteLibraryServesUs();
     if (resetRequired) {
       final colon = outcome.indexOf(':');
       if (colon > 0) {
@@ -820,6 +832,8 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         } catch (e) {
           debugPrint('Live fetch failed: $e');
           if (mounted) _noteCatalogueRefusal(e);
+          // The library answered: nothing to look for on the relay.
+          if (_connectionPending) return;
           // If data was displayed, stop refreshing indicator
           if (_books.isNotEmpty && mounted) {
             setState(() => _isRefreshing = false);
@@ -880,12 +894,39 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
     }
   }
 
-  /// Records that [error] is a nearby library keeping its catalogue closed.
-  /// Never for a paired library: "connect to see it" would make no sense.
+  /// Records that [error] is a library refusing its catalogue: a nearby
+  /// library keeping it closed until connected, or a paired library that has
+  /// not accepted ours yet. Never "connect to see it" for a paired library,
+  /// never "waiting for approval" for one without a pairing.
   bool _noteCatalogueRefusal(Object error) {
     final refused = widget.peerId <= 0 && isCatalogueNotShared(error);
-    setState(() => _catalogueNotShared = refused);
-    return refused;
+    final pending = widget.peerId > 0 && isConnectionPending(error);
+    if (pending) {
+      _showConnectionPending();
+    } else {
+      setState(() => _catalogueNotShared = refused);
+    }
+    return refused || pending;
+  }
+
+  /// The library has not accepted ours yet. The local backend already removed
+  /// its cached books: the screen drops those it shows too.
+  void _showConnectionPending() {
+    setState(() {
+      _connectionPending = true;
+      _catalogueNotShared = false;
+      _books = [];
+      _filteredBooks = [];
+      _isLoading = false;
+      _isRefreshing = false;
+      _isRelayLoading = false;
+    });
+  }
+
+  /// The library answered with its catalogue, even an empty one: it accepted
+  /// ours. A failure says nothing either way and keeps the screen as it is.
+  void _noteLibraryServesUs() {
+    if (_connectionPending) setState(() => _connectionPending = false);
   }
 
   // ── Pagination helpers ──────────────────────────────────────────────
@@ -1290,6 +1331,11 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
           _stopForChangedKeys();
           return;
         }
+        if (isConnectionPendingAnswer(manifest)) {
+          _showConnectionPending();
+          return;
+        }
+        _noteLibraryServesUs();
 
         // Update nodeId from manifest if the peer sent their library_uuid.
         // This fixes stale nodeId when the peer was reset/reinstalled.
@@ -1619,6 +1665,12 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
             _stopForChangedKeys();
             return;
           }
+          if (isConnectionPendingAnswer(manifest)) {
+            timer.cancel();
+            _showConnectionPending();
+            return;
+          }
+          _noteLibraryServesUs();
 
           debugPrint('Relay: manifest received at poll tick $pollCount');
           timer.cancel();
@@ -1841,6 +1893,7 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         _isSyncing = false;
         _isHubOnly = false;
         _catalogueNotShared = false;
+        _connectionPending = false;
         _lastSynced = DateTime.now().toIso8601String();
       });
 
@@ -2690,6 +2743,8 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
                                     'connecting_via_relay',
                                   ),
                                 )
+                              : _connectionPending && _books.isEmpty
+                              ? const ConnectionPendingState()
                               : _catalogueNotShared && _books.isEmpty
                               // The screen that opened this one knows the
                               // library's keys: it runs the connection.
@@ -2699,7 +2754,8 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
                               : Center(
                                   child: SingleChildScrollView(
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Icon(
                                           Icons.library_books_outlined,

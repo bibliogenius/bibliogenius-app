@@ -1112,6 +1112,10 @@ msgstr "Bağlanılamadı"
 msgid "connection_pending_approval"
 msgstr "Onay bekleniyor"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "Bu kütüphane isteğinizi kabul ettiğinde kitapları burada görünecek."
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "Şu kişiden onay bekleniyor:"

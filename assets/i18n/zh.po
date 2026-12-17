@@ -1048,6 +1048,10 @@ msgstr "连接失败"
 msgid "connection_pending_approval"
 msgstr "等待批准"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "此图书馆接受您的请求后，其书籍将显示在这里。"
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "正在等待批准，来自"

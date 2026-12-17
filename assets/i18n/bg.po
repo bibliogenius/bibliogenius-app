@@ -1048,6 +1048,10 @@ msgstr "Неуспешно свързване"
 msgid "connection_pending_approval"
 msgstr "Изчаква одобрение"
 
+#. Its books will appear here once this library has accepted your request.
+msgid "connection_pending_hint"
+msgstr "Книгите ѝ ще се появят тук, щом тази библиотека приеме заявката ви."
+
 #. Awaiting approval from
 msgid "connection_request_awaiting"
 msgstr "Изчаква одобрение от"

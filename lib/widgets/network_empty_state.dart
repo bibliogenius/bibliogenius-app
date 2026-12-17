@@ -181,3 +181,51 @@ class CatalogueNotSharedState extends StatelessWidget {
     );
   }
 }
+
+/// Shown instead of an empty shelf when a paired library has not accepted
+/// ours yet: it holds books, they will show once it accepts.
+class ConnectionPendingState extends StatelessWidget {
+  const ConnectionPendingState({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            ExcludeSemantics(
+              child: Icon(
+                Icons.hourglass_empty,
+                size: 64,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Semantics(
+              header: true,
+              child: Text(
+                TranslationService.translate(
+                  context,
+                  'connection_pending_approval',
+                ),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              TranslationService.translate(context, 'connection_pending_hint'),
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

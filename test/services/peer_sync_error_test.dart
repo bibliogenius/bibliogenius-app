@@ -65,9 +65,34 @@ void main() {
     expect(peerSyncErrorMessage(_failedSync('plain text body')), isNull);
     expect(peerSyncErrorMessage(_failedSync({'error': 42})), isNull);
     expect(peerSyncErrorMessage(Exception('boom')), isNull);
-    expect(
-      describePeerSyncErrorForLog(Exception('boom')),
-      'Exception: boom',
+    expect(describePeerSyncErrorForLog(Exception('boom')), 'Exception: boom');
+  });
+
+  // A library that has not accepted ours yet: the local backend answers 403
+  // on the network routes, and the relayed manifest carries the same error.
+  test('a library waiting for approval is recognised on both lanes', () {
+    final options = RequestOptions(path: '/api/peers/proxy_search');
+    final refused = DioException(
+      requestOptions: options,
+      response: Response(
+        requestOptions: options,
+        statusCode: 403,
+        data: {'error': 'connection_pending'},
+      ),
+      type: DioExceptionType.badResponse,
     );
+    expect(isConnectionPending(refused), isTrue);
+    expect(isConnectionPendingAnswer({'error': 'connection_pending'}), isTrue);
+  });
+
+  test('other refusals are not taken for a pending connection', () {
+    expect(
+      isConnectionPending(_failedSync({'error': 'catalogue_not_shared'})),
+      isFalse,
+    );
+    expect(isConnectionPending(Exception('connection_pending')), isFalse);
+    expect(isConnectionPendingAnswer({'error': 'peer_unreachable'}), isFalse);
+    expect(isConnectionPendingAnswer({'book_count': 3}), isFalse);
+    expect(isConnectionPendingAnswer(null), isFalse);
   });
 }
