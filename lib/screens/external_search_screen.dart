@@ -1457,7 +1457,7 @@ class _ExternalSearchScreenState extends State<ExternalSearchScreen> {
     );
   }
 
-  /// Green empty state matching NetworkSearchScreen
+  /// Green empty state
   Widget _buildEmptyState() {
     // Matching the "Default" theme Teal banner colors from GenieAppBar
     // Gradient there is [Color(0xFF6BB0A9), Color(0xFF5C8C9F)]

@@ -3557,22 +3557,6 @@ msgstr "ネットワークモジュール"
 msgid "network_module_desc"
 msgstr "他の読者とつながり、本を共有します。"
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "ネットワーク内を検索..."
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "ネットワーク内に本が見つかりません"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "連絡先のライブラリで利用できる本を検索します"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "本を借りる"
-
 #. Never synced
 msgid "never_synced"
 msgstr "未同期"

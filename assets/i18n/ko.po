@@ -3557,22 +3557,6 @@ msgstr "네트워크 모듈"
 msgid "network_module_desc"
 msgstr "다른 독자와 연결하고 책을 공유하세요."
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "네트워크에서 검색..."
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "네트워크에서 책을 찾을 수 없습니다"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "친구의 라이브러리에서 이용 가능한 책을 검색하세요"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "책 대여하기"
-
 #. Never synced
 msgid "never_synced"
 msgstr "동기화된 적 없음"

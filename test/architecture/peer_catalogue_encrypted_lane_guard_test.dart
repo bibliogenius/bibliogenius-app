@@ -74,7 +74,7 @@ void main() {
       reason:
           'These files read a peer catalogue without going through the '
           'local backend, so the encrypted lane is never tried. Use '
-          'ApiService.getPeerBooksPage / getPeerBooksByUrl instead:\n'
+          'ApiService.getPeerBooksPage instead:\n'
           '${offenders.join('\n')}',
     );
   });
@@ -92,11 +92,11 @@ void main() {
             'bring it back: route catalogue reads through the local backend.',
       );
 
-      // One declaration, one recursive call draining delta windows, and the two
-      // HTTP-mode call sites (getPeerBooksByUrl, getPeerBooksPage).
+      // One declaration, one recursive call draining delta windows, and the
+      // HTTP-mode call site in getPeerBooksPage.
       expect(
         directDial.allMatches(source).length,
-        4,
+        3,
         reason:
             'A new call to _fetchPeerCatalogWithEtag appeared (or one went '
             'away). Each call reads a peer catalogue over plain HTTP: it must '

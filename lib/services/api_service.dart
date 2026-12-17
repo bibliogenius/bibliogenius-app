@@ -2889,44 +2889,6 @@ class ApiService {
     return await _dio.get('/api/peers/$peerId/books');
   }
 
-  Future<Response> getPeerBooksByUrl(String peerUrl) async {
-    // Route through local Rust backend which handles E2EE encryption
-    // and plaintext fallback internally.
-    if (useFfi) {
-      try {
-        final dio = Dio(
-          BaseOptions(
-            baseUrl: 'http://127.0.0.1:$httpPort',
-            connectTimeout: const Duration(seconds: 5),
-            receiveTimeout: const Duration(seconds: 15),
-          ),
-        );
-        debugPrint('📡 Fetching peer books via local backend for $peerUrl');
-        final response = await dio.post(
-          '/api/peers/proxy_search',
-          data: {'peer_url': peerUrl, 'query': ''},
-        );
-        debugPrint('📡 Peer books result: ${response.data?.length ?? 0} books');
-        return response;
-      } catch (e) {
-        debugPrint('📡 Peer books via backend failed: $e');
-        rethrow;
-      }
-    }
-    // HTTP mode: direct P2P call
-    try {
-      final cleanUrl = peerUrl.endsWith('/')
-          ? peerUrl.substring(0, peerUrl.length - 1)
-          : peerUrl;
-      final targetUrl = '$cleanUrl/api/books?owned_only=true';
-      debugPrint('P2P: Fetching books from $targetUrl');
-      return await _fetchPeerCatalogWithEtag(targetUrl);
-    } catch (e) {
-      debugPrint('P2P: Error fetching books from $peerUrl - $e');
-      rethrow;
-    }
-  }
-
   /// Fetch a single page of a peer's library with pagination.
   /// Returns { "books": [...], "total": N, "has_more": bool } when the remote
   /// peer supports pagination, or a flat array (legacy) for older peers.

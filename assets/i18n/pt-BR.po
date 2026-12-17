@@ -5171,22 +5171,6 @@ msgstr "Módulo de Rede"
 msgid "network_module_desc"
 msgstr "Conecte-se com outros leitores e compartilhe seus livros."
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "Procure em sua rede..."
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "Nenhum livro encontrado na rede"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "Procure por livros disponíveis nas bibliotecas dos seus amigos"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "Empréstimo de Livro"
-
 #. Never synced
 msgid "never_synced"
 msgstr "Nunca sincronizado"

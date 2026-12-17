@@ -3804,22 +3804,6 @@ msgstr "Мрежов модул"
 msgid "network_module_desc"
 msgstr "Свързвайте се с други читатели и споделяйте книгите си."
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "Търсене в мрежата ви..."
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "Не са намерени книги в мрежата ви"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "Търсене на книги, налични в библиотеките на приятелите ви"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "Заемане на книга"
-
 #. Never synced
 msgid "never_synced"
 msgstr "Никога не е синхронизирано"

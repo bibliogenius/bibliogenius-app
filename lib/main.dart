@@ -102,7 +102,6 @@ import 'screens/dashboard_screen.dart';
 import 'screens/statistics_screen.dart';
 import 'screens/help_screen.dart';
 import 'screens/animations_test_screen.dart';
-import 'screens/network_search_screen.dart';
 import 'screens/onboarding_tour_screen.dart';
 import 'screens/network_screen.dart';
 import 'screens/borrow_requests_screen.dart';
@@ -1666,10 +1665,6 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
             GoRoute(
               path: '/animations-test',
               builder: (context, state) => const AnimationsTestScreen(),
-            ),
-            GoRoute(
-              path: '/network-search',
-              builder: (context, state) => const NetworkSearchScreen(),
             ),
             GoRoute(
               path: '/shelves',

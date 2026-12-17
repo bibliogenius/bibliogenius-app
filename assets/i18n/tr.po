@@ -3864,22 +3864,6 @@ msgstr "Ağ Modülü"
 msgid "network_module_desc"
 msgstr "Diğer okurlarla bağlantı kurun ve kitaplarınızı paylaşın."
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "Ağınızda arayın..."
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "Ağınızda kitap bulunamadı"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "Arkadaşlarınızın kütüphanelerinde mevcut olan kitapları arayın"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "Bir Kitap Ödünç Al"
-
 #. Never synced
 msgid "never_synced"
 msgstr "Hiç senkronize edilmedi"

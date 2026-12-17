@@ -4040,22 +4040,6 @@ msgstr "Netzwerk-Modul"
 msgid "network_module_desc"
 msgstr "Bücher teilen und ausleihen"
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "In Ihrem Netzwerk suchen..."
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "Keine Bücher in Ihrem Netzwerk gefunden"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "Suchen Sie nach Büchern, die in den Bibliotheken Ihrer Freunde verfügbar sind"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "Ein Buch ausleihen"
-
 #. Never synced
 msgid "never_synced"
 msgstr "Nie synchronisiert"

@@ -3557,22 +3557,6 @@ msgstr "网络模块"
 msgid "network_module_desc"
 msgstr "与其他读者连接并分享您的图书。"
 
-#. Search in your network...
-msgid "network_search_hint"
-msgstr "在您的网络中搜索……"
-
-#. No books found in your network
-msgid "network_search_no_results"
-msgstr "在您的网络中未找到图书"
-
-#. Search for books available in your friends' libraries
-msgid "network_search_prompt"
-msgstr "搜索好友图书馆中可借的图书"
-
-#. Borrow a Book
-msgid "network_search_title"
-msgstr "借一本书"
-
 #. Never synced
 msgid "never_synced"
 msgstr "从未同步"
