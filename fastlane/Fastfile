@@ -141,6 +141,54 @@ def play_changelog_dir(notes, version_code)
   ReleaseNotes.write_play_changelogs(notes, File.join(ReleaseNotes::OUTPUT_DIR, 'android'), version_code)
 end
 
+# Play tracks that get a draft copy of each internal release: open testing,
+# the closed testing track in use, production. Publishing stays a manual
+# step in the Play Console.
+PLAY_DRAFT_TRACKS = %w[beta 0.8.8 production].freeze
+
+def play_json_key
+  path = keychain_secret('gplay-json')
+  UI.user_error!("Play service account JSON not found: #{path}") unless File.exist?(path)
+  path
+end
+
+# Shared upload_to_play_store options: nothing but the changelogs is sent,
+# the store listing (versioned nowhere) is never touched.
+def play_options(notes, version_code)
+  {
+    json_key: play_json_key,
+    package_name: fastlane_config('APP_IDENTIFIER'),
+    metadata_path: play_changelog_dir(notes, version_code),
+    skip_upload_apk: true,
+    skip_upload_metadata: true,
+    skip_upload_changelogs: false,
+    skip_upload_images: true,
+    skip_upload_screenshots: true
+  }
+end
+
+# Copies the internal release of version_code, release notes included, to
+# each draft track. The status is forced to draft: supply's default would
+# publish the release.
+def create_play_drafts(notes, version_code)
+  PLAY_DRAFT_TRACKS.each do |track|
+    UI.message("Play: draft #{version_code} on #{track}")
+    upload_to_play_store(play_options(notes, version_code).merge(
+      track: 'internal',
+      version_code: version_code,
+      track_promote_to: track,
+      track_promote_release_status: 'draft',
+      skip_upload_aab: true
+    ))
+  end
+end
+
+# "internal", "beta production" or "beta,production".
+def play_tracks(value)
+  tracks = value.to_s.split(/[\s,]+/).reject(&:empty?)
+  tracks.empty? ? ['internal'] : tracks
+end
+
 def write_ios_export_options
   team_id   = fastlane_config('APPLE_TEAM_ID')
   bundle_id = fastlane_config('APP_IDENTIFIER')
@@ -405,44 +453,35 @@ platform :android do
       aab = File.join(REPO_ROOT, 'build/app/outputs/bundle/release/app-release.aab')
       UI.user_error!("AAB missing: #{aab}") unless File.exist?(aab)
 
-      upload_to_play_store(
-        json_key: gplay_json,
-        package_name: fastlane_config('APP_IDENTIFIER'),
+      upload_to_play_store(play_options(notes, v[:build]).merge(
         aab: aab,
         track: 'internal',
-        release_status: 'draft',
-        metadata_path: play_changelog_dir(notes, v[:build]),
-        skip_upload_apk: true,
-        # The store listing is versioned nowhere: only the changelogs go up.
-        skip_upload_metadata: true,
-        skip_upload_changelogs: false,
-        skip_upload_images: true,
-        skip_upload_screenshots: true
-      )
+        release_status: 'draft'
+      ))
+      create_play_drafts(notes, v[:build])
     ensure
       FileUtils.rm_f(key_props)
     end
   end
 
-  desc 'Send the release notes of the pubspec version to the internal-track release already uploaded, without building.'
-  lane :release_notes do
+  desc 'Send the release notes of the pubspec version to its releases already uploaded, without building.'
+  desc 'Pass tracks:"beta production" to target other tracks than internal.'
+  lane :release_notes do |options|
     v = read_pubspec_version
     notes = release_notes!(v[:base])
-    gplay_json = keychain_secret('gplay-json')
-    UI.user_error!("Play service account JSON not found: #{gplay_json}") unless File.exist?(gplay_json)
+    play_tracks(options[:tracks]).each do |track|
+      UI.message("Play: release notes of #{v[:build]} on #{track}")
+      upload_to_play_store(play_options(notes, v[:build]).merge(
+        track: track,
+        version_code: v[:build],
+        skip_upload_aab: true
+      ))
+    end
+  end
 
-    upload_to_play_store(
-      json_key: gplay_json,
-      package_name: fastlane_config('APP_IDENTIFIER'),
-      track: 'internal',
-      version_code: v[:build],
-      metadata_path: play_changelog_dir(notes, v[:build]),
-      skip_upload_aab: true,
-      skip_upload_apk: true,
-      skip_upload_metadata: true,
-      skip_upload_changelogs: false,
-      skip_upload_images: true,
-      skip_upload_screenshots: true
-    )
+  desc "Copy the pubspec version's internal release to the draft tracks (#{PLAY_DRAFT_TRACKS.join(', ')}), without building."
+  lane :drafts do
+    v = read_pubspec_version
+    create_play_drafts(release_notes!(v[:base]), v[:build])
   end
 end

@@ -73,7 +73,17 @@ Build Android AAB and upload to Play Console internal track (draft).
 [bundle exec] fastlane android release_notes
 ```
 
-Send the release notes of the pubspec version to the internal-track release already uploaded, without building.
+Send the release notes of the pubspec version to its releases already uploaded, without building.
+
+Pass tracks:"beta production" to target other tracks than internal.
+
+### android drafts
+
+```sh
+[bundle exec] fastlane android drafts
+```
+
+Copy the pubspec version's internal release to the draft tracks (beta, 0.8.8, production), without building.
 
 ----
 
