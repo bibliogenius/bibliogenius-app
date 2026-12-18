@@ -10388,6 +10388,12 @@ msgstr "Bu cihaz kaldırılsın mı?"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "“{name}” kitaplığınızla eşitlenmeyi durduracak. Cihazda zaten indirilmiş veriler kalır, dolayısıyla bu bir güvenlik kilidi değildir. Daha sonra tekrar ekleyebilirsiniz."
 
+msgid "account_sync_device_connection_count"
+msgstr "{count} kez bağlandı"
+
+msgid "account_sync_remove_device_group_confirm_body"
+msgstr "“{name}” {count} kez bağlandı. Bu bağlantıların tümü kitaplığınızla eşitlenmeyi durduracak. Cihazda zaten indirilmiş veriler kalır, dolayısıyla bu bir güvenlik kilidi değildir. Daha sonra tekrar ekleyebilirsiniz."
+
 msgid "account_sync_remove_device_error"
 msgstr "Cihaz kaldırılamadı. Bağlantınızı kontrol edip tekrar deneyin."
 

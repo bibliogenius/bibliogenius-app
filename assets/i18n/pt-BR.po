@@ -10393,6 +10393,12 @@ msgstr "Remover este dispositivo?"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "“{name}” deixará de sincronizar com a sua biblioteca. Ele mantém os dados já baixados, portanto isso não é um bloqueio de segurança. Você poderá adicioná-lo novamente mais tarde."
 
+msgid "account_sync_device_connection_count"
+msgstr "Conectado {count} vezes"
+
+msgid "account_sync_remove_device_group_confirm_body"
+msgstr "“{name}” foi conectado {count} vezes. Todas essas conexões deixarão de sincronizar com a sua biblioteca. Ele mantém os dados já baixados, portanto isso não é um bloqueio de segurança. Você poderá adicioná-lo novamente mais tarde."
+
 msgid "account_sync_remove_device_error"
 msgstr "Não foi possível remover o dispositivo. Verifique sua conexão e tente novamente."
 

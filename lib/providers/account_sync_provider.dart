@@ -73,23 +73,30 @@ class PassphraseStrength {
       );
 }
 
-/// One authorized device in the account's signed registry.
+/// One device of the account, as one row: the backend merges the registry
+/// entries left by the same device signing in again (same key and name).
 @immutable
 class AccountDevice {
   final String deviceId;
   final String name;
   final bool isSelf;
 
+  /// How many registry entries this row stands for (1 unless the device signed
+  /// in again, e.g. after a restore). Removing the row removes all of them.
+  final int connectionCount;
+
   const AccountDevice({
     required this.deviceId,
     required this.name,
     required this.isSelf,
+    this.connectionCount = 1,
   });
 
   factory AccountDevice.fromJson(Map<String, dynamic> j) => AccountDevice(
     deviceId: (j['device_id'] as String?) ?? '',
     name: (j['name'] as String?) ?? '',
     isSelf: j['is_self'] == true,
+    connectionCount: (j['connection_count'] as num?)?.toInt() ?? 1,
   );
 }
 

@@ -11151,6 +11151,14 @@ msgstr ""
 msgid "account_sync_remove_device_confirm_body"
 msgstr ""
 
+#. {count} is how many times this device signed in to the account (always 2 or more).
+msgid "account_sync_device_connection_count"
+msgstr ""
+
+#. {name} is the device label, {count} how many sign-ins the row merges (always 2 or more). Same honest tone as account_sync_remove_device_confirm_body.
+msgid "account_sync_remove_device_group_confirm_body"
+msgstr ""
+
 msgid "account_sync_remove_device_error"
 msgstr ""
 

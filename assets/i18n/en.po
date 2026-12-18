@@ -10538,6 +10538,12 @@ msgstr "Remove this device?"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "\"{name}\" will stop syncing with your library. It keeps the data already downloaded on it, so this is not a security lock. You can add it back later."
 
+msgid "account_sync_device_connection_count"
+msgstr "Connected {count} times"
+
+msgid "account_sync_remove_device_group_confirm_body"
+msgstr "\"{name}\" was connected {count} times. All of these connections will stop syncing with your library. It keeps the data already downloaded on it, so this is not a security lock. You can add it back later."
+
 msgid "account_sync_remove_device_error"
 msgstr "Could not remove the device. Check your connection and try again."
 

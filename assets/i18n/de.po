@@ -10251,6 +10251,12 @@ msgstr "Dieses Gerät entfernen?"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "„{name}“ wird nicht mehr mit Ihrer Bibliothek synchronisiert. Die bereits heruntergeladenen Daten bleiben erhalten, es handelt sich also nicht um eine Sicherheitssperre. Sie können es später wieder hinzufügen."
 
+msgid "account_sync_device_connection_count"
+msgstr "{count}-mal verbunden"
+
+msgid "account_sync_remove_device_group_confirm_body"
+msgstr "„{name}“ wurde {count}-mal verbunden. Alle diese Verbindungen werden nicht mehr mit Ihrer Bibliothek synchronisiert. Die bereits heruntergeladenen Daten bleiben erhalten, es handelt sich also nicht um eine Sicherheitssperre. Sie können es später wieder hinzufügen."
+
 msgid "account_sync_remove_device_error"
 msgstr "Das Gerät konnte nicht entfernt werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
 

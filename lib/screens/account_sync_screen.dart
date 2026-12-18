@@ -149,11 +149,21 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> {
       builder: (ctx) => AlertDialog(
         title: Text(_t('account_sync_remove_device_confirm_title')),
         content: Text(
-          TranslationService.translate(
-            ctx,
-            'account_sync_remove_device_confirm_body',
-            params: {'name': device.name},
-          ),
+          // Removing a row removes every connection it stands for: say so.
+          device.connectionCount > 1
+              ? TranslationService.translate(
+                  ctx,
+                  'account_sync_remove_device_group_confirm_body',
+                  params: {
+                    'name': device.name,
+                    'count': '${device.connectionCount}',
+                  },
+                )
+              : TranslationService.translate(
+                  ctx,
+                  'account_sync_remove_device_confirm_body',
+                  params: {'name': device.name},
+                ),
         ),
         actions: [
           TextButton(
@@ -598,6 +608,14 @@ class _DeviceTile extends StatelessWidget {
     final trailing = device.isSelf
         ? _selfBadge(context, selfLabel)
         : _removeButton(context);
+    // Shown only when the row merges several sign-ins of the same device.
+    final connections = device.connectionCount > 1
+        ? TranslationService.translate(
+            context,
+            'account_sync_device_connection_count',
+            params: {'count': '${device.connectionCount}'},
+          )
+        : null;
     final tile = Container(
       margin: const EdgeInsets.symmetric(vertical: AppDesign.spacingXs),
       padding: const EdgeInsets.all(AppDesign.spacingMd),
@@ -607,12 +625,22 @@ class _DeviceTile extends StatelessWidget {
           _syncIconBadge(context, _deviceIcon(device.name)),
           const SizedBox(width: AppDesign.spacingMd),
           Expanded(
-            child: Text(
-              device.name,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-              overflow: TextOverflow.ellipsis,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  device.name,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                if (connections != null)
+                  Text(
+                    connections,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+              ],
             ),
           ),
           if (trailing != null) ...[
@@ -627,7 +655,7 @@ class _DeviceTile extends StatelessWidget {
     // keep their natural semantics (excluding them would hide the button).
     if (device.isSelf) {
       return Semantics(
-        label: '${device.name}, $selfLabel',
+        label: [device.name, ?connections, selfLabel].join(', '),
         excludeSemantics: true,
         child: tile,
       );

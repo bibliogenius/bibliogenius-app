@@ -10523,6 +10523,12 @@ msgstr "Retirer cet appareil ?"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "« {name} » cessera de se synchroniser avec votre bibliothèque. Il conserve les données déjà téléchargées : ce n'est pas un verrouillage de sécurité. Vous pourrez le rajouter plus tard."
 
+msgid "account_sync_device_connection_count"
+msgstr "Connecté {count} fois"
+
+msgid "account_sync_remove_device_group_confirm_body"
+msgstr "« {name} » a été connecté {count} fois : toutes ces connexions cesseront de se synchroniser avec votre bibliothèque. Il conserve les données déjà téléchargées : ce n'est pas un verrouillage de sécurité. Vous pourrez le rajouter plus tard."
+
 msgid "account_sync_remove_device_error"
 msgstr "Impossible de retirer l'appareil. Vérifiez votre connexion et réessayez."
 
