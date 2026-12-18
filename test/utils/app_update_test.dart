@@ -139,9 +139,50 @@ void main() {
       expect(appUpdatePageUri('android').host, 'play.google.com');
     });
 
-    test('the others open the download page of the site', () {
-      expect(appUpdatePageUri('windows').host, 'bibliogenius.org');
+    test('windows opens the Microsoft Store listing', () {
+      expect(
+        appUpdatePageUri('windows').toString(),
+        'https://apps.microsoft.com/detail/9nfz8glkd3hh',
+      );
+    });
+
+    test('a snap opens its Snap Store page', () {
+      expect(
+        appUpdatePageUri(
+          'linux',
+          environment: const {'SNAP': '/snap/bibliogenius/42'},
+        ).toString(),
+        'https://snapcraft.io/bibliogenius',
+      );
+    });
+
+    test('an AppImage downloads the new AppImage', () {
+      expect(
+        appUpdatePageUri(
+          'linux',
+          environment: const {'APPIMAGE': '/home/me/BiblioGenius.AppImage'},
+        ).toString(),
+        'https://bibliogenius.org/downloads/BiblioGenius-Linux-x64.AppImage',
+      );
+    });
+
+    test('a snap wins over an AppImage variable left in the environment', () {
+      expect(
+        appUpdatePageUri(
+          'linux',
+          environment: const {'SNAP': '/snap/x', 'APPIMAGE': '/tmp/a'},
+        ).host,
+        'snapcraft.io',
+      );
+    });
+
+    test('other installs open the site', () {
       expect(appUpdatePageUri('linux').host, 'bibliogenius.org');
+      expect(
+        appUpdatePageUri('linux', environment: const {'SNAP': ''}).path,
+        '/',
+      );
+      expect(appUpdatePageUri('').host, 'bibliogenius.org');
     });
   });
 }

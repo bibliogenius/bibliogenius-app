@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -81,8 +82,10 @@ class UpdateCheckProvider extends ChangeNotifier {
     Future<Object?> Function()? fetchManifest,
     Future<String> Function()? readCurrentVersion,
     String? Function()? platform,
+    Map<String, String>? environment,
     DateTime Function()? now,
-  }) : _fetchManifest = fetchManifest ?? fetchAppUpdateManifest,
+  }) : _environment = environment ?? (kIsWeb ? const {} : Platform.environment),
+       _fetchManifest = fetchManifest ?? fetchAppUpdateManifest,
        _readCurrentVersion =
            readCurrentVersion ??
            (() async => (await PackageInfo.fromPlatform()).version),
@@ -107,6 +110,9 @@ class UpdateCheckProvider extends ChangeNotifier {
   final Future<Object?> Function() _fetchManifest;
   final Future<String> Function() _readCurrentVersion;
   final String? _platform;
+
+  /// The process environment, which tells a Linux snap from an AppImage.
+  final Map<String, String> _environment;
   final DateTime Function() _now;
 
   bool _loaded = false;
@@ -154,7 +160,8 @@ class UpdateCheckProvider extends ChangeNotifier {
   }
 
   /// The page where the update is found, for this platform.
-  Uri get updatePage => appUpdatePageUri(_platform ?? '');
+  Uri get updatePage =>
+      appUpdatePageUri(_platform ?? '', environment: _environment);
 
   /// Reads what this device already knows. No request goes out.
   Future<void> load() async {

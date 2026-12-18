@@ -104,7 +104,14 @@ AppUpdateStatus appUpdateStatus({
 
 /// Where the update is found. Fixed in the app on purpose: the address a
 /// button opens never comes from the downloaded file.
-Uri appUpdatePageUri(String platform) {
+///
+/// On Linux, [environment] (the process environment) tells the install
+/// apart: snapd sets `SNAP` inside a snap, the AppImage runtime sets
+/// `APPIMAGE`. Any other install opens the site.
+Uri appUpdatePageUri(
+  String platform, {
+  Map<String, String> environment = const {},
+}) {
   switch (platform) {
     case 'ios':
     case 'macos':
@@ -113,6 +120,18 @@ Uri appUpdatePageUri(String platform) {
       return Uri.parse(
         'https://play.google.com/store/apps/details?id=com.bibliogenius.app',
       );
+    case 'windows':
+      return Uri.parse('https://apps.microsoft.com/detail/9nfz8glkd3hh');
+    case 'linux':
+      if ((environment['SNAP'] ?? '').isNotEmpty) {
+        return Uri.parse('https://snapcraft.io/bibliogenius');
+      }
+      if ((environment['APPIMAGE'] ?? '').isNotEmpty) {
+        return Uri.parse(
+          'https://bibliogenius.org/downloads/BiblioGenius-Linux-x64.AppImage',
+        );
+      }
+      return Uri.parse('https://bibliogenius.org/');
     default:
       return Uri.parse('https://bibliogenius.org/');
   }

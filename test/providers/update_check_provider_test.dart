@@ -263,6 +263,26 @@ void main() {
     expect(h.fetches, 0);
   });
 
+  test('the update page follows how a Linux build was installed', () {
+    UpdateCheckProvider forEnvironment(Map<String, String> environment) =>
+        UpdateCheckProvider(
+          fetchManifest: () async => null,
+          readCurrentVersion: () async => '1.7.0',
+          platform: () => 'linux',
+          environment: environment,
+        );
+
+    expect(
+      forEnvironment(const {'SNAP': '/snap/bibliogenius/42'}).updatePage.host,
+      'snapcraft.io',
+    );
+    expect(
+      forEnvironment(const {'APPIMAGE': '/tmp/a.AppImage'}).updatePage.path,
+      '/downloads/BiblioGenius-Linux-x64.AppImage',
+    );
+    expect(forEnvironment(const {}).updatePage.path, '/');
+  });
+
   test('the choice and its state stay on the device, out of the backup', () {
     for (final key in [
       UpdateCheckProvider.choicePrefKey,
