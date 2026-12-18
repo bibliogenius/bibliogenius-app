@@ -1,0 +1,160 @@
+# Store release notes for 1.7.0. Format and checks: fastlane/release_notes.rb.
+# SHORT: Google Play (500 characters), TestFlight "What to Test" (en-US).
+# FULL: App Store "What's New" (4,000), Microsoft Store (1,500).
+# en-GB and es-419 reuse en-US and es-ES unless given here.
+
+=== SHORT ===
+
+<en-US>
+New in 1.7.0:
+• Nearby devices on the same Wi-Fi no longer see your catalogue before connecting to you (to show it: Settings > Sharing and network > Local Network).
+• A library that has not accepted your request yet says so.
+• Audiobooks: open the player from the top of the book page, and find Audiocite recordings.
+• Restoring a backup signs this device out of your account first.
+• Sync fixes.
+</en-US>
+
+<fr-FR>
+Nouveautés de la 1.7.0 :
+• Les appareils proches sur le même Wi-Fi ne voient plus votre catalogue avant de se connecter à vous (pour le montrer : Paramètres > Partage et réseau > Réseau local).
+• Une bibliothèque qui n'a pas encore accepté votre demande l'indique.
+• Livres audio : le lecteur en haut de la fiche livre, et les enregistrements d'Audiocite.
+• Restaurer une sauvegarde déconnecte d'abord l'appareil de votre compte.
+• Corrections de la synchronisation.
+</fr-FR>
+
+<de-DE>
+Neu in 1.7.0:
+• Geräte in der Nähe im selben WLAN sehen Ihren Katalog nicht mehr, bevor sie sich mit Ihnen verbinden (anzeigen: Einstellungen > Teilen und Netzwerk > Lokales Netzwerk).
+• Eine Bibliothek, die Ihre Anfrage noch nicht angenommen hat, zeigt das an.
+• Hörbücher: der Player oben auf der Buchseite und Aufnahmen von Audiocite.
+• Beim Wiederherstellen einer Sicherung wird das Gerät zuerst von Ihrem Konto abgemeldet.
+• Korrekturen bei der Synchronisierung.
+</de-DE>
+
+<es-ES>
+Novedades de la 1.7.0:
+• Los dispositivos cercanos en la misma Wi-Fi ya no ven tu catálogo antes de conectarse contigo (para mostrarlo: Configuración > Compartir y red > Red local).
+• Una biblioteca que aún no ha aceptado tu solicitud lo indica.
+• Audiolibros: el reproductor arriba de la ficha del libro y las grabaciones de Audiocite.
+• Restaurar una copia de seguridad cierra antes la sesión de tu cuenta en el dispositivo.
+• Correcciones de sincronización.
+</es-ES>
+
+<it-IT>
+Novità della 1.7.0:
+• I dispositivi vicini sulla stessa Wi-Fi non vedono più il tuo catalogo prima di connettersi a te (per mostrarlo: Impostazioni > Condivisione e rete > Rete locale).
+• Una biblioteca che non ha ancora accettato la tua richiesta lo indica.
+• Audiolibri: il lettore in cima alla scheda del libro e le registrazioni di Audiocite.
+• Il ripristino di un backup disconnette prima il dispositivo dal tuo account.
+• Correzioni alla sincronizzazione.
+</it-IT>
+
+<pt-BR>
+Novidades da 1.7.0:
+• Dispositivos próximos na mesma Wi-Fi não veem mais seu catálogo antes de se conectar a você (para mostrar: Configurações > Compartilhamento e rede > Rede Local).
+• Uma biblioteca que ainda não aceitou seu pedido avisa.
+• Audiolivros: o player no topo da página do livro e as gravações do Audiocite.
+• Restaurar um backup desconecta primeiro o dispositivo da sua conta.
+• Correções de sincronização.
+</pt-BR>
+
+<tr-TR>
+1.7.0 sürümünde yenilikler:
+• Aynı Wi-Fi'deki yakın cihazlar, size bağlanmadan önce kataloğunuzu artık göremez (göstermek için: Ayarlar > Paylaşım ve ağ > Yerel Ağ).
+• İsteğinizi henüz kabul etmemiş bir kütüphane bunu belirtir.
+• Sesli kitaplar: kitap sayfasının üstünde oynatıcı ve Audiocite kayıtları.
+• Bir yedeği geri yüklemek, önce cihazda hesabınızdan çıkış yapar.
+• Eşitleme düzeltmeleri.
+</tr-TR>
+
+<bg>
+Новото в 1.7.0:
+• Устройствата наблизо в същата Wi-Fi мрежа вече не виждат каталога ви, преди да се свържат с вас (за да го покажете: Настройки > Споделяне и мрежа > Локална мрежа).
+• Библиотека, която още не е приела заявката ви, го показва.
+• Аудиокниги: плейърът в горната част на страницата на книгата и записите от Audiocite.
+• Възстановяването на резервно копие първо отписва устройството от акаунта ви.
+• Поправки в синхронизацията.
+</bg>
+
+=== FULL ===
+
+<en-US>
+New in 1.7.0:
+• Nearby devices on the same Wi-Fi no longer see your catalogue before connecting to you (adjustable in Settings > Sharing and network > Local Network).
+• A library that has not accepted your connection request yet says so, instead of showing an empty list.
+• A connected library's catalogue now updates through the encrypted channel first.
+• Audiobooks: a shortcut to the player at the top of the book page. Search finds Audiocite recordings (free French audiobooks) and shows each language's name in that language.
+• Restoring a backup first signs this device out of your account, and the app tells you so.
+• Fixes to syncing between your devices.
+</en-US>
+
+<fr-FR>
+Nouveautés de la 1.7.0 :
+• Les appareils proches sur le même Wi-Fi ne voient plus votre catalogue avant de se connecter à vous (réglable dans Paramètres > Partage et réseau > Réseau local).
+• Une bibliothèque qui n'a pas encore accepté votre demande de connexion l'indique, au lieu d'afficher une liste vide.
+• Le catalogue d'une bibliothèque connectée se met à jour d'abord par le canal chiffré.
+• Livres audio : un raccourci vers le lecteur en haut de la fiche livre. La recherche trouve les enregistrements d'Audiocite (livres audio gratuits en français) et affiche le nom de chaque langue dans cette langue.
+• Restaurer une sauvegarde déconnecte d'abord l'appareil de votre compte, et l'application vous le dit.
+• Corrections de la synchronisation entre vos appareils.
+</fr-FR>
+
+<de-DE>
+Neu in 1.7.0:
+• Geräte in der Nähe im selben WLAN sehen Ihren Katalog nicht mehr, bevor sie sich mit Ihnen verbinden (einstellbar unter Einstellungen > Teilen und Netzwerk > Lokales Netzwerk).
+• Eine Bibliothek, die Ihre Verbindungsanfrage noch nicht angenommen hat, zeigt das an, statt einer leeren Liste.
+• Der Katalog einer verbundenen Bibliothek wird zuerst über den verschlüsselten Kanal aktualisiert.
+• Hörbücher: eine Verknüpfung zum Player oben auf der Buchseite. Die Suche findet Aufnahmen von Audiocite (kostenlose französische Hörbücher) und zeigt jeden Sprachnamen in der jeweiligen Sprache.
+• Beim Wiederherstellen einer Sicherung wird dieses Gerät zuerst von Ihrem Konto abgemeldet, und die App sagt es Ihnen.
+• Korrekturen bei der Synchronisierung zwischen Ihren Geräten.
+</de-DE>
+
+<es-ES>
+Novedades de la 1.7.0:
+• Los dispositivos cercanos en la misma Wi-Fi ya no ven tu catálogo antes de conectarse contigo (se puede cambiar en Configuración > Compartir y red > Red local).
+• Una biblioteca que aún no ha aceptado tu solicitud de conexión lo indica, en lugar de mostrar una lista vacía.
+• El catálogo de una biblioteca conectada se actualiza primero por el canal cifrado.
+• Audiolibros: un acceso directo al reproductor arriba de la ficha del libro. La búsqueda encuentra las grabaciones de Audiocite (audiolibros gratuitos en francés) y muestra el nombre de cada idioma en ese idioma.
+• Restaurar una copia de seguridad cierra antes la sesión de tu cuenta en este dispositivo, y la app te lo indica.
+• Correcciones en la sincronización entre tus dispositivos.
+</es-ES>
+
+<it-IT>
+Novità della 1.7.0:
+• I dispositivi vicini sulla stessa Wi-Fi non vedono più il tuo catalogo prima di connettersi a te (modificabile in Impostazioni > Condivisione e rete > Rete locale).
+• Una biblioteca che non ha ancora accettato la tua richiesta di connessione lo indica, invece di mostrare un elenco vuoto.
+• Il catalogo di una biblioteca connessa si aggiorna prima tramite il canale cifrato.
+• Audiolibri: una scorciatoia al lettore in cima alla scheda del libro. La ricerca trova le registrazioni di Audiocite (audiolibri gratuiti in francese) e mostra il nome di ogni lingua nella lingua stessa.
+• Il ripristino di un backup disconnette prima questo dispositivo dal tuo account, e l'app te lo dice.
+• Correzioni alla sincronizzazione tra i tuoi dispositivi.
+</it-IT>
+
+<pt-BR>
+Novidades da 1.7.0:
+• Dispositivos próximos na mesma Wi-Fi não veem mais seu catálogo antes de se conectar a você (ajustável em Configurações > Compartilhamento e rede > Rede Local).
+• Uma biblioteca que ainda não aceitou seu pedido de conexão avisa, em vez de mostrar uma lista vazia.
+• O catálogo de uma biblioteca conectada é atualizado primeiro pelo canal criptografado.
+• Audiolivros: um atalho para o player no topo da página do livro. A busca encontra as gravações do Audiocite (audiolivros gratuitos em francês) e mostra o nome de cada idioma no próprio idioma.
+• Restaurar um backup desconecta primeiro este dispositivo da sua conta, e o app avisa você.
+• Correções na sincronização entre seus dispositivos.
+</pt-BR>
+
+<tr-TR>
+1.7.0 sürümünde yenilikler:
+• Aynı Wi-Fi'deki yakın cihazlar, size bağlanmadan önce kataloğunuzu artık göremez (Ayarlar > Paylaşım ve ağ > Yerel Ağ bölümünden değiştirilebilir).
+• Bağlantı isteğinizi henüz kabul etmemiş bir kütüphane, boş bir liste göstermek yerine bunu belirtir.
+• Bağlı bir kütüphanenin kataloğu önce şifreli kanal üzerinden güncellenir.
+• Sesli kitaplar: kitap sayfasının üstünde oynatıcıya bir kısayol. Arama, Audiocite kayıtlarını (Fransızca ücretsiz sesli kitaplar) bulur ve her dilin adını o dilde gösterir.
+• Bir yedeği geri yüklemek, önce bu cihazda hesabınızdan çıkış yapar ve uygulama bunu size söyler.
+• Cihazlarınız arasındaki eşitlemede düzeltmeler.
+</tr-TR>
+
+<bg>
+Новото в 1.7.0:
+• Устройствата наблизо в същата Wi-Fi мрежа вече не виждат каталога ви, преди да се свържат с вас (настройва се в Настройки > Споделяне и мрежа > Локална мрежа).
+• Библиотека, която още не е приела заявката ви за свързване, го показва, вместо празен списък.
+• Каталогът на свързана библиотека се обновява първо през шифрования канал.
+• Аудиокниги: пряк път към плейъра в горната част на страницата на книгата. Търсенето намира записите от Audiocite (безплатни аудиокниги на френски) и показва името на всеки език на самия него.
+• Възстановяването на резервно копие първо отписва това устройство от акаунта ви и приложението ви казва това.
+• Поправки в синхронизацията между устройствата ви.
+</bg>

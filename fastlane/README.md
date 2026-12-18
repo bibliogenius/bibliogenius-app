@@ -23,6 +23,14 @@ For _fastlane_ installation instructions, see [Installing _fastlane_](https://do
 
 Build iOS IPA and upload to TestFlight
 
+### ios release_notes
+
+```sh
+[bundle exec] fastlane ios release_notes
+```
+
+Send the release notes of the pubspec version to App Store Connect and TestFlight, without building.
+
 ----
 
 
@@ -38,6 +46,14 @@ Build macOS .app, sign inside-out, package PKG and upload to TestFlight.
 
 Pass skip_rust:true to reuse already-built Rust backend binaries.
 
+### mac release_notes
+
+```sh
+[bundle exec] fastlane mac release_notes
+```
+
+Send the release notes of the pubspec version to App Store Connect and TestFlight, without building.
+
 ----
 
 
@@ -50,6 +66,14 @@ Pass skip_rust:true to reuse already-built Rust backend binaries.
 ```
 
 Build Android AAB and upload to Play Console internal track (draft).
+
+### android release_notes
+
+```sh
+[bundle exec] fastlane android release_notes
+```
+
+Send the release notes of the pubspec version to the internal-track release already uploaded, without building.
 
 ----
 
