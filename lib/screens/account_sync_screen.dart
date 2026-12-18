@@ -608,14 +608,6 @@ class _DeviceTile extends StatelessWidget {
     final trailing = device.isSelf
         ? _selfBadge(context, selfLabel)
         : _removeButton(context);
-    // Shown only when the row merges several sign-ins of the same device.
-    final connections = device.connectionCount > 1
-        ? TranslationService.translate(
-            context,
-            'account_sync_device_connection_count',
-            params: {'count': '${device.connectionCount}'},
-          )
-        : null;
     final tile = Container(
       margin: const EdgeInsets.symmetric(vertical: AppDesign.spacingXs),
       padding: const EdgeInsets.all(AppDesign.spacingMd),
@@ -625,22 +617,12 @@ class _DeviceTile extends StatelessWidget {
           _syncIconBadge(context, _deviceIcon(device.name)),
           const SizedBox(width: AppDesign.spacingMd),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  device.name,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (connections != null)
-                  Text(
-                    connections,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-              ],
+            child: Text(
+              device.name,
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (trailing != null) ...[
@@ -655,7 +637,7 @@ class _DeviceTile extends StatelessWidget {
     // keep their natural semantics (excluding them would hide the button).
     if (device.isSelf) {
       return Semantics(
-        label: [device.name, ?connections, selfLabel].join(', '),
+        label: '${device.name}, $selfLabel',
         excludeSemantics: true,
         child: tile,
       );

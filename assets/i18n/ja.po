@@ -5843,9 +5843,6 @@ msgstr "このデバイスを削除しますか？"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "「{name}」はライブラリとの同期を停止します。すでにダウンロード済みのデータは端末に残るため、これはセキュリティロックではありません。後で再び追加できます。"
 
-msgid "account_sync_device_connection_count"
-msgstr "{count} 回接続"
-
 msgid "account_sync_remove_device_group_confirm_body"
 msgstr "「{name}」は {count} 回接続されています。これらすべての接続がライブラリとの同期を停止します。すでにダウンロード済みのデータは端末に残るため、これはセキュリティロックではありません。後で再び追加できます。"
 

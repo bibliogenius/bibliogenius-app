@@ -5843,9 +5843,6 @@ msgstr "移除此设备？"
 msgid "account_sync_remove_device_confirm_body"
 msgstr "“{name}”将停止与您的图书馆同步。已下载到该设备的数据会保留，因此这并非安全锁定。您可以稍后重新添加它。"
 
-msgid "account_sync_device_connection_count"
-msgstr "已连接 {count} 次"
-
 msgid "account_sync_remove_device_group_confirm_body"
 msgstr "“{name}”已连接 {count} 次。所有这些连接都将停止与您的图书馆同步。已下载到该设备的数据会保留，因此这并非安全锁定。您可以稍后重新添加它。"
 
