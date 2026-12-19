@@ -10894,6 +10894,26 @@ msgstr "Указателят изброява библиотеките, коит
 msgid "help_online_docs"
 msgstr "Ръководства онлайн"
 
+#. Help screen link: opens the store page of the app, to rate it
+msgid "help_rate_app"
+msgstr "Оценете BiblioGenius"
+
+#. Screen reader hint of the rating link. {store} is the store name (Google Play, App Store), not translated
+msgid "help_rate_app_hint"
+msgstr "Отваря се в {store}"
+
+#. One-time card on Google Play installs: invites to rate the app. No rating is suggested, nothing is offered in exchange
+msgid "flash_rate_app_text"
+msgstr "Вашата оценка в Google Play помага на други читатели да открият BiblioGenius. Връзката остава в „Помощ“."
+
+#. One-time rating card: opens the Google Play page
+msgid "flash_rate_app_action"
+msgstr "Оценете"
+
+#. One-time rating card: closes it for good
+msgid "flash_rate_app_decline"
+msgstr "Не, благодаря"
+
 #. External suggestion reason: the missing volume of an owned series. {ordinal} is the volume number, {series} the series name (ADR-060)
 msgid "reason_series_missing_volume"
 msgstr "Том {ordinal} от {series}"

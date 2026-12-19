@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../providers/app_rating_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/genie_app_bar.dart';
 import '../widgets/scaffold_with_nav.dart';
@@ -395,6 +396,8 @@ class _HelpScreenState extends State<HelpScreen> {
   Widget _buildQuickActions(BuildContext context) {
     // Check if dev tools should be shown (via .env flag)
     final showDevTools = dotenv.env['SHOW_DEV_TOOLS']?.toLowerCase() == 'true';
+    // Watched: the install source is read after startup.
+    final rating = context.watch<AppRatingProvider>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -495,6 +498,28 @@ class _HelpScreenState extends State<HelpScreen> {
           ),
         ),
 
+        // Fourth row: the store page, to rate the app. Only for an install
+        // that came from a store taking ratings; nothing opens by itself.
+        if (rating.ratingPage != null) ...[
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: _buildActionCard(
+              context,
+              icon: Icons.star_outline_rounded,
+              label: TranslationService.translate(context, 'help_rate_app'),
+              gradient: AppDesign.primaryGradient,
+              link: true,
+              hint: TranslationService.translate(
+                context,
+                'help_rate_app_hint',
+                params: {'store': rating.storeName ?? ''},
+              ),
+              onTap: rating.openRatingPage,
+            ),
+          ),
+        ],
+
         // Developer Tools Section (only shown if SHOW_DEV_TOOLS=true in .env)
         if (showDevTools) ...[
           const SizedBox(height: 24),
@@ -529,6 +554,7 @@ class _HelpScreenState extends State<HelpScreen> {
     required LinearGradient gradient,
     required VoidCallback onTap,
     String? hint,
+    bool link = false,
   }) {
     return _QuickActionCard(
       icon: icon,
@@ -536,6 +562,7 @@ class _HelpScreenState extends State<HelpScreen> {
       gradient: _readableUnderWhite(gradient),
       onTap: onTap,
       hint: hint,
+      link: link,
     );
   }
 }
@@ -568,12 +595,17 @@ class _QuickActionCard extends StatefulWidget {
   final VoidCallback onTap;
   final String? hint;
 
+  /// Announced as a link rather than a button: the card leaves the app for
+  /// a page of its own.
+  final bool link;
+
   const _QuickActionCard({
     required this.icon,
     required this.label,
     required this.gradient,
     required this.onTap,
     this.hint,
+    this.link = false,
   });
 
   @override
@@ -587,7 +619,8 @@ class _QuickActionCardState extends State<_QuickActionCard> {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(AppDesign.radiusMedium);
     return Semantics(
-      button: true,
+      button: !widget.link,
+      link: widget.link,
       hint: widget.hint,
       child: Container(
         decoration: BoxDecoration(

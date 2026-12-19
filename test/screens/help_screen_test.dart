@@ -9,11 +9,13 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:bibliogenius/providers/app_rating_provider.dart';
 import 'package:bibliogenius/providers/notification_provider.dart';
 import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/screens/help_screen.dart';
 import 'package:bibliogenius/services/translation_service.dart';
 import 'package:bibliogenius/utils/accessible_color.dart';
+import 'package:bibliogenius/utils/app_update.dart';
 import 'package:bibliogenius/utils/support_mail.dart';
 
 /// The help screen as a screen reader and a keyboard meet it: section titles
@@ -34,6 +36,8 @@ const _catalogue = {
     'help_import_app': 'Import from another app',
     'help_online_docs': 'Online guides',
     'open_in_browser': 'Open in browser',
+    'help_rate_app': 'Rate BiblioGenius',
+    'help_rate_app_hint': 'Opens in {store}',
     'help_contact_subject': 'BiblioGenius Contact',
     'support_mail_no_app': 'No mail app opened. Write to this address:',
     'support_mail_copy': 'Copy the address and the text',
@@ -54,7 +58,34 @@ void main() {
 
   tearDown(() => TranslationService.setPoTranslationsForTest({}));
 
-  Future<void> pump(WidgetTester tester, {UriLauncher? mailLauncher}) async {
+  /// The rating link as an install from [installerStore] on [platform]
+  /// would get it. The default is an install outside any store: no link.
+  Future<AppRatingProvider> ratingFor({
+    String platform = 'android',
+    String? installerStore,
+    List<Uri>? opened,
+  }) async {
+    final rating = AppRatingProvider(
+      platform: () => platform,
+      readInstallSource: () async =>
+          (installerStore: installerStore, installTime: null),
+      hasMacAppStoreReceipt: () => false,
+      countBooks: () async => 0,
+      launcher: (uri) async {
+        opened?.add(uri);
+        return true;
+      },
+    );
+    await rating.load();
+    return rating;
+  }
+
+  Future<void> pump(
+    WidgetTester tester, {
+    UriLauncher? mailLauncher,
+    AppRatingProvider? rating,
+  }) async {
+    final appRating = rating ?? await ratingFor();
     tester.view.physicalSize = const Size(390, 2400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -67,6 +98,7 @@ void main() {
           ChangeNotifierProvider<NotificationProvider>(
             create: (_) => NotificationProvider(),
           ),
+          ChangeNotifierProvider<AppRatingProvider>.value(value: appRating),
         ],
         child: MaterialApp.router(
           routerConfig: GoRouter(
@@ -143,6 +175,64 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a store install gets a rating link that names the store', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final opened = <Uri>[];
+    await pump(
+      tester,
+      rating: await ratingFor(
+        installerStore: 'com.android.vending',
+        opened: opened,
+      ),
+    );
+    await scrollToQuickActions(tester);
+
+    final data = _dataOf(tester, find.text('Rate BiblioGenius'));
+    expect(data.flagsCollection.isLink, isTrue);
+    expect(data.flagsCollection.isButton, isFalse);
+    expect(data.hasAction(SemanticsAction.tap), isTrue);
+    expect(data.flagsCollection.isFocused, isNot(Tristate.none));
+    expect(data.hint, 'Opens in Google Play');
+
+    await tester.tap(find.text('Rate BiblioGenius'));
+    await tester.pumpAndSettle();
+    expect(opened, [appUpdatePageUri('android')]);
+    handle.dispose();
+  });
+
+  testWidgets('an App Store install gets the link to the App Store', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pump(
+      tester,
+      rating: await ratingFor(platform: 'ios', installerStore: 'com.apple'),
+    );
+    await scrollToQuickActions(tester);
+
+    expect(
+      _dataOf(tester, find.text('Rate BiblioGenius')).hint,
+      'Opens in App Store',
+    );
+    handle.dispose();
+  });
+
+  testWidgets('an install outside a store gets no rating link', (tester) async {
+    for (final rating in [
+      await ratingFor(),
+      await ratingFor(platform: 'ios', installerStore: 'com.apple.testflight'),
+      await ratingFor(platform: 'windows'),
+      await ratingFor(platform: 'linux'),
+    ]) {
+      await pump(tester, rating: rating);
+      await scrollToQuickActions(tester);
+      expect(find.text('Online guides'), findsOneWidget);
+      expect(find.text('Rate BiblioGenius'), findsNothing);
+    }
+  });
+
   testWidgets('a FAQ entry says whether it is open', (tester) async {
     final handle = tester.ensureSemantics();
     await pump(tester);
@@ -199,6 +289,35 @@ void main() {
       'Online guides',
     ]) {
       expectReadable(label);
+    }
+  });
+
+  testWidgets('the rating link clears AA on its gradient', (tester) async {
+    await pump(
+      tester,
+      rating: await ratingFor(installerStore: 'com.android.vending'),
+    );
+    await scrollToQuickActions(tester);
+
+    final box = tester.widget<Container>(
+      find
+          .ancestor(
+            of: find.text('Rate BiblioGenius'),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is Container &&
+                  w.decoration is BoxDecoration &&
+                  (w.decoration! as BoxDecoration).gradient != null,
+            ),
+          )
+          .first,
+    );
+    for (final color in (box.decoration! as BoxDecoration).gradient!.colors) {
+      expect(
+        contrastRatio(Colors.white, color),
+        greaterThanOrEqualTo(4.5),
+        reason: 'Rate BiblioGenius on $color',
+      );
     }
   });
 

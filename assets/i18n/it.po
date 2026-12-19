@@ -10887,6 +10887,26 @@ msgstr "L'elenco raccoglie le biblioteche che hanno scelto di essere visibili. A
 msgid "help_online_docs"
 msgstr "Guide online"
 
+#. Help screen link: opens the store page of the app, to rate it
+msgid "help_rate_app"
+msgstr "Valuta BiblioGenius"
+
+#. Screen reader hint of the rating link. {store} is the store name (Google Play, App Store), not translated
+msgid "help_rate_app_hint"
+msgstr "Si apre in {store}"
+
+#. One-time card on Google Play installs: invites to rate the app. No rating is suggested, nothing is offered in exchange
+msgid "flash_rate_app_text"
+msgstr "La tua valutazione su Google Play aiuta altri lettori a trovare BiblioGenius. Il link resta disponibile in Aiuto."
+
+#. One-time rating card: opens the Google Play page
+msgid "flash_rate_app_action"
+msgstr "Valuta"
+
+#. One-time rating card: closes it for good
+msgid "flash_rate_app_decline"
+msgstr "No, grazie"
+
 #. External suggestion reason: the missing volume of an owned series. {ordinal} is the volume number, {series} the series name (ADR-060)
 msgid "reason_series_missing_volume"
 msgstr "Volume {ordinal} di {series}"

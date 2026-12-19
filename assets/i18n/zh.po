@@ -10413,6 +10413,26 @@ msgstr "目录中只有选择公开的书库。在“设置 > 共享与网络”
 msgid "help_online_docs"
 msgstr "在线指南"
 
+#. Help screen link: opens the store page of the app, to rate it
+msgid "help_rate_app"
+msgstr "为 BiblioGenius 评分"
+
+#. Screen reader hint of the rating link. {store} is the store name (Google Play, App Store), not translated
+msgid "help_rate_app_hint"
+msgstr "在 {store} 中打开"
+
+#. One-time card on Google Play installs: invites to rate the app. No rating is suggested, nothing is offered in exchange
+msgid "flash_rate_app_text"
+msgstr "您在 Google Play 上的评分可帮助其他读者找到 BiblioGenius。链接仍保留在“帮助”中。"
+
+#. One-time rating card: opens the Google Play page
+msgid "flash_rate_app_action"
+msgstr "评分"
+
+#. One-time rating card: closes it for good
+msgid "flash_rate_app_decline"
+msgstr "不用了"
+
 #. External suggestion reason: the missing volume of an owned series. {ordinal} is the volume number, {series} the series name (ADR-060)
 msgid "reason_series_missing_volume"
 msgstr "{series}第{ordinal}卷"

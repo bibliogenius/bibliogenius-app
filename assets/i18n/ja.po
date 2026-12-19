@@ -10413,6 +10413,26 @@ msgstr "ディレクトリには、公開を選んだ蔵書だけが並びます
 msgid "help_online_docs"
 msgstr "オンラインガイド"
 
+#. Help screen link: opens the store page of the app, to rate it
+msgid "help_rate_app"
+msgstr "BiblioGeniusを評価する"
+
+#. Screen reader hint of the rating link. {store} is the store name (Google Play, App Store), not translated
+msgid "help_rate_app_hint"
+msgstr "{store}で開きます"
+
+#. One-time card on Google Play installs: invites to rate the app. No rating is suggested, nothing is offered in exchange
+msgid "flash_rate_app_text"
+msgstr "Google Playでの評価は、ほかの読者がBiblioGeniusを見つける助けになります。リンクはヘルプに残ります。"
+
+#. One-time rating card: opens the Google Play page
+msgid "flash_rate_app_action"
+msgstr "評価する"
+
+#. One-time rating card: closes it for good
+msgid "flash_rate_app_decline"
+msgstr "いいえ"
+
 #. External suggestion reason: the missing volume of an owned series. {ordinal} is the volume number, {series} the series name (ADR-060)
 msgid "reason_series_missing_volume"
 msgstr "{series} 第{ordinal}巻"

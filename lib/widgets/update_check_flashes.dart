@@ -41,7 +41,8 @@ String? _currentPath(BuildContext context) {
   }
 }
 
-ButtonStyle _compactButton() => FilledButton.styleFrom(
+/// The button style shared by the answers of a flash card.
+ButtonStyle compactFlashButton() => FilledButton.styleFrom(
   padding: const EdgeInsets.symmetric(horizontal: 16),
   minimumSize: const Size(0, 40),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -83,12 +84,12 @@ class UpdateCheckAsk extends StatelessWidget {
           children: [
             FilledButton.tonal(
               onPressed: () => updates.setEnabled(false),
-              style: _compactButton(),
+              style: compactFlashButton(),
               child: Text(t('update_check_ask_refuse')),
             ),
             FilledButton(
               onPressed: () => updates.setEnabled(true),
-              style: _compactButton(),
+              style: compactFlashButton(),
               child: Text(t('update_check_ask_accept')),
             ),
             // What the check does is described by its switch: the banner
@@ -144,7 +145,7 @@ class UpdateAvailableNotice extends StatelessWidget {
               debugPrint('Update notice: could not open $page: $e');
             }
           },
-          style: _compactButton(),
+          style: compactFlashButton(),
           child: Text(t('update_action')),
         ),
       ],

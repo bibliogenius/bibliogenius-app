@@ -123,6 +123,7 @@ import 'providers/household_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/sort_preference_provider.dart';
 import 'providers/ownership_preference_provider.dart';
+import 'providers/app_rating_provider.dart';
 import 'providers/update_check_provider.dart';
 import 'package:app_links/app_links.dart';
 
@@ -137,6 +138,7 @@ import 'package:flutter/gestures.dart';
 import 'screens/collection/collection_detail_screen.dart';
 import 'models/collection.dart';
 import 'widgets/online_services_consent_dialog.dart';
+import 'widgets/rate_app_card.dart';
 import 'widgets/update_check_flashes.dart';
 
 /// Lets a mouse drag scroll lists on desktop, on top of the SDK's default
@@ -945,6 +947,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<UpdateCheckProvider>(
           create: (_) => UpdateCheckProvider(),
+        ),
+        ChangeNotifierProvider<AppRatingProvider>(
+          create: (_) => AppRatingProvider(),
         ),
         // Readers of the account (FFI only; the load leaves the list empty
         // elsewhere). Loaded at start so the "pick your reader" flash can
@@ -1961,6 +1966,26 @@ class _AppRouterState extends State<AppRouter> with WidgetsBindingObserver {
         ),
       );
       updateCheck.load().then((_) => updateCheck.checkIfDue());
+
+      // Rating the app, offered once on Google Play installs after real
+      // use. Both buttons close the card for good; the help screen keeps
+      // the link. Nothing is sent: the button only opens the store page.
+      flashProvider.register(
+        FlashMessageDefinition(
+          key: kRateAppFlashKey,
+          textKey: 'flash_rate_app_text',
+          icon: Icons.star_outline_rounded,
+          // Watched on purpose: the install source and the library are read
+          // after startup, and the flash bar only rebuilds for providers it
+          // depends on.
+          condition: (ctx) => ctx.select<AppRatingProvider, bool>(
+            (rating) => rating.cardDue,
+          ),
+          excludedRoutes: ['/onboarding'],
+          contentBuilder: (ctx, dismiss) => RateAppCard(dismiss: dismiss),
+        ),
+      );
+      Provider.of<AppRatingProvider>(context, listen: false).load();
 
       // The notice is read first: its banner's condition looks at it.
       RestoreSignOutNotice.load().whenComplete(
