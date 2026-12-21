@@ -13,6 +13,7 @@ import '../models/genie.dart';
 import '../models/tag.dart';
 import '../models/contact.dart';
 import '../models/collection.dart'; // Collection module
+import '../utils/books_with_isbn.dart';
 import '../utils/import_columns.dart';
 import '../utils/import_sources.dart';
 import '../utils/publication_year.dart';
@@ -4764,21 +4765,14 @@ class ApiService {
     }
   }
 
-  /// Find a book by ISBN in the local library
-  /// Returns the book if found, null otherwise
+  /// Find a book by ISBN in the local library, whichever ISBN form (10 or 13)
+  /// it was recorded under.
+  /// Returns the book if found, null otherwise, including when the library
+  /// could not be read.
   Future<Book?> findBookByIsbn(String isbn) async {
     if (isbn.isEmpty) return null;
-    final cleanIsbn = isbn.replaceAll(RegExp(r'[^0-9X]'), '');
-    if (cleanIsbn.length != 10 && cleanIsbn.length != 13) return null;
-
     try {
-      final books = await getBooks();
-      return books.firstWhere(
-        (b) =>
-            b.isbn != null &&
-            b.isbn!.replaceAll(RegExp(r'[^0-9X]'), '') == cleanIsbn,
-        orElse: () => throw StateError('Not found'),
-      );
+      return booksWithIsbn(await getBooks(), isbn).firstOrNull;
     } catch (_) {
       return null;
     }
