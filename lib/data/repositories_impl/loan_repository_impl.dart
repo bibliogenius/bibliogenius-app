@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../models/copy.dart';
 import '../../models/loan.dart';
 import '../../services/api_service.dart';
@@ -14,15 +16,27 @@ class LoanRepositoryImpl implements LoanRepository {
       status: status,
       contactId: contactId,
     );
-    if (response.statusCode == 200 && response.data != null) {
-      final data = response.data;
-      if (data is Map && data['loans'] is List) {
-        return (data['loans'] as List)
-            .map((json) => Loan.fromJson(json as Map<String, dynamic>))
-            .toList();
-      }
+    return _loansOf(response) ?? [];
+  }
+
+  @override
+  Future<List<Loan>> getActiveLoans() async {
+    final response = await _apiService.getLoans(status: 'active');
+    return _loansOf(response) ??
+        (throw Exception(
+          'Failed to read loans (status: ${response.statusCode})',
+        ));
+  }
+
+  /// Null when [response] carries no list of loans.
+  List<Loan>? _loansOf(Response response) {
+    final data = response.data;
+    if (response.statusCode != 200 || data is! Map || data['loans'] is! List) {
+      return null;
     }
-    return [];
+    return (data['loans'] as List)
+        .map((json) => Loan.fromJson(json as Map<String, dynamic>))
+        .toList();
   }
 
   @override

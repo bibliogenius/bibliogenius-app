@@ -13323,3 +13323,31 @@ msgstr "Ce livre est dans votre bibliothèque, mais pas parmi ceux que vous poss
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr "Voir la fiche"
+
+#. Action: scan a book that came back, then close its loan
+msgid "quick_return_book"
+msgstr "Récupérer un livre"
+
+#. Title of the dialog listing who has a copy of the book, when several are out
+msgid "which_loan_returned"
+msgstr "Qui vous rend ce livre ?"
+
+#. Button: confirms that the scanned book came back
+msgid "record_return"
+msgstr "Enregistrer le retour"
+
+#. Why no return can be recorded: the book is in the library and not on loan
+msgid "scan_return_not_lent"
+msgstr "Ce livre n'est pas prêté en ce moment."
+
+#. Action: scan a borrowed book, then give it back to its lender
+msgid "quick_give_back_book"
+msgstr "Retourner un livre"
+
+#. Title of the dialog listing who lent the book, when it was borrowed several times
+msgid "which_lender_returned"
+msgstr "À qui rendez-vous ce livre ?"
+
+#. Why no return can be recorded: the book is in the library and not borrowed
+msgid "scan_return_not_borrowed"
+msgstr "Ce livre n'est pas emprunté en ce moment."

@@ -9,7 +9,6 @@ import 'package:go_router/go_router.dart';
 import 'package:dio/dio.dart';
 import 'dart:async';
 import '../utils/borrowed_copy_display.dart';
-import '../utils/loan_return_feedback.dart';
 import '../data/repositories/loan_repository.dart';
 import '../models/loan.dart';
 import '../services/api_service.dart';
@@ -21,10 +20,14 @@ import '../providers/pending_peers_provider.dart';
 import '../providers/theme_provider.dart';
 import '../src/rust/api/frb.dart'
     show FrbHubBorrowRequest, FrbNudgeEvent, subscribeRelayNudges;
+import '../utils/camera_scan_support.dart';
 import '../utils/cover_url_resolver.dart';
+import '../utils/give_back_book.dart';
 import '../utils/hub_borrow_request_display.dart';
 import '../utils/requests_tabs.dart';
+import '../utils/return_loan.dart';
 import '../utils/scan_to_lend.dart';
+import '../utils/scan_to_return.dart';
 import '../widgets/premium_empty_state.dart';
 import '../widgets/online_services_consent_dialog.dart';
 
@@ -356,13 +359,12 @@ class _LoansScreenState extends State<LoansScreen>
     }
   }
 
-  Future<void> _returnLoan(String? loanUuid) async {
-    if (loanUuid == null) return;
-    final loanRepo = Provider.of<LoanRepository>(context, listen: false);
+  Future<void> _returnLoan(Loan loan) async {
+    if (loan.id == null) return;
     try {
-      await loanRepo.returnLoan(loanUuid);
-      _fetchAllData();
+      await returnLoan(context, loan);
       if (mounted) {
+        _fetchAllData();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -663,7 +665,7 @@ class _LoansScreenState extends State<LoansScreen>
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            // Not a Row: the two labels do not fit side by side on a phone
+            // Not a Row: the labels do not fit side by side on a phone
             // in every language, nor with enlarged text.
             child: SizedBox(
               width: double.infinity,
@@ -673,18 +675,21 @@ class _LoansScreenState extends State<LoansScreen>
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  FilledButton.tonalIcon(
-                    key: const Key('scanToLendButton'),
-                    onPressed: _scanToLend,
-                    style: FilledButton.styleFrom(
-                      // Desktop density would shrink it under 44.
-                      visualDensity: VisualDensity.standard,
-                      minimumSize: const Size(44, 44),
-                    ),
-                    icon: const Icon(Icons.handshake_outlined, size: 18),
-                    label: Text(
-                      TranslationService.translate(context, 'quick_lend_book'),
-                    ),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _scanButton(
+                        key: const Key('scanToLendButton'),
+                        labelKey: 'quick_lend_book',
+                        onPressed: _scanToLend,
+                      ),
+                      _scanButton(
+                        key: const Key('scanToReturnButton'),
+                        labelKey: 'quick_return_book',
+                        onPressed: _scanToReturn,
+                      ),
+                    ],
                   ),
                   TextButton.icon(
                     onPressed: _cleanReturnedLoans,
@@ -720,8 +725,32 @@ class _LoansScreenState extends State<LoansScreen>
     );
   }
 
+  Widget _scanButton({
+    required Key key,
+    required String labelKey,
+    required VoidCallback onPressed,
+  }) => FilledButton.tonalIcon(
+    key: key,
+    onPressed: onPressed,
+    style: FilledButton.styleFrom(
+      // Desktop density would shrink it under 44.
+      visualDensity: VisualDensity.standard,
+      minimumSize: const Size(44, 44),
+    ),
+    icon: Icon(scanEntryIcon, size: 18),
+    label: Text(TranslationService.translate(context, labelKey)),
+  );
+
   Future<void> _scanToLend() async {
     if (await scanToLend(context) && mounted) _fetchAllData();
+  }
+
+  Future<void> _scanToReturn() async {
+    if (await scanToReturn(context) && mounted) _fetchAllData();
+  }
+
+  Future<void> _scanToGiveBack() async {
+    if (await scanToGiveBack(context) && mounted) _fetchAllData();
   }
 
   Future<void> _cleanReturnedLoans() async {
@@ -798,7 +827,6 @@ class _LoansScreenState extends State<LoansScreen>
         : 'Unknown';
     final loanDate = loan.loanDate;
     final dueDate = loan.dueDate;
-    final loanId = loan.id;
     final bookId = loan.bookId;
     final returned = loan.isReturned;
     final cover = loan.resolvedCoverUrl;
@@ -974,7 +1002,7 @@ class _LoansScreenState extends State<LoansScreen>
                       SizedBox(
                         height: 30,
                         child: FilledButton.icon(
-                          onPressed: () => _returnLoan(loanId),
+                          onPressed: () => _returnLoan(loan),
                           icon: const Icon(Icons.check, size: 14),
                           label: Text(
                             TranslationService.translate(
@@ -1261,6 +1289,17 @@ class _LoansScreenState extends State<LoansScreen>
             current: _borrowedMonthFilter,
             onSelected: (v) => setState(() => _borrowedMonthFilter = v),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _scanButton(
+                key: const Key('scanToGiveBackButton'),
+                labelKey: 'quick_give_back_book',
+                onPressed: _scanToGiveBack,
+              ),
+            ),
+          ),
           Expanded(
             child: filtered.isEmpty
                 ? Center(
@@ -1475,45 +1514,16 @@ class _LoansScreenState extends State<LoansScreen>
     final copyId = book['id'] as String?;
     if (copyId == null) return;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          TranslationService.translate(context, 'confirm_return_title'),
-        ),
-        content: Text(
-          TranslationService.translate(context, 'confirm_return_borrowed'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(TranslationService.translate(context, 'cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(TranslationService.translate(context, 'confirm')),
-          ),
-        ],
-      ),
-    );
+    if (!await confirmGiveBack(context) || !mounted) return;
 
-    if (confirmed == true) {
-      try {
-        final api = Provider.of<ApiService>(context, listen: false);
-        // Notify lender and clean up via backend
-        final outcome = await api.returnBorrowedBook(copyId: copyId);
-        _fetchAllData();
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(returnOutcomeSnackBar(context, outcome));
-        }
-      } catch (e) {
-        if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(_getFriendlyErrorMessage(e))));
-        }
+    try {
+      await giveBackBook(context, copyId);
+      if (mounted) _fetchAllData();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(_getFriendlyErrorMessage(e))));
       }
     }
   }

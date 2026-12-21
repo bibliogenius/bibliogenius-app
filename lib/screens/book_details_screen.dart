@@ -9,15 +9,12 @@ import 'package:flutter/semantics.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../utils/borrow_eligibility.dart';
 import '../utils/book_primary_action.dart';
 import '../utils/ownership_actions.dart';
 import '../utils/borrowed_copy_display.dart';
 import '../utils/borrowed_copy_payload.dart';
 import '../utils/cover_camera_helper.dart';
 import '../widgets/cover_scan_tips_dialog.dart';
-import '../utils/loan_return_feedback.dart';
-import '../utils/returned_book.dart';
 
 import '../audio/audio_module.dart';
 import '../data/repositories/book_repository.dart';
@@ -66,7 +63,10 @@ import '../widgets/publisher_link.dart';
 import '../services/milestone_celebration.dart';
 import '../widgets/cover_picker_dialog.dart';
 import '../widgets/lender_picker_dialog.dart';
+import '../utils/give_back_book.dart';
 import '../utils/lend_book.dart';
+import '../utils/return_loan.dart';
+import '../widgets/return_picker.dart';
 import '../widgets/metadata_refresh_dialog.dart';
 import '../widgets/book_rating_row.dart';
 import '../widgets/wish_line.dart';
@@ -3953,61 +3953,30 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   }
 
   Future<void> _returnBook(BuildContext context) async {
-    final copyRepo = Provider.of<CopyRepository>(context, listen: false);
     final loanRepo = Provider.of<LoanRepository>(context, listen: false);
-    final api = Provider.of<ApiService>(context, listen: false);
 
     try {
-      if (_book == null) return;
-      final copies = await copyRepo.getBookCopies(_book!.id!);
-      if (copies.isEmpty) {
-        throw Exception('No copy found for this book');
+      final bookId = _book?.id;
+      if (bookId == null) return;
+      final loans = [
+        for (final loan in await loanRepo.getActiveLoans())
+          if (loan.bookId == bookId) loan,
+      ];
+      if (!context.mounted) return;
+      if (loans.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              TranslationService.translate(context, 'scan_return_not_lent'),
+            ),
+          ),
+        );
+        _fetchBookDetails();
+        return;
       }
-
-      var lentCopies = copies.where((c) => c.status == 'loaned').toList();
-      if (lentCopies.isEmpty) {
-        lentCopies = copies.where((c) => c.status == 'borrowed').toList();
-      }
-      if (lentCopies.isEmpty) {
-        throw Exception('No lent copy found for this book');
-      }
-
-      // Try P2P return: find matching incoming p2p_request for this book
-      bool p2pHandled = false;
-      final isbn = _book!.isbn;
-      final bookId = _book!.id;
-      if ((isbn != null && isbn.isNotEmpty) || bookId != null) {
-        try {
-          final inRes = await api.getIncomingRequests();
-          final requests = inRes.data as List? ?? [];
-          final matching = acceptedIncomingRequestFor(
-            requests,
-            bookId: bookId,
-            isbn: isbn,
-          );
-          if (matching != null) {
-            await api.updateRequestStatus(matching['id'], 'returned');
-            p2pHandled = true;
-          }
-        } catch (_) {
-          // P2P lookup failed — fall through to local-only return
-        }
-      }
-
-      // Fallback: local-only return (non-P2P loans or if P2P lookup failed)
-      if (!p2pHandled) {
-        final lentCopy = lentCopies.first;
-        final loans = await loanRepo.getLoans(status: 'active');
-        final matchingLoans = loans
-            .where((l) => l.copyId == lentCopy.id)
-            .toList();
-        final loanUuid = matchingLoans.isNotEmpty
-            ? matchingLoans.first.id
-            : null;
-        if (loanUuid != null) {
-          await loanRepo.returnLoan(loanUuid);
-        }
-      }
+      final loan = await pickReturnedLoan(context, loans);
+      if (loan == null || !context.mounted) return;
+      await returnLoan(context, loan);
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -4113,71 +4082,19 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
     if (borrowedCopies.isEmpty) return;
     final borrowedCopy = borrowedCopies.first;
 
-    // Confirmation dialog
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          TranslationService.translate(context, 'confirm_return_title'),
-        ),
-        content: Text(
-          TranslationService.translate(context, 'confirm_return_borrowed'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(TranslationService.translate(context, 'cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(TranslationService.translate(context, 'confirm')),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    // Captured before the call: the backend deletes the borrowed copy, so this is
-    // the only reliable view of what the book had.
-    final book = _book!;
-    final copiesBeforeReturn = List<Copy>.from(_copies);
+    if (!await confirmGiveBack(context) || !context.mounted) return;
 
     try {
-      final api = Provider.of<ApiService>(context, listen: false);
-      // Notify lender via P2P (E2EE or plaintext) and clean up locally
-      final outcome = await api.returnBorrowedBook(copyId: borrowedCopy.id!);
-
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(
+      // Both captured before the call: the backend deletes the borrowed copy,
+      // so this is the only reliable view of what the book had.
+      await giveBackBook(
         context,
-      ).showSnackBar(returnOutcomeSnackBar(context, outcome));
+        borrowedCopy.id!,
+        book: _book!,
+        copiesBefore: List<Copy>.from(_copies),
+      );
 
-      // The backend deleted the borrowed copy and kept the book, which now reads
-      // as not owned. Offer to remove it, never do it unasked.
-      if (canOfferToRemove(book, copiesBeforeReturn)) {
-        final remove = await askToRemoveReturnedBook(context, book);
-        if (remove && context.mounted) {
-          // `deleteBook` reports failure through the status code rather than an
-          // exception: leaving the screen on a 500 would claim a removal that
-          // never happened.
-          final response = await api.deleteBook(book.id!);
-          if (response.statusCode != 200 && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  TranslationService.translate(context, 'error_deleting_book'),
-                ),
-              ),
-            );
-          }
-        }
-      }
-
-      if (context.mounted) {
-        context.read<BookRefreshNotifier>().refresh();
-        Navigator.of(context).pop(true);
-      }
+      if (context.mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart'
-    show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +8,7 @@ import '../providers/hub_directory_provider.dart';
 import '../data/repositories/copy_repository.dart';
 import '../services/translation_service.dart';
 import '../services/api_service.dart';
+import '../utils/camera_scan_support.dart';
 import '../utils/isbn_validator.dart';
 import '../utils/book_url_helper.dart';
 import '../models/book.dart';
@@ -58,24 +57,13 @@ class _ScanScreenState extends State<ScanScreen> {
   /// Controller for the desktop manual-entry fallback (see [_cameraScanSupported]).
   final TextEditingController _manualIsbnController = TextEditingController();
 
-  /// Whether a live camera scanner can run here. `mobile_scanner` has no
-  /// Linux/Windows desktop backend, so on those platforms we never build/start a
-  /// [MobileScannerController] and fall back to manual ISBN entry instead of a
-  /// blank preview. An injected controller/builder (widget tests) always wins, and
-  /// web is supported. Uses [defaultTargetPlatform] (not dart:io) to stay
-  /// web-compilable.
-  bool get _cameraScanSupported {
-    if (widget.controller != null || widget.scannerBuilder != null) return true;
-    if (kIsWeb) return true;
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.android:
-      case TargetPlatform.iOS:
-      case TargetPlatform.macOS:
-        return true;
-      default:
-        return false;
-    }
-  }
+  /// Without a camera backend we never build/start a [MobileScannerController]
+  /// and fall back to manual ISBN entry instead of a blank preview. An injected
+  /// controller/builder (widget tests) always wins.
+  bool get _cameraScanSupported =>
+      widget.controller != null ||
+      widget.scannerBuilder != null ||
+      cameraScanSupported;
 
   @override
   void initState() {

@@ -25,6 +25,12 @@ class QuickActionRegistry {
   /// Scan a book, then lend it.
   static const lendBookId = 'lend_book';
 
+  /// Scan a book that came back, then close its loan.
+  static const returnBookId = 'return_book';
+
+  /// Shown only while the lending module is on.
+  static const lendingIds = [lendBookId, returnBookId];
+
   static const all = <QuickActionDef>[
     // Library
     QuickActionDef(
@@ -69,6 +75,22 @@ class QuickActionRegistry {
       labelKey: 'quick_lend_book',
       keywords: ['lend', 'loan', 'scan', 'prêt', 'pret', 'prêter', 'preter'],
       icon: Icons.handshake_outlined,
+      color: Colors.brown,
+    ),
+    QuickActionDef(
+      id: returnBookId,
+      labelKey: 'quick_return_book',
+      keywords: [
+        'return',
+        'loan',
+        'scan',
+        'retour',
+        'rendu',
+        'récupérer',
+        'recuperer',
+        'prêt',
+      ],
+      icon: Icons.assignment_return_outlined,
       color: Colors.brown,
     ),
 

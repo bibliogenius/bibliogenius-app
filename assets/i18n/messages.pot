@@ -13280,3 +13280,31 @@ msgstr ""
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr ""
+
+#. Action: scan a book that came back, then close its loan
+msgid "quick_return_book"
+msgstr ""
+
+#. Title of the dialog listing who has a copy of the book, when several are out
+msgid "which_loan_returned"
+msgstr ""
+
+#. Button: confirms that the scanned book came back
+msgid "record_return"
+msgstr ""
+
+#. Why no return can be recorded: the book is in the library and not on loan
+msgid "scan_return_not_lent"
+msgstr ""
+
+#. Action: scan a borrowed book, then give it back to its lender
+msgid "quick_give_back_book"
+msgstr ""
+
+#. Title of the dialog listing who lent the book, when it was borrowed several times
+msgid "which_lender_returned"
+msgstr ""
+
+#. Why no return can be recorded: the book is in the library and not borrowed
+msgid "scan_return_not_borrowed"
+msgstr ""

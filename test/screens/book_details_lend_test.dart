@@ -30,11 +30,12 @@ import 'package:bibliogenius/services/api_service.dart';
 import 'package:bibliogenius/services/ffi_service.dart';
 
 import '../helpers/book_completion.dart';
+import '../helpers/fake_returns.dart';
 import '../helpers/mock_classes.dart';
 import '../helpers/mock_repositories.dart';
 
 /// Pins what "Lend" does from the book page: to a contact, to a peer, and
-/// when the core answers that no copy is left.
+/// when the core answers that no copy is left. Then what "Return" does.
 class _NoRecommendations implements RecommendationRepository {
   @override
   Future<List<Recommendation>> getBookRecommendations(
@@ -51,7 +52,23 @@ class _NoRecommendations implements RecommendationRepository {
   Future<DiscoveryLookupInputs?> getDiscoveryLookupInputs() async => null;
 }
 
-class _PeerApi extends MockApiService {
+class _PeerApi extends MockApiService with IncomingRequests, GivenBack {
+  final List<String> deletedBooks = [];
+
+  @override
+  Future<Response> deleteBook(String id) async {
+    deletedBooks.add(id);
+    return Response(
+      requestOptions: RequestOptions(path: '/api/books'),
+      statusCode: 200,
+    );
+  }
+
+  _PeerApi(this.requestLoans);
+
+  @override
+  final RecordingLoans requestLoans;
+
   int offerStatus = 200;
   bool notified = true;
   final List<(int, String?, String?)> offers = [];
@@ -91,7 +108,7 @@ void main() {
   late MockBookRepository books;
   late MockCopyRepository copies;
   late MockContactRepository contacts;
-  late MockLoanRepository loans;
+  late RecordingLoans loans;
   late _PeerApi api;
 
   setUp(() {
@@ -109,8 +126,8 @@ void main() {
       ..mockContacts = [
         Contact(id: 'p1', type: 'borrower', name: 'Martin', firstName: 'Ana'),
       ];
-    loans = MockLoanRepository();
-    api = _PeerApi();
+    loans = RecordingLoans();
+    api = _PeerApi(loans);
   });
 
   Future<void> pumpPage(WidgetTester tester) async {
@@ -149,7 +166,13 @@ void main() {
           ),
         ],
         child: MaterialApp(
-          home: BookDetailsScreen(book: books.mockBook, bookId: 'b1'),
+          // Two routes: giving a book back closes the page.
+          initialRoute: '/book',
+          routes: {
+            '/': (_) => const Scaffold(body: Text('home')),
+            '/book': (_) =>
+                BookDetailsScreen(book: books.mockBook, bookId: 'b1'),
+          },
         ),
       ),
     );
@@ -250,5 +273,125 @@ void main() {
 
     expect(loans.createdLoans, isEmpty);
     expect(api.offers, isEmpty);
+  });
+
+  group('Return', () {
+    setUp(() => copies.mockCopies = [_copy('c1', 'loaned')]);
+
+    Future<void> giveBack(WidgetTester tester) async {
+      await pumpPage(tester);
+      await tester.tap(find.byIcon(Icons.assignment_return_outlined));
+      await settle(tester);
+    }
+
+    testWidgets('closes the loan of a contact', (tester) async {
+      loans.mockLoans = [activeLoan('l1')];
+      await giveBack(tester);
+
+      expect(loans.returned, ['l1']);
+      expect(api.updates, isEmpty);
+      expect(find.text('book_returned'), findsOneWidget);
+    });
+
+    testWidgets('goes through the request of a connected library', (
+      tester,
+    ) async {
+      loans.mockLoans = [activeLoan('l1', contact: 'Zoe Library')];
+      api.requests = [acceptedRequest('r1')];
+      contacts.mockContact = Contact(
+        id: 'z',
+        type: 'Library',
+        name: 'Zoe Library',
+      );
+      await giveBack(tester);
+
+      expect(api.updates, [('r1', 'returned')]);
+      expect(loans.returned, isEmpty);
+      expect(loans.mockLoans, isEmpty);
+      expect(find.text('book_returned'), findsOneWidget);
+    });
+
+    testWidgets('closes the loan alone when requests cannot be read', (
+      tester,
+    ) async {
+      loans.mockLoans = [activeLoan('l1', contact: 'Zoe Library')];
+      api.requestsUnreadable = true;
+      await giveBack(tester);
+
+      expect(loans.returned, ['l1']);
+      expect(find.text('book_returned'), findsOneWidget);
+    });
+
+    testWidgets('asks which one when several copies are out', (tester) async {
+      loans.mockLoans = [
+        activeLoan('l1'),
+        activeLoan('l2', copyId: 'c2', contact: 'Bob'),
+      ];
+      await giveBack(tester);
+      expect(loans.returned, isEmpty);
+      await tester.tap(find.widgetWithText(ListTile, 'Bob'));
+      await settle(tester);
+
+      expect(loans.returned, ['l2']);
+    });
+
+    testWidgets('announces no return when no loan is found', (tester) async {
+      await giveBack(tester);
+
+      expect(find.text('scan_return_not_lent'), findsOneWidget);
+      expect(find.text('book_returned'), findsNothing);
+    });
+  });
+
+  group('Give back', () {
+    setUp(() {
+      copies.mockCopies = [_copy('c1', 'borrowed')];
+      books.mockBook = Book(id: 'b1', title: 'The Anomaly', owned: false);
+    });
+
+    Future<void> giveBack(WidgetTester tester, String answer) async {
+      await pumpPage(tester);
+      await tester.tap(find.byIcon(Icons.keyboard_return_outlined));
+      await settle(tester);
+      expect(find.text('confirm_return_borrowed'), findsOneWidget);
+      await tester.tap(find.text(answer));
+      await settle(tester);
+    }
+
+    testWidgets('tells the lender, offers to remove, closes the page', (
+      tester,
+    ) async {
+      await giveBack(tester, 'confirm');
+
+      expect(api.givenBack, ['c1']);
+      expect(find.text('book_returned_success'), findsOneWidget);
+      await tester.tap(find.text('return_remove_action'));
+      await settle(tester);
+      expect(api.deletedBooks, ['b1']);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('of an owned book offers no removal', (tester) async {
+      books.mockBook = Book(id: 'b1', title: 'The Anomaly', owned: true);
+      copies.mockCopies = [_copy('c1', 'borrowed'), _copy('c2', 'available')];
+      await giveBack(tester, 'confirm');
+
+      expect(api.givenBack, ['c1']);
+      expect(find.text('return_kept_title'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('says when it failed, and stays', (tester) async {
+      api.giveBackFails = true;
+      await giveBack(tester, 'confirm');
+
+      expect(find.textContaining('error_giving_back_book'), findsOneWidget);
+      expect(find.text('home'), findsNothing);
+    });
+
+    testWidgets('does nothing when cancelled', (tester) async {
+      await giveBack(tester, 'cancel');
+      expect(api.givenBack, isEmpty);
+    });
   });
 }

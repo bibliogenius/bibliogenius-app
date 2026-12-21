@@ -13327,3 +13327,31 @@ msgstr "Bu kitap kütüphanenizde, ama sahip olduğunuz kitaplar arasında deği
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr "Kitap sayfasını aç"
+
+#. Action: scan a book that came back, then close its loan
+msgid "quick_return_book"
+msgstr "Bir kitabı geri al"
+
+#. Title of the dialog listing who has a copy of the book, when several are out
+msgid "which_loan_returned"
+msgstr "Bu kitabı kim iade ediyor?"
+
+#. Button: confirms that the scanned book came back
+msgid "record_return"
+msgstr "İadeyi kaydet"
+
+#. Why no return can be recorded: the book is in the library and not on loan
+msgid "scan_return_not_lent"
+msgstr "Bu kitap şu anda ödünç verilmiş değil."
+
+#. Action: scan a borrowed book, then give it back to its lender
+msgid "quick_give_back_book"
+msgstr "Bir kitabı iade et"
+
+#. Title of the dialog listing who lent the book, when it was borrowed several times
+msgid "which_lender_returned"
+msgstr "Bu kitabı kime iade ediyorsunuz?"
+
+#. Why no return can be recorded: the book is in the library and not borrowed
+msgid "scan_return_not_borrowed"
+msgstr "Bu kitap şu anda ödünç alınmış değil."

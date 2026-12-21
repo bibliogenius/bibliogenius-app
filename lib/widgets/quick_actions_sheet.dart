@@ -9,6 +9,7 @@ import '../services/quick_action_registry.dart';
 import '../services/translation_service.dart';
 import '../utils/app_constants.dart';
 import '../utils/scan_to_lend.dart';
+import '../utils/scan_to_return.dart';
 import '../utils/shelf_name_rules.dart';
 import 'configurable_action_card.dart';
 import '../screens/invite_screen.dart';
@@ -229,11 +230,10 @@ class QuickActionsSheet extends StatelessWidget {
                         'inventory',
                         'create_shelf',
                         'add_manual',
-                        if (canLend) QuickActionRegistry.lendBookId,
+                        if (canLend) ...QuickActionRegistry.lendingIds,
                       ],
                       handlers: {
-                        QuickActionRegistry.lendBookId: () =>
-                            _closeAndLend(context, onDone: onBookAdded),
+                        ..._lendingHandlers(context, onDone: onBookAdded),
                         'share_library': () {
                           final navState = Navigator.of(
                             context,
@@ -268,16 +268,24 @@ class QuickActionsSheet extends StatelessWidget {
     );
   }
 
-  /// Closes the sheet, then scans a book and lends it. [onDone] runs even
-  /// without a loan: a book may have been added on the way.
-  static Future<void> _closeAndLend(
+  /// The actions of [QuickActionRegistry.lendingIds]. Each closes the sheet,
+  /// then scans a book. [onDone] runs whatever the outcome: a book may have
+  /// been added on the way to a loan that was given up.
+  static Map<String, VoidCallback> _lendingHandlers(
     BuildContext context, {
     VoidCallback? onDone,
-  }) async {
-    final root = Navigator.of(context, rootNavigator: true).context;
-    Navigator.pop(context);
-    await scanToLend(root);
-    onDone?.call();
+  }) {
+    Future<void> run(Future<bool> Function(BuildContext) scan) async {
+      final root = Navigator.of(context, rootNavigator: true).context;
+      Navigator.pop(context);
+      await scan(root);
+      onDone?.call();
+    }
+
+    return {
+      QuickActionRegistry.lendBookId: () => run(scanToLend),
+      QuickActionRegistry.returnBookId: () => run(scanToReturn),
+    };
   }
 
   /// Builds a Map of VoidCallbacks for all common navigable actions.
@@ -304,8 +312,7 @@ class QuickActionsSheet extends StatelessWidget {
       'import_goodreads': () => go('/migration-wizard'),
       'manage_shelves': () => go('/shelves-management'),
       'my_contacts': () => go('/contacts'),
-      QuickActionRegistry.lendBookId: () =>
-          _closeAndLend(context, onDone: onDone),
+      ..._lendingHandlers(context, onDone: onDone),
       'inventory': () => showShelfPickerForInventory(context, onDone),
       'create_shelf': () => showCreateShelfDialog(context, onDone),
       'share_library': () {
@@ -628,7 +635,7 @@ class _ActionSearchBarState extends State<_ActionSearchBar> {
               (a) =>
                   _actionRoutes.containsKey(a.id) ||
                   _actionExtras.containsKey(a.id) ||
-                  (canLend && a.id == QuickActionRegistry.lendBookId),
+                  (canLend && QuickActionRegistry.lendingIds.contains(a.id)),
             )
             .take(4)
             .toList();
@@ -637,10 +644,11 @@ class _ActionSearchBarState extends State<_ActionSearchBar> {
   }
 
   void _executeAction(QuickActionDef action) {
-    if (action.id == QuickActionRegistry.lendBookId) {
-      QuickActionsSheet._closeAndLend(context, onDone: widget.onBookAdded);
-      return;
-    }
+    final lending = QuickActionsSheet._lendingHandlers(
+      context,
+      onDone: widget.onBookAdded,
+    )[action.id];
+    if (lending != null) return lending();
     final router = GoRouter.of(context);
     Navigator.pop(context);
 

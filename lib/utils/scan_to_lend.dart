@@ -7,6 +7,7 @@ import '../data/repositories/copy_repository.dart';
 import '../models/book.dart';
 import '../providers/book_refresh_notifier.dart';
 import '../services/translation_service.dart';
+import '../widgets/scan_dialog.dart';
 import 'books_with_isbn.dart';
 import 'lend_book.dart';
 
@@ -48,7 +49,7 @@ Future<bool> scanToLend(BuildContext context) async {
     final refusal = await _refusalFor(root, book);
     if (!root.mounted) return false;
     if (refusal != null) {
-      if (await _offerBookPage(root, book, refusal)) {
+      if (await offerBookPage(root, book, refusal)) {
         router.push('/books/${book.id}');
       }
       return false;
@@ -99,45 +100,9 @@ Future<String?> _refusalFor(BuildContext context, Book book) async {
       : 'no_available_copies';
 }
 
-Future<bool> _offerToAdd(BuildContext context) => _ask(
+Future<bool> _offerToAdd(BuildContext context) => showScanDialog(
   context,
   title: TranslationService.translate(context, 'scan_lend_missing_title'),
   message: TranslationService.translate(context, 'scan_lend_missing_message'),
   actionKey: 'add_to_library',
 );
-
-Future<bool> _offerBookPage(BuildContext context, Book book, String reason) =>
-    _ask(
-      context,
-      title: book.title,
-      message: TranslationService.translate(context, reason),
-      actionKey: 'open_book_page',
-    );
-
-/// A dialog rather than a passing message: screen readers read it out when it
-/// opens, and it waits for an answer.
-Future<bool> _ask(
-  BuildContext context, {
-  required String title,
-  required String message,
-  required String actionKey,
-}) async {
-  final accepted = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(title),
-      content: Text(message),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(TranslationService.translate(context, 'cancel')),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, true),
-          child: Text(TranslationService.translate(context, actionKey)),
-        ),
-      ],
-    ),
-  );
-  return accepted ?? false;
-}

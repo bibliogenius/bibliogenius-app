@@ -366,6 +366,10 @@ class MockLoanRepository implements LoanRepository {
   Future<List<Loan>> getLoans({String? status, int? contactId}) async =>
       mockLoans;
 
+  @override
+  Future<List<Loan>> getActiveLoans() async =>
+      mockLoans.where((l) => l.isActive).toList();
+
   /// The payload of every `createLoan` call, in order.
   final List<Map<String, dynamic>> createdLoans = [];
 

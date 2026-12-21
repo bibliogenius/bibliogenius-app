@@ -13329,3 +13329,31 @@ msgstr "Тази книга е в библиотеката ви, но не е с
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr "Към страницата на книгата"
+
+#. Action: scan a book that came back, then close its loan
+msgid "quick_return_book"
+msgstr "Получаване на книга обратно"
+
+#. Title of the dialog listing who has a copy of the book, when several are out
+msgid "which_loan_returned"
+msgstr "Кой ви връща тази книга?"
+
+#. Button: confirms that the scanned book came back
+msgid "record_return"
+msgstr "Записване на връщането"
+
+#. Why no return can be recorded: the book is in the library and not on loan
+msgid "scan_return_not_lent"
+msgstr "Тази книга в момента не е дадена назаем."
+
+#. Action: scan a borrowed book, then give it back to its lender
+msgid "quick_give_back_book"
+msgstr "Връщане на книга"
+
+#. Title of the dialog listing who lent the book, when it was borrowed several times
+msgid "which_lender_returned"
+msgstr "На кого връщате тази книга?"
+
+#. Why no return can be recorded: the book is in the library and not borrowed
+msgid "scan_return_not_borrowed"
+msgstr "Тази книга в момента не е взета назаем."

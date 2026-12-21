@@ -13335,3 +13335,31 @@ msgstr "이 책은 서재에 있지만 소유한 책에는 포함되어 있지 �
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr "책 페이지 열기"
+
+#. Action: scan a book that came back, then close its loan
+msgid "quick_return_book"
+msgstr "책 돌려받기"
+
+#. Title of the dialog listing who has a copy of the book, when several are out
+msgid "which_loan_returned"
+msgstr "누가 이 책을 돌려주나요?"
+
+#. Button: confirms that the scanned book came back
+msgid "record_return"
+msgstr "반납 기록"
+
+#. Why no return can be recorded: the book is in the library and not on loan
+msgid "scan_return_not_lent"
+msgstr "이 책은 현재 빌려준 상태가 아닙니다."
+
+#. Action: scan a borrowed book, then give it back to its lender
+msgid "quick_give_back_book"
+msgstr "책 반납하기"
+
+#. Title of the dialog listing who lent the book, when it was borrowed several times
+msgid "which_lender_returned"
+msgstr "이 책을 누구에게 돌려주나요?"
+
+#. Why no return can be recorded: the book is in the library and not borrowed
+msgid "scan_return_not_borrowed"
+msgstr "이 책은 현재 빌린 책이 아닙니다."
