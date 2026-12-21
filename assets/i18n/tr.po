@@ -13351,3 +13351,43 @@ msgstr "Bu kitabı kime iade ediyorsunuz?"
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
 msgstr "İade Edildi Olarak İşaretle"
+
+#. Account screen: heading of the section that syncs with the account's other devices on the local network, without the hub (ADR-075)
+msgid "account_lan_title"
+msgstr "Bu ağda, hub olmadan"
+
+#. Account screen: what the local network road implies. Nothing leaves the network, both devices must be open together
+msgid "account_lan_subtitle"
+msgstr "Aynı Wi-Fi üzerindeki diğer cihazlarınızla doğrudan eşitleyin. Hiçbir şey ağınızdan çıkmaz, ancak iki cihazın aynı anda açık olması gerekir."
+
+#. Account screen: shown when no other device of the account is seen on the network
+msgid "account_lan_none"
+msgstr "Hesabınızın başka bir cihazı bu ağda görünmüyor. BiblioGenius'u o cihazda, aynı Wi-Fi üzerinde açın, sonra yenileyin."
+
+#. Account screen: button that syncs with one device seen on the network. {name} is the device name
+msgid "account_lan_sync_with"
+msgstr "{name} ile eşitle"
+
+#. Account screen: when this device last exchanged with that device on the network. {time} is a time of day
+msgid "account_lan_last_exchange"
+msgstr "Bu ağdaki son alışveriş: {time}"
+
+#. Snackbar after an exchange on the local network: both devices pulled
+msgid "account_lan_synced_all"
+msgstr "İki cihaz da güncel. Hub'dan hiçbir şey geçmedi."
+
+#. Snackbar after an exchange on the local network: only this device pulled, the other one did not confirm
+msgid "account_lan_synced_here"
+msgstr "Bu cihaz güncel. Diğer cihaz sırayla eşitleyemedi: bu ekranı onda açın ve oradan eşitleyin."
+
+#. Snackbar: the chosen device is no longer seen on the network
+msgid "account_lan_peer_not_seen"
+msgstr "Bu cihaz artık ağda görünmüyor. BiblioGenius'un onda, aynı Wi-Fi üzerinde açık olduğundan emin olun."
+
+#. Snackbar: the other device was syncing already and refused the exchange
+msgid "account_lan_peer_busy"
+msgstr "Diğer cihaz eşitleme ile meşguldü. Biraz sonra tekrar deneyin."
+
+#. Snackbar: this device was signed out of the account before the exchange
+msgid "account_lan_signed_out"
+msgstr "Bu cihaz artık hesapta oturum açmış değil. Eşitlemek için yeniden oturum açın."

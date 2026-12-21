@@ -13359,3 +13359,43 @@ msgstr "您要把这本书还给谁？"
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
 msgstr "标记为已归还"
+
+#. Account screen: heading of the section that syncs with the account's other devices on the local network, without the hub (ADR-075)
+msgid "account_lan_title"
+msgstr "在此网络上,不经过中心服务器"
+
+#. Account screen: what the local network road implies. Nothing leaves the network, both devices must be open together
+msgid "account_lan_subtitle"
+msgstr "与同一 Wi-Fi 上的其他设备直接同步。数据不会离开你的网络,但两台设备必须同时打开。"
+
+#. Account screen: shown when no other device of the account is seen on the network
+msgid "account_lan_none"
+msgstr "此网络上看不到账户的其他设备。请在该设备上通过同一 Wi-Fi 打开 BiblioGenius,然后刷新。"
+
+#. Account screen: button that syncs with one device seen on the network. {name} is the device name
+msgid "account_lan_sync_with"
+msgstr "与 {name} 同步"
+
+#. Account screen: when this device last exchanged with that device on the network. {time} is a time of day
+msgid "account_lan_last_exchange"
+msgstr "在此网络上的上次交换:{time}"
+
+#. Snackbar after an exchange on the local network: both devices pulled
+msgid "account_lan_synced_all"
+msgstr "两台设备都已是最新。没有经过中心服务器。"
+
+#. Snackbar after an exchange on the local network: only this device pulled, the other one did not confirm
+msgid "account_lan_synced_here"
+msgstr "此设备已是最新。对方未能接着同步:请在对方设备上打开此页面,从那边同步。"
+
+#. Snackbar: the chosen device is no longer seen on the network
+msgid "account_lan_peer_not_seen"
+msgstr "此设备在网络上已不可见。请确认该设备上已通过同一 Wi-Fi 打开 BiblioGenius。"
+
+#. Snackbar: the other device was syncing already and refused the exchange
+msgid "account_lan_peer_busy"
+msgstr "对方设备正在同步。请稍后再试。"
+
+#. Snackbar: this device was signed out of the account before the exchange
+msgid "account_lan_signed_out"
+msgstr "此设备已退出账户。请重新登录后再同步。"

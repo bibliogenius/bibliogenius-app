@@ -75,6 +75,26 @@ class _FakeFfiService extends FfiService {
     return syncNowJson;
   }
 
+  String lanDevicesJson = '{"devices":[]}';
+  Object? lanDevicesError;
+  String lanSyncJson =
+      '{"synced":true,"applied":0,"covers":0,"failed":0,"peer":{"pulled":true},"all_up_to_date":true}';
+  Object? lanSyncError;
+  final List<String> lanSyncedWith = [];
+
+  @override
+  Future<String> accountLanDevices() async {
+    if (lanDevicesError != null) throw lanDevicesError!;
+    return lanDevicesJson;
+  }
+
+  @override
+  Future<String> accountLanSyncBoth(String peerDeviceId) async {
+    lanSyncedWith.add(peerDeviceId);
+    if (lanSyncError != null) throw lanSyncError!;
+    return lanSyncJson;
+  }
+
   @override
   Future<String> accountLogout() async => 'Signed out';
 
@@ -538,6 +558,135 @@ void main() {
       await provider.autoSyncTick();
 
       expect(calls, 0);
+    });
+  });
+
+  group('devices on the local network', () {
+    test('refreshLanDevices lists the devices seen, with their names', () async {
+      ffi.lanDevicesJson =
+          '{"devices":[{"device_id":"d2","name":"Kitchen tablet"}]}';
+
+      await provider.refreshLanDevices();
+
+      expect(provider.lanDevices, hasLength(1));
+      expect(provider.lanDevices.single.deviceId, 'd2');
+      expect(provider.lanDevices.single.name, 'Kitchen tablet');
+    });
+
+    test('a failed look leaves an empty list and no error on the screen', () async {
+      ffi.lanDevicesJson = '{"devices":[{"device_id":"d2","name":"Tablet"}]}';
+      await provider.refreshLanDevices();
+      ffi.lanDevicesError = Exception('no session');
+
+      await provider.refreshLanDevices();
+
+      expect(provider.lanDevices, isEmpty);
+      expect(provider.error, isNull);
+    });
+
+    test('signing out forgets the devices seen and the last exchanges', () async {
+      ffi.lanDevicesJson = '{"devices":[{"device_id":"d2","name":"Tablet"}]}';
+      await provider.refreshLanDevices();
+      await provider.syncWithLanDevice('d2');
+
+      await provider.logout();
+
+      expect(provider.lanDevices, isEmpty);
+      expect(provider.lastLanExchange('d2'), isNull);
+    });
+
+    test('syncWithLanDevice asks for the exchange both ways with the chosen device', () async {
+      final key = await provider.syncWithLanDevice('d2');
+
+      expect(ffi.lanSyncedWith, ['d2']);
+      expect(key, 'account_lan_synced_all');
+      expect(provider.busy, isFalse);
+    });
+
+    test('the last exchange is kept per device, with its time', () async {
+      expect(provider.lastLanExchange('d2'), isNull);
+
+      await provider.syncWithLanDevice('d2');
+
+      expect(provider.lastLanExchange('d2'), isNotNull);
+      expect(provider.lastLanExchange('d3'), isNull);
+    });
+
+    test('only this device is up to date when the other did not pull in turn', () async {
+      for (final reason in ['busy', 'rate_limited', 'no_answer', 'peer_not_seen']) {
+        ffi.lanSyncJson =
+            '{"synced":true,"applied":2,"failed":0,"peer":{"pulled":false,"reason":"$reason"},"all_up_to_date":false}';
+        expect(
+          await provider.syncWithLanDevice('d2'),
+          'account_lan_synced_here',
+          reason: reason,
+        );
+      }
+    });
+
+    test('lanes that did not merge are never reported as up to date', () async {
+      ffi.lanSyncJson =
+          '{"synced":true,"applied":2,"failed":1,"peer":{"pulled":true},"all_up_to_date":false}';
+      expect(
+        await provider.syncWithLanDevice('d2'),
+        'account_sync_synced_partial',
+      );
+    });
+
+    test('a peer that pulled but could not merge lanes is not reported as failing to sync', () async {
+      ffi.lanSyncJson =
+          '{"synced":true,"applied":0,"failed":0,"peer":{"pulled":false,"reason":"lanes_failed"},"all_up_to_date":false}';
+      expect(
+        await provider.syncWithLanDevice('d2'),
+        'account_sync_synced_partial',
+      );
+    });
+
+    test('states the engine explains map to their own message', () async {
+      final expected = {
+        'restart_required': 'account_sync_restart_required_body',
+        'peer_not_seen': 'account_lan_peer_not_seen',
+        'peer_busy': 'account_lan_peer_busy',
+        'signed_out': 'account_lan_signed_out',
+        'data_engine_unavailable': 'account_sync_sync_failed',
+      };
+      for (final e in expected.entries) {
+        ffi.lanSyncJson = '{"synced":false,"reason":"${e.key}"}';
+        expect(await provider.syncWithLanDevice('d2'), e.value, reason: e.key);
+      }
+    });
+
+    test('a failed call is a failure message, and a rejected exchange keeps no date', () async {
+      ffi.lanSyncError = Exception('boom');
+      expect(await provider.syncWithLanDevice('d2'), 'account_sync_sync_failed');
+      expect(provider.lastLanExchange('d2'), isNull);
+      expect(provider.busy, isFalse);
+
+      ffi.lanSyncError = null;
+      ffi.lanSyncJson = '{"synced":false,"reason":"peer_busy"}';
+      await provider.syncWithLanDevice('d2');
+      expect(provider.lastLanExchange('d2'), isNull);
+    });
+
+    test('changes written here call for a reload of the screens', () async {
+      var reloads = 0;
+      final p = AccountSyncProvider(
+        ffi: ffi,
+        onLocalDataMayHaveChanged: () => reloads++,
+      );
+      ffi.lanSyncJson =
+          '{"synced":true,"applied":3,"failed":0,"peer":{"pulled":true},"all_up_to_date":true}';
+      await p.syncWithLanDevice('d2');
+      expect(reloads, 1);
+
+      ffi.lanSyncJson =
+          '{"synced":true,"applied":0,"failed":0,"peer":{"pulled":true},"all_up_to_date":true}';
+      await p.syncWithLanDevice('d2');
+      expect(reloads, 1);
+
+      ffi.lanSyncError = Exception('boom');
+      await p.syncWithLanDevice('d2');
+      expect(reloads, 2, reason: 'a failed exchange may have applied before it failed');
     });
   });
 }

@@ -13359,3 +13359,43 @@ msgstr "이 책을 누구에게 돌려주나요?"
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
 msgstr "반납 처리"
+
+#. Account screen: heading of the section that syncs with the account's other devices on the local network, without the hub (ADR-075)
+msgid "account_lan_title"
+msgstr "이 네트워크에서, 허브 없이"
+
+#. Account screen: what the local network road implies. Nothing leaves the network, both devices must be open together
+msgid "account_lan_subtitle"
+msgstr "같은 Wi-Fi에 있는 다른 기기와 직접 동기화합니다. 데이터는 네트워크 밖으로 나가지 않지만, 두 기기를 동시에 열어 두어야 합니다."
+
+#. Account screen: shown when no other device of the account is seen on the network
+msgid "account_lan_none"
+msgstr "이 네트워크에서 계정의 다른 기기가 보이지 않습니다. 그 기기에서 같은 Wi-Fi로 BiblioGenius를 열고 새로고침하세요."
+
+#. Account screen: button that syncs with one device seen on the network. {name} is the device name
+msgid "account_lan_sync_with"
+msgstr "{name}와(과) 동기화"
+
+#. Account screen: when this device last exchanged with that device on the network. {time} is a time of day
+msgid "account_lan_last_exchange"
+msgstr "이 네트워크에서의 마지막 교환: {time}"
+
+#. Snackbar after an exchange on the local network: both devices pulled
+msgid "account_lan_synced_all"
+msgstr "두 기기 모두 최신 상태입니다. 허브를 거치지 않았습니다."
+
+#. Snackbar after an exchange on the local network: only this device pulled, the other one did not confirm
+msgid "account_lan_synced_here"
+msgstr "이 기기는 최신 상태입니다. 상대 기기는 이어서 동기화하지 못했습니다. 상대 기기에서 이 화면을 열고 그쪽에서 동기화하세요."
+
+#. Snackbar: the chosen device is no longer seen on the network
+msgid "account_lan_peer_not_seen"
+msgstr "이 기기가 네트워크에서 더 이상 보이지 않습니다. 그 기기에서 같은 Wi-Fi로 BiblioGenius가 열려 있는지 확인하세요."
+
+#. Snackbar: the other device was syncing already and refused the exchange
+msgid "account_lan_peer_busy"
+msgstr "상대 기기가 동기화 중이었습니다. 잠시 후 다시 시도하세요."
+
+#. Snackbar: this device was signed out of the account before the exchange
+msgid "account_lan_signed_out"
+msgstr "이 기기는 더 이상 계정에 로그인되어 있지 않습니다. 동기화하려면 다시 로그인하세요."

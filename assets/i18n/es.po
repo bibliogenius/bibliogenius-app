@@ -13214,3 +13214,43 @@ msgstr "¿A quién le devuelves este libro?"
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
 msgstr "Devolver"
+
+#. Account screen: heading of the section that syncs with the account's other devices on the local network, without the hub (ADR-075)
+msgid "account_lan_title"
+msgstr "En esta red, sin el hub"
+
+#. Account screen: what the local network road implies. Nothing leaves the network, both devices must be open together
+msgid "account_lan_subtitle"
+msgstr "Sincroniza directamente con tus otros dispositivos en la misma Wi-Fi. Nada sale de tu red, pero los dos dispositivos deben estar abiertos a la vez."
+
+#. Account screen: shown when no other device of the account is seen on the network
+msgid "account_lan_none"
+msgstr "Ningún otro dispositivo de tu cuenta es visible en esta red. Abre BiblioGenius en él, en la misma Wi-Fi, y actualiza."
+
+#. Account screen: button that syncs with one device seen on the network. {name} is the device name
+msgid "account_lan_sync_with"
+msgstr "Sincronizar con {name}"
+
+#. Account screen: when this device last exchanged with that device on the network. {time} is a time of day
+msgid "account_lan_last_exchange"
+msgstr "Último intercambio en esta red: {time}"
+
+#. Snackbar after an exchange on the local network: both devices pulled
+msgid "account_lan_synced_all"
+msgstr "Los dos dispositivos están al día. Nada pasó por el hub."
+
+#. Snackbar after an exchange on the local network: only this device pulled, the other one did not confirm
+msgid "account_lan_synced_here"
+msgstr "Este dispositivo está al día. El otro no pudo sincronizarse a su vez: abre esta pantalla en él y sincroniza desde allí."
+
+#. Snackbar: the chosen device is no longer seen on the network
+msgid "account_lan_peer_not_seen"
+msgstr "Este dispositivo ya no es visible en la red. Comprueba que BiblioGenius esté abierto en él, en la misma Wi-Fi."
+
+#. Snackbar: the other device was syncing already and refused the exchange
+msgid "account_lan_peer_busy"
+msgstr "El otro dispositivo estaba ocupado sincronizando. Inténtalo de nuevo en un momento."
+
+#. Snackbar: this device was signed out of the account before the exchange
+msgid "account_lan_signed_out"
+msgstr "Este dispositivo ya no tiene la sesión de la cuenta iniciada. Inicia sesión de nuevo para sincronizar."
