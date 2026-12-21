@@ -8,8 +8,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'frb.freezed.dart';
 
-// These functions are ignored because they are not marked as `pub`: `abort_stale_server_task`, `account_device_entry`, `account_devices_json`, `account_library_uuid`, `account_status_json`, `apply_fallback_preferences_to_modules`, `beacon_sync_failure`, `build_hub_catalog`, `catalog_key_store`, `catalog_key_wrap_for`, `check_achievements`, `covers_dir`, `db`, `decide_server_start`, `enrollment_restart_required`, `enrollment_status_json`, `ensure_account_session`, `entries_to_frb`, `fill_state`, `frb_book_into_update_payload`, `from_info`, `from_manifest`, `from_summary`, `get_all_tags_in`, `global_app_state`, `hub_catalog_error_code`, `hub_db`, `hub_directory_svc`, `hub_directory_sync_catalog_inner`, `identity_library_uuid`, `identity_x25519_secret`, `install_panic_hook`, `keep_previous_log`, `listener_still_serves`, `load_google_books_api_key`, `loan_due_reminder_text`, `loan_due_today_text`, `log_reader_anomaly`, `log_sync_failure`, `merge_api_keys`, `merge_directory_entry`, `modules_to_fallback_preferences`, `nudge_source_label`, `peer_visibility_of`, `remember_server_task`, `rename_subject_in_books`, `runtime`, `server_start_lock`, `spawn_background_workers`, `store_account_session`, `stream_publisher_lookup`, `to_frb_memory_card`, `track_to_frb`, `try_from_summary`, `undo_outcome_str`, `update_tag_in`, `upsert_directory_catalog_cache`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `AccountSession`, `CatalogPush`, `ServerStartDecision`
+// These functions are ignored because they are not marked as `pub`: `abort_stale_server_task`, `account_device_entry`, `account_devices_json`, `account_lan_serve`, `account_library_uuid`, `account_status_json`, `apply_fallback_preferences_to_modules`, `beacon_sync_failure`, `build_hub_catalog`, `catalog_key_store`, `catalog_key_wrap_for`, `check_achievements`, `covers_dir`, `db`, `decide_server_start`, `enrollment_restart_required`, `enrollment_status_json`, `ensure_account_session`, `ensure_no_account_session_in_memory`, `entries_to_frb`, `fill_state`, `frb_book_into_update_payload`, `from_info`, `from_manifest`, `from_summary`, `get_all_tags_in`, `global_app_state`, `hub_catalog_error_code`, `hub_db`, `hub_directory_svc`, `hub_directory_sync_catalog_inner`, `identity_library_uuid`, `identity_x25519_secret`, `install_panic_hook`, `keep_previous_log`, `lan_devices_seen`, `lan_registry`, `listener_still_serves`, `load_google_books_api_key`, `loan_due_reminder_text`, `loan_due_today_text`, `log_reader_anomaly`, `log_sync_failure`, `merge_api_keys`, `merge_directory_entry`, `modules_to_fallback_preferences`, `nudge_source_label`, `peer_visibility_of`, `remember_server_task`, `rename_subject_in_books`, `restore_account_session`, `runtime`, `serve_account_lan_on`, `server_start_lock`, `sign_out`, `spawn_background_workers`, `store_account_session`, `stream_publisher_lookup`, `to_frb_memory_card`, `track_to_frb`, `try_from_summary`, `undo_outcome_str`, `update_tag_in`, `upsert_directory_catalog_cache`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `AccountLan`, `AccountSession`, `CatalogPush`, `LanRoad`, `ServerStartDecision`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// Initialize the FFI backend with database at the given path
@@ -320,13 +320,14 @@ Future<String> accountEnrollFromSealedFfi({required String sealedQrPayload}) =>
 Future<String> accountRefreshDevicesFfi() =>
     RustLib.instance.api.crateApiFrbAccountRefreshDevicesFfi();
 
-/// Remove another device from the account's signed registry (soft revocation): shrink
-/// the registry, bump its seq, re-sign, and publish, so every other device stops
-/// applying the removed device's lanes (H3). Returns the refreshed device list JSON.
+/// Remove another device, with all its earlier enrollments, from the account's signed
+/// registry (soft revocation): shrink the registry, bump its seq, re-sign, and publish, so
+/// every other device stops applying the removed device's lanes (H3). Returns the
+/// refreshed device list JSON.
 ///
-/// Refuses to remove THIS device (`device_id == session.device_id`): dropping the current
-/// device from its own registry would strip its lanes while leaving it signed in — a
-/// footgun. Leaving the account on this device is `account_logout_ffi` instead.
+/// Refuses to remove THIS device, or a group of entries that holds it: dropping the
+/// current device from its own registry would strip its lanes while leaving it signed in
+/// — a footgun. Leaving the account on this device is `account_logout_ffi` instead.
 ///
 /// This is a soft, not cryptographic, removal — the removed device keeps the trousseau
 /// and can still read current content or re-add itself; a hard lockout needs key rotation
@@ -388,6 +389,44 @@ Future<String> shutdownBackendFfi() =>
 /// from another device). Idempotent.
 Future<String> accountLogoutFfi() =>
     RustLib.instance.api.crateApiFrbAccountLogoutFfi();
+
+/// The other devices of the account that announce themselves on the local network now.
+///
+/// JSON `{"devices":[{"device_id","name"}]}`, empty when the registry is not held yet. The
+/// address of each stays inside: the app picks a device by its id (ADR-075, D5).
+Future<String> accountLanDevicesFfi() =>
+    RustLib.instance.api.crateApiFrbAccountLanDevicesFfi();
+
+/// Pull from another device of the account, over the local network, what it authored
+/// (ADR-075, D1 to D3). One direction: this device asks, the other answers.
+///
+/// The session lock is held from the start to the end, as the hub cycle holds it: the
+/// cursors written at the end cannot interleave with a sign-out, and the serving side of
+/// this same device answers `Busy` to anyone who asks meanwhile.
+///
+/// JSON `{"synced":true,"applied","covers","failed","registry_adopted","restarted"}`, or
+/// `{"synced":false,"reason"}` for `restart_required`, `peer_not_seen`, `peer_busy` (the peer
+/// held its session through every try, as when both devices tap together), `signed_out` and
+/// `data_engine_unavailable`: states the UI explains, not failures.
+Future<String> accountLanSyncFfi({required String peerDeviceId}) => RustLib
+    .instance
+    .api
+    .crateApiFrbAccountLanSyncFfi(peerDeviceId: peerDeviceId);
+
+/// A tap on "Sync with the device next to me": pull from the device, then ask it to pull
+/// from this one, and say whether it did (ADR-075, D5).
+///
+/// JSON as [`account_lan_sync_ffi`] for this device's own pull, plus `"peer"` and
+/// `"all_up_to_date"` once it completed: `"peer":{"pulled":true}` when the other device
+/// confirmed its own pull, so `"all_up_to_date":true`; `"peer":{"pulled":false,"reason"}`
+/// when it answered busy (`busy`), could not (`peer_not_seen`, `restart_required`, ...), was
+/// asked too often (`rate_limited`), pulled but had lanes it could not merge
+/// (`lanes_failed`) or did not answer (`no_answer`). Then only this device
+/// is up to date, and the other one's screen offers the pull in its turn.
+Future<String> accountLanSyncBothFfi({required String peerDeviceId}) => RustLib
+    .instance
+    .api
+    .crateApiFrbAccountLanSyncBothFfi(peerDeviceId: peerDeviceId);
 
 /// Score a candidate passphrase locally for the signup strength meter. No network, no DB,
 /// no logging (SECURITY_GUIDELINES F7: the check is 100% local). Returns JSON
@@ -941,6 +980,8 @@ Future<bool> tryPeerCatalogDelta({required int peerId}) =>
 /// - `applied:<ops>:<cursor>:<has_more>`: delta applied.
 /// - `fallback_required`: peer did not respond.
 /// - `e2ee_unavailable`: no E2EE capability.
+/// - `connection_pending`: the peer has not accepted our library yet; our
+///   copy of its catalogue is gone, the legacy flow would be refused too.
 /// - `reset_required`: cursor pruned upstream, responder did not populate
 ///   `current_cursor` (older codebase).
 /// - `reset_required:<N>`: cursor pruned upstream, responder reports its
@@ -1810,6 +1851,11 @@ Future<FrbBackupManifestPreview> readManifestFfi({
 /// Replace path can detect a same-device restore and keep `crypto_keys`
 /// intact (ADR-037 §5). `None` falls back to the cross-device behaviour
 /// (wipe identity unless full clone-mode).
+///
+/// Refused, in either mode, while the device is signed in to an account (the
+/// error text starts with `account signed in`): the caller signs out, then
+/// calls again. That refusal comes only once the secret is known to open the
+/// archive, so a mistyped secret never costs the user their session.
 Future<FrbRestoreSummary> restoreBackupFfi({
   required String archivePath,
   required List<int> secretBytes,
@@ -1835,7 +1881,7 @@ Future<List<FrbRollbackInfo>> listAvailableRollbacksFfi({
 }) => RustLib.instance.api.crateApiFrbListAvailableRollbacksFfi(dbPath: dbPath);
 
 /// Swap a rollback file back into the live DB. Same restart constraint as
-/// `restore_backup_ffi`.
+/// `restore_backup_ffi`, and the same refusal while signed in to an account.
 Future<void> restoreFromRollbackFfi({
   required String rollbackPath,
   required String dbPath,

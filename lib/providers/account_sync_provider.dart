@@ -100,6 +100,21 @@ class AccountDevice {
   );
 }
 
+/// A device of the account that announces itself on the local network now. Its
+/// address stays in the backend: the app picks it by id (ADR-075, D5).
+@immutable
+class AccountLanDevice {
+  final String deviceId;
+  final String name;
+
+  const AccountLanDevice({required this.deviceId, required this.name});
+
+  factory AccountLanDevice.fromJson(Map<String, dynamic> j) => AccountLanDevice(
+    deviceId: (j['device_id'] as String?) ?? '',
+    name: (j['name'] as String?) ?? '',
+  );
+}
+
 /// Outcome of a successful signup: the new status plus the one-time BIP39
 /// recovery phrase to display ONCE (never persisted, never re-fetchable).
 @immutable
@@ -161,6 +176,8 @@ class AccountSyncProvider extends ChangeNotifier {
 
   AccountStatus _status = const AccountStatus.signedOut();
   List<AccountDevice> _devices = const [];
+  List<AccountLanDevice> _lanDevices = const [];
+  final Map<String, DateTime> _lastLanExchange = {};
   bool _busy = false;
   String? _error;
   bool _autoSyncInFlight = false;
@@ -169,6 +186,13 @@ class AccountSyncProvider extends ChangeNotifier {
   bool get signedIn => _status.signedIn;
   List<AccountDevice> get devices => List.unmodifiable(_devices);
   bool get busy => _busy;
+
+  /// Devices of the account seen on the local network at the last look.
+  List<AccountLanDevice> get lanDevices => List.unmodifiable(_lanDevices);
+
+  /// When this device last completed an exchange with [deviceId] over the local
+  /// network, since the app was opened. Null if none did.
+  DateTime? lastLanExchange(String deviceId) => _lastLanExchange[deviceId];
   String? get error => _error;
 
   /// Refresh the cheap signed-in status (no decrypt, no network).
@@ -446,6 +470,67 @@ class AccountSyncProvider extends ChangeNotifier {
     }
   }
 
+  /// Look for the other devices of the account on the local network. Quiet: no
+  /// busy spinner, and a failure (no session yet, no network) reads as "none
+  /// seen", never as an error of the screen. No call to the hub.
+  Future<void> refreshLanDevices() async {
+    try {
+      final map = jsonDecode(await _ffi.accountLanDevices()) as Map<String, dynamic>;
+      _lanDevices = ((map['devices'] as List?) ?? const [])
+          .map((e) => AccountLanDevice.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false);
+    } catch (e) {
+      _lanDevices = const [];
+      debugPrint('AccountSyncProvider.refreshLanDevices (quiet) error: $e');
+    }
+    notifyListeners();
+  }
+
+  /// Sync with one device of the account over the local network, in both
+  /// directions, and return the i18n key of the message to show. Never throws:
+  /// like [syncNowMessageKey], the screen only needs the message.
+  ///
+  /// "Both devices are up to date" is claimed only when the other device
+  /// confirmed that it pulled in turn; otherwise only this one is (ADR-075, D5).
+  Future<String> syncWithLanDevice(String deviceId) async {
+    _busy = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final result = await _ffi.accountLanSyncBoth(deviceId);
+      _notifyIfApplied(result);
+      final json = jsonDecode(result) as Map<String, dynamic>;
+      if (json['synced'] != true) {
+        return switch (json['reason']) {
+          'restart_required' => 'account_sync_restart_required_body',
+          'peer_not_seen' => 'account_lan_peer_not_seen',
+          'peer_busy' => 'account_lan_peer_busy',
+          'signed_out' => 'account_lan_signed_out',
+          _ => 'account_sync_sync_failed',
+        };
+      }
+      _lastLanExchange[deviceId] = DateTime.now();
+      // The other device pulled but skipped lanes it could not merge: it is not
+      // a device that failed to sync, and syncing from there would not help.
+      final peer = json['peer'];
+      final peerSkippedLanes = peer is Map && peer['reason'] == 'lanes_failed';
+      if (failedLaneCount(result) > 0 || peerSkippedLanes) {
+        return 'account_sync_synced_partial';
+      }
+      return json['all_up_to_date'] == true
+          ? 'account_lan_synced_all'
+          : 'account_lan_synced_here';
+    } catch (e) {
+      // A failure comes after the pull started, so what it applied is committed.
+      onLocalDataMayHaveChanged?.call();
+      debugPrint('AccountSyncProvider.syncWithLanDevice error: $e');
+      return 'account_sync_sync_failed';
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+  }
+
   /// Whether this build can converge data across devices (the `account_sync`
   /// Cargo feature is compiled in). Used by the auto-sync scheduler to stay
   /// inert on default builds, where the data leg is a no-op.
@@ -525,6 +610,8 @@ class AccountSyncProvider extends ChangeNotifier {
       await _ffi.accountLogout();
       _status = const AccountStatus.signedOut();
       _devices = const [];
+      _lanDevices = const [];
+      _lastLanExchange.clear();
     } catch (e) {
       _error = e.toString();
       debugPrint('AccountSyncProvider.logout error: $e');

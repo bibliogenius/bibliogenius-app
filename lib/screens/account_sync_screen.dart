@@ -58,17 +58,47 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> {
   /// cycle just corrected.
   int _duplicateCountSerial = 0;
 
+  /// Whether this build can exchange with a device on the local network: the
+  /// section is absent on builds without the account-sync data leg.
+  bool _lanCapable = false;
+
   Future<void> _load() async {
     await _provider.refreshStatus();
     if (!mounted) return;
     if (_provider.signedIn) {
       await _provider.refreshDevices();
+      if (!mounted) return;
+      unawaited(_refreshLan());
       // Not awaited: the banner is an offer, not part of the screen's state.
       // Blocking the first paint on a whole-library count would make the
       // account screen slower the bigger the library, for a strip that is
       // usually absent.
       unawaited(_refreshDuplicates());
     }
+  }
+
+  /// Look for the account's other devices on the local network. Quiet, and
+  /// never blocks the first paint: the section fills in when the answer comes.
+  Future<void> _refreshLan() async {
+    var capable = false;
+    try {
+      capable = await _provider.accountSyncCapable();
+    } catch (_) {
+      // No answer means no section: the hub road above is unaffected.
+    }
+    if (!mounted) return;
+    setState(() => _lanCapable = capable);
+    if (capable) await _provider.refreshLanDevices();
+  }
+
+  /// Sync with one device over the local network, then say how it went.
+  Future<void> _syncWithLanDevice(AccountLanDevice device) async {
+    final key = await _provider.syncWithLanDevice(device.deviceId);
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(_t(key))));
+    unawaited(_refreshDuplicates());
   }
 
   /// Count the duplicates a joined library carries. Writes nothing, and a
@@ -264,6 +294,8 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> {
                               ),
                               onLogout: _confirmLogout,
                               onSyncNow: _syncNow,
+                              lanCapable: _lanCapable,
+                              onSyncWithLanDevice: _syncWithLanDevice,
                               onRemoveDevice: _confirmRemoveDevice,
                               onOpenDuplicates: () =>
                                   _openAndReload('/duplicate-books'),
@@ -412,6 +444,8 @@ class _SignedInView extends StatelessWidget {
   final VoidCallback onChangePassphrase;
   final VoidCallback onLogout;
   final VoidCallback onSyncNow;
+  final bool lanCapable;
+  final void Function(AccountLanDevice) onSyncWithLanDevice;
   final void Function(AccountDevice) onRemoveDevice;
   final VoidCallback onOpenDuplicates;
   const _SignedInView({
@@ -422,6 +456,8 @@ class _SignedInView extends StatelessWidget {
     required this.onChangePassphrase,
     required this.onLogout,
     required this.onSyncNow,
+    required this.lanCapable,
+    required this.onSyncWithLanDevice,
     required this.onRemoveDevice,
     required this.onOpenDuplicates,
   });
@@ -474,6 +510,8 @@ class _SignedInView extends StatelessWidget {
           label: Text(_t(context, 'account_sync_add_device')),
           style: accountSyncSecondaryActionStyle(context),
         ),
+        if (lanCapable)
+          _LanSection(provider: provider, onSync: onSyncWithLanDevice),
         const HouseholdReadersSection(),
         // What follows applies to the whole account, not to the readers.
         AccountSyncSectionHeader(
@@ -580,6 +618,115 @@ class _ConnectedCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The road that does not go through the hub (ADR-075): the account's other
+/// devices seen on this network now, each with a button to sync with it. The
+/// texts name the road and what it implies (D10): nothing leaves the network,
+/// and both devices must be open together.
+class _LanSection extends StatelessWidget {
+  final AccountSyncProvider provider;
+  final void Function(AccountLanDevice) onSync;
+  const _LanSection({required this.provider, required this.onSync});
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String k) => TranslationService.translate(context, k);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AccountSyncSectionHeader(t('account_lan_title')),
+        AccountSyncSectionSubtitle(t('account_lan_subtitle')),
+        if (provider.lanDevices.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppDesign.spacingSm),
+            child: Text(
+              t('account_lan_none'),
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          )
+        else
+          ...provider.lanDevices.map(
+            (d) => _LanDeviceTile(
+              device: d,
+              lastExchange: provider.lastLanExchange(d.deviceId),
+              busy: provider.busy,
+              onSync: () => onSync(d),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _LanDeviceTile extends StatelessWidget {
+  final AccountLanDevice device;
+  final DateTime? lastExchange;
+  final bool busy;
+  final VoidCallback onSync;
+  const _LanDeviceTile({
+    required this.device,
+    required this.lastExchange,
+    required this.busy,
+    required this.onSync,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    String t(String k) => TranslationService.translate(context, k);
+    final last = lastExchange;
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: AppDesign.spacingXs),
+      padding: const EdgeInsets.all(AppDesign.spacingMd),
+      decoration: accountSyncCardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              _syncIconBadge(context, Icons.wifi),
+              const SizedBox(width: AppDesign.spacingMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      device.name,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    if (last != null)
+                      Text(
+                        t('account_lan_last_exchange').replaceAll(
+                          '{time}',
+                          MaterialLocalizations.of(
+                            context,
+                          ).formatTimeOfDay(TimeOfDay.fromDateTime(last)),
+                        ),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppDesign.spacingSm),
+          // The device name sits in the label itself, so a screen reader says
+          // which device the button syncs with.
+          OutlinedButton.icon(
+            icon: const Icon(Icons.sync),
+            onPressed: busy ? null : onSync,
+            label: Text(
+              t('account_lan_sync_with').replaceAll('{name}', device.name),
+            ),
+            style: accountSyncSecondaryActionStyle(context),
           ),
         ],
       ),

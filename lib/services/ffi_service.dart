@@ -845,6 +845,20 @@ class FfiService {
   /// unappliable entity cannot freeze the account's sync (ADR-056).
   Future<String> accountSyncNow() => frb.accountSyncNowFfi();
 
+  /// The other devices of the account that announce themselves on the local
+  /// network now (ADR-075). JSON `{devices:[{device_id, name}]}`, empty while
+  /// the device registry is not held yet. No call to the hub.
+  Future<String> accountLanDevices() => frb.accountLanDevicesFfi();
+
+  /// Sync with one device of the account over the local network, without the
+  /// hub: pull from it, then ask it to pull from this device (ADR-075, D5).
+  /// JSON `{synced, applied?, covers?, failed?, peer?:{pulled, reason?},
+  /// all_up_to_date?}` or `{synced:false, reason}` for the states the screen
+  /// explains (`restart_required`, `peer_not_seen`, `peer_busy`, `signed_out`,
+  /// `data_engine_unavailable`).
+  Future<String> accountLanSyncBoth(String peerDeviceId) =>
+      frb.accountLanSyncBothFfi(peerDeviceId: peerDeviceId);
+
   /// Whether this build can actually converge data across devices (compiled with
   /// the `account_sync` feature). The auto-sync scheduler queries this once and
   /// stays fully inert on default builds, where the data leg is a no-op.

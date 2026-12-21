@@ -13335,3 +13335,43 @@ msgstr "この本はライブラリにありますが、所有している本に
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr "本のページを開く"
+
+#. Account screen: heading of the section that syncs with the account's other devices on the local network, without the hub (ADR-075)
+msgid "account_lan_title"
+msgstr "このネットワーク上で、ハブを使わずに"
+
+#. Account screen: what the local network road implies. Nothing leaves the network, both devices must be open together
+msgid "account_lan_subtitle"
+msgstr "同じWi-Fi上のほかの端末と直接同期します。データはネットワークの外に出ませんが、両方の端末を同時に開いておく必要があります。"
+
+#. Account screen: shown when no other device of the account is seen on the network
+msgid "account_lan_none"
+msgstr "このネットワーク上に、アカウントのほかの端末は見つかりません。その端末で同じWi-FiでBiblioGeniusを開き、更新してください。"
+
+#. Account screen: button that syncs with one device seen on the network. {name} is the device name
+msgid "account_lan_sync_with"
+msgstr "{name}と同期"
+
+#. Account screen: when this device last exchanged with that device on the network. {time} is a time of day
+msgid "account_lan_last_exchange"
+msgstr "このネットワークでの前回の同期: {time}"
+
+#. Snackbar after an exchange on the local network: both devices pulled
+msgid "account_lan_synced_all"
+msgstr "両方の端末が最新です。ハブは経由していません。"
+
+#. Snackbar after an exchange on the local network: only this device pulled, the other one did not confirm
+msgid "account_lan_synced_here"
+msgstr "この端末は最新です。相手の端末は続けて同期できませんでした。相手でこの画面を開き、そちらから同期してください。"
+
+#. Snackbar: the chosen device is no longer seen on the network
+msgid "account_lan_peer_not_seen"
+msgstr "この端末はネットワーク上で見えなくなりました。その端末で同じWi-FiでBiblioGeniusが開いているか確認してください。"
+
+#. Snackbar: the other device was syncing already and refused the exchange
+msgid "account_lan_peer_busy"
+msgstr "相手の端末は同期中でした。少し待ってからもう一度お試しください。"
+
+#. Snackbar: this device was signed out of the account before the exchange
+msgid "account_lan_signed_out"
+msgstr "この端末はアカウントからサインアウトされています。同期するには、もう一度サインインしてください。"

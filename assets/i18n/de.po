@@ -13190,3 +13190,43 @@ msgstr "Dieses Buch ist in Ihrer Bibliothek, aber nicht unter den Büchern, die 
 #. Button: opens the page of the scanned book
 msgid "open_book_page"
 msgstr "Buchseite öffnen"
+
+#. Account screen: heading of the section that syncs with the account's other devices on the local network, without the hub (ADR-075)
+msgid "account_lan_title"
+msgstr "In diesem Netzwerk, ohne den Hub"
+
+#. Account screen: what the local network road implies. Nothing leaves the network, both devices must be open together
+msgid "account_lan_subtitle"
+msgstr "Synchronisiere direkt mit deinen anderen Geräten im selben WLAN. Nichts verlässt dein Netzwerk, aber beide Geräte müssen gleichzeitig geöffnet sein."
+
+#. Account screen: shown when no other device of the account is seen on the network
+msgid "account_lan_none"
+msgstr "Kein anderes Gerät deines Kontos ist in diesem Netzwerk sichtbar. Öffne BiblioGenius darauf, im selben WLAN, und aktualisiere dann."
+
+#. Account screen: button that syncs with one device seen on the network. {name} is the device name
+msgid "account_lan_sync_with"
+msgstr "Mit {name} synchronisieren"
+
+#. Account screen: when this device last exchanged with that device on the network. {time} is a time of day
+msgid "account_lan_last_exchange"
+msgstr "Letzter Austausch in diesem Netzwerk: {time}"
+
+#. Snackbar after an exchange on the local network: both devices pulled
+msgid "account_lan_synced_all"
+msgstr "Beide Geräte sind auf dem neuesten Stand. Nichts lief über den Hub."
+
+#. Snackbar after an exchange on the local network: only this device pulled, the other one did not confirm
+msgid "account_lan_synced_here"
+msgstr "Dieses Gerät ist auf dem neuesten Stand. Das andere konnte nicht seinerseits synchronisieren: Öffne diesen Bildschirm dort und synchronisiere von dort aus."
+
+#. Snackbar: the chosen device is no longer seen on the network
+msgid "account_lan_peer_not_seen"
+msgstr "Dieses Gerät ist im Netzwerk nicht mehr sichtbar. Prüfe, ob BiblioGenius darauf geöffnet ist, im selben WLAN."
+
+#. Snackbar: the other device was syncing already and refused the exchange
+msgid "account_lan_peer_busy"
+msgstr "Das andere Gerät war gerade mit Synchronisieren beschäftigt. Versuche es gleich noch einmal."
+
+#. Snackbar: this device was signed out of the account before the exchange
+msgid "account_lan_signed_out"
+msgstr "Dieses Gerät ist nicht mehr im Konto angemeldet. Melde dich erneut an, um zu synchronisieren."
