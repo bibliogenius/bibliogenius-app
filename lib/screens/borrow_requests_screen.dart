@@ -662,7 +662,7 @@ class _LoansScreenState extends State<LoansScreen>
             onSelected: (v) => setState(() => _lentMonthFilter = v),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
             // Not a Row: the two labels do not fit side by side on a phone
             // in every language, nor with enlarged text.
             child: SizedBox(
@@ -671,6 +671,7 @@ class _LoansScreenState extends State<LoansScreen>
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   FilledButton.tonalIcon(
                     key: const Key('scanToLendButton'),
