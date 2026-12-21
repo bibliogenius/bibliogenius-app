@@ -15,6 +15,7 @@ import '../models/discovery.dart';
 import '../models/recommendation.dart';
 import '../models/tag.dart';
 import '../src/rust/api/frb.dart' as frb;
+import 'mdns_service.dart' show DiscoveredPeer;
 import 'dart:convert';
 
 /// Converts FrbTag to the Tag model.
@@ -858,6 +859,32 @@ class FfiService {
   /// `data_engine_unavailable`).
   Future<String> accountLanSyncBoth(String peerDeviceId) =>
       frb.accountLanSyncBothFfi(peerDeviceId: peerDeviceId);
+
+  /// The pulls other devices of the account ask this one to make over the
+  /// local network (ADR-075). Nobody taps here, so this is how the app learns
+  /// that the database changed.
+  Stream<frb.FrbAccountLanPulledEvent> accountLanPulls() =>
+      frb.subscribeAccountLanPulls();
+
+  /// Give the engine the peers the app sees on the local network, all of them
+  /// each time. The app discovers them with the system's own service, not the
+  /// engine's, so the exchange between the devices of an account (ADR-075)
+  /// knows who is on the network only from here.
+  void setPeersSeenByApp(List<DiscoveredPeer> peers) =>
+      frb.setPeersSeenByAppFfi(peers: peers.map(toFrbPeer).toList());
+
+  @visibleForTesting
+  static frb.FrbDiscoveredPeer toFrbPeer(DiscoveredPeer p) =>
+      frb.FrbDiscoveredPeer(
+        name: p.name,
+        host: p.host,
+        port: p.port,
+        addresses: p.addresses,
+        libraryId: p.libraryId,
+        ed25519PublicKey: p.ed25519PublicKey,
+        x25519PublicKey: p.x25519PublicKey,
+        discoveredAt: p.discoveredAt.toIso8601String(),
+      );
 
   /// Whether this build can actually converge data across devices (compiled with
   /// the `account_sync` feature). The auto-sync scheduler queries this once and

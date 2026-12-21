@@ -13375,3 +13375,11 @@ msgstr "对方设备正在同步。请稍后再试。"
 #. Snackbar: this device was signed out of the account before the exchange
 msgid "account_lan_signed_out"
 msgstr "此设备已退出账户。请重新登录后再同步。"
+
+#. Snackbar on the account screen: another device of the account just synced with this one over the local network. {name} is that device
+msgid "account_lan_pulled_from"
+msgstr "已通过此网络从 {name} 更新。"
+
+#. Snackbar on the account screen: another device of the account synced with this one over the local network, and its name is not known
+msgid "account_lan_pulled_other"
+msgstr "已通过此网络从账户的另一台设备更新。"

@@ -13375,3 +13375,11 @@ msgstr "상대 기기가 동기화 중이었습니다. 잠시 후 다시 시도�
 #. Snackbar: this device was signed out of the account before the exchange
 msgid "account_lan_signed_out"
 msgstr "이 기기는 더 이상 계정에 로그인되어 있지 않습니다. 동기화하려면 다시 로그인하세요."
+
+#. Snackbar on the account screen: another device of the account just synced with this one over the local network. {name} is that device
+msgid "account_lan_pulled_from"
+msgstr "이 네트워크에서 {name}에서 업데이트했습니다."
+
+#. Snackbar on the account screen: another device of the account synced with this one over the local network, and its name is not known
+msgid "account_lan_pulled_other"
+msgstr "이 네트워크에서 계정의 다른 기기에서 업데이트했습니다."

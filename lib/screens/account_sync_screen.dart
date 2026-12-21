@@ -45,7 +45,26 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> {
   void initState() {
     super.initState();
     _provider = context.read<AccountSyncProvider>();
+    _pullNotices = _provider.lanPullNotices.listen(_showPullNotice);
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
+
+  StreamSubscription<AccountLanPullNotice>? _pullNotices;
+
+  @override
+  void dispose() {
+    unawaited(_pullNotices?.cancel());
+    super.dispose();
+  }
+
+  /// Another device of the account just synced with this one over the local
+  /// network: nobody tapped here, so say it.
+  void _showPullNotice(AccountLanPullNotice notice) {
+    if (!mounted) return;
+    final text = _t(
+      notice.messageKey,
+    ).replaceAll('{name}', notice.deviceName ?? '');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
   /// Surplus book rows the duplicate merge would remove (ADR-070). Zero hides

@@ -13362,3 +13362,11 @@ msgstr "L'altro dispositivo era occupato a sincronizzare. Riprova tra un attimo.
 #. Snackbar: this device was signed out of the account before the exchange
 msgid "account_lan_signed_out"
 msgstr "Questo dispositivo non è più connesso all'account. Accedi di nuovo per sincronizzare."
+
+#. Snackbar on the account screen: another device of the account just synced with this one over the local network. {name} is that device
+msgid "account_lan_pulled_from"
+msgstr "Aggiornato da {name}, su questa rete."
+
+#. Snackbar on the account screen: another device of the account synced with this one over the local network, and its name is not known
+msgid "account_lan_pulled_other"
+msgstr "Aggiornato da un altro dispositivo del tuo account, su questa rete."

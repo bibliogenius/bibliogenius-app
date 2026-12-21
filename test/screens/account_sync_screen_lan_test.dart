@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +16,8 @@ import 'package:bibliogenius/providers/theme_provider.dart';
 import 'package:bibliogenius/screens/account_sync_screen.dart';
 import 'package:bibliogenius/services/ffi_service.dart';
 import 'package:bibliogenius/services/translation_service.dart';
-import 'package:bibliogenius/src/rust/api/frb.dart' show FrbReader;
+import 'package:bibliogenius/src/rust/api/frb.dart'
+    show FrbAccountLanPulledEvent, FrbReader;
 
 /// FFI stub: a signed-in account, and a configurable local network.
 class _FakeFfi extends FfiService {
@@ -23,6 +26,10 @@ class _FakeFfi extends FfiService {
   bool capable = true;
   List<Map<String, String>> seen = const [];
   final List<String> syncedWith = [];
+  final pulls = StreamController<FrbAccountLanPulledEvent>.broadcast();
+
+  @override
+  Stream<FrbAccountLanPulledEvent> accountLanPulls() => pulls.stream;
 
   @override
   Future<String> accountStatus() async => jsonEncode({
@@ -78,7 +85,7 @@ Future<void> _pumpScreen(WidgetTester tester, _FakeFfi ffi) async {
       providers: [
         ChangeNotifierProvider<ThemeProvider>.value(value: themeProvider),
         ChangeNotifierProvider<AccountSyncProvider>(
-          create: (_) => AccountSyncProvider(ffi: ffi),
+          create: (_) => AccountSyncProvider(ffi: ffi)..listenToLanPulls(),
         ),
         ChangeNotifierProvider<HouseholdProvider>.value(value: household),
         ChangeNotifierProvider<BookRefreshNotifier>(
@@ -111,6 +118,7 @@ void main() {
         'account_lan_sync_with': 'Sync with {name}',
         'account_lan_last_exchange': 'Last exchange: {time}',
         'account_lan_synced_all': 'Both devices are up to date.',
+        'account_lan_pulled_from': 'Updated from {name}.',
         'account_sync_add_device': 'Add a device',
         'household_title': 'Readers',
       },
@@ -164,5 +172,30 @@ void main() {
     expect(ffi.syncedWith, ['dev-2']);
     expect(find.text('Both devices are up to date.'), findsOneWidget);
     expect(find.textContaining('Last exchange'), findsOneWidget);
+  });
+
+  testWidgets('a pull another device asked for is announced and dated, with no tap here', (
+    tester,
+  ) async {
+    final ffi = _FakeFfi()
+      ..seen = [
+        {'device_id': 'dev-2', 'name': 'iPhone'},
+      ];
+    await _pumpScreen(tester, ffi);
+    expect(find.textContaining('Last exchange'), findsNothing);
+
+    ffi.pulls.add(
+      FrbAccountLanPulledEvent(
+        peerDeviceId: 'dev-2',
+        applied: BigInt.from(12),
+        covers: BigInt.zero,
+        failed: BigInt.zero,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Updated from iPhone.'), findsOneWidget);
+    expect(find.textContaining('Last exchange'), findsOneWidget);
+    expect(ffi.syncedWith, isEmpty);
   });
 }
