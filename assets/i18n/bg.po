@@ -13393,3 +13393,11 @@ msgstr "Другото устройство беше заето със синх�
 #. Snackbar: this device was signed out of the account before the exchange
 msgid "account_lan_signed_out"
 msgstr "Това устройство вече не е влязло в акаунта. Влезте отново, за да синхронизирате."
+
+#. Snackbar on the account screen: another device of the account just synced with this one over the local network. {name} is that device
+msgid "account_lan_pulled_from"
+msgstr "Обновено от {name}, в тази мрежа."
+
+#. Snackbar on the account screen: another device of the account synced with this one over the local network, and its name is not known
+msgid "account_lan_pulled_other"
+msgstr "Обновено от друго устройство на акаунта ви, в тази мрежа."

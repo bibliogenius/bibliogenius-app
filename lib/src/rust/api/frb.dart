@@ -10,7 +10,7 @@ part 'frb.freezed.dart';
 
 // These functions are ignored because they are not marked as `pub`: `abort_stale_server_task`, `account_device_entry`, `account_devices_json`, `account_lan_serve`, `account_library_uuid`, `account_status_json`, `apply_fallback_preferences_to_modules`, `beacon_sync_failure`, `build_hub_catalog`, `catalog_key_store`, `catalog_key_wrap_for`, `check_achievements`, `covers_dir`, `db`, `decide_server_start`, `enrollment_restart_required`, `enrollment_status_json`, `ensure_account_session`, `ensure_no_account_session_in_memory`, `entries_to_frb`, `fill_state`, `frb_book_into_update_payload`, `from_info`, `from_manifest`, `from_summary`, `get_all_tags_in`, `global_app_state`, `hub_catalog_error_code`, `hub_db`, `hub_directory_svc`, `hub_directory_sync_catalog_inner`, `identity_library_uuid`, `identity_x25519_secret`, `install_panic_hook`, `keep_previous_log`, `lan_devices_seen`, `lan_registry`, `listener_still_serves`, `load_google_books_api_key`, `loan_due_reminder_text`, `loan_due_today_text`, `log_reader_anomaly`, `log_sync_failure`, `merge_api_keys`, `merge_directory_entry`, `modules_to_fallback_preferences`, `nudge_source_label`, `peer_visibility_of`, `remember_server_task`, `rename_subject_in_books`, `restore_account_session`, `runtime`, `serve_account_lan_on`, `server_start_lock`, `sign_out`, `spawn_background_workers`, `store_account_session`, `stream_publisher_lookup`, `to_frb_memory_card`, `track_to_frb`, `try_from_summary`, `undo_outcome_str`, `update_tag_in`, `upsert_directory_catalog_cache`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `AccountLan`, `AccountSession`, `CatalogPush`, `LanRoad`, `ServerStartDecision`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// Initialize the FFI backend with database at the given path
 /// Must be called before any other FFI functions
@@ -67,6 +67,16 @@ String getRustLogTail({required int lines}) =>
 /// Simple greeting function to test the bridge
 String greet({required String name}) =>
     RustLib.instance.api.crateApiFrbGreet(name: name);
+
+/// Give the engine the peers the app sees on the local network now, all of them each time.
+///
+/// The app runs the system's discovery, not the engine's own service, so the engine learns
+/// who is on the network only from here. The exchange between the devices of an account reads
+/// this list, to offer them and to answer a device that asks it to pull (ADR-075).
+///
+/// Synchronous so that two lists sent one after the other are stored in that order.
+void setPeersSeenByAppFfi({required List<FrbDiscoveredPeer> peers}) =>
+    RustLib.instance.api.crateApiFrbSetPeersSeenByAppFfi(peers: peers);
 
 /// Check if mDNS discovery service is currently active
 /// This is a sync function that can be called to check status
@@ -1087,6 +1097,13 @@ Stream<FrbNudgeEvent> subscribeRelayNudges() =>
 Stream<FrbLeaderboardChangedEvent> subscribeLeaderboardChanges() =>
     RustLib.instance.api.crateApiFrbSubscribeLeaderboardChanges();
 
+/// Subscribe to the pulls other devices of the account ask this one to make (ADR-075).
+///
+/// Returns immediately after spawning a forwarding task, which lives until the Dart side
+/// drops the `StreamSink`. Every subscriber receives its own copy of each event.
+Stream<FrbAccountLanPulledEvent> subscribeAccountLanPulls() =>
+    RustLib.instance.api.crateApiFrbSubscribeAccountLanPulls();
+
 /// Get available difficulty levels based on books with covers
 Future<List<String>> memoryGameAvailableDifficulties() =>
     RustLib.instance.api.crateApiFrbMemoryGameAvailableDifficulties();
@@ -2065,6 +2082,20 @@ Future<void> renameHouseholdReader({
   readerId: readerId,
   name: name,
 );
+
+/// FFI-safe view of a pull another device of the account asked this one to make over the
+/// local network, once it is over. Nobody tapped here, so the app learns of it from this
+/// event: it shows the exchange and reloads what it displays when `applied` or `covers` is
+/// not zero.
+@freezed
+sealed class FrbAccountLanPulledEvent with _$FrbAccountLanPulledEvent {
+  const factory FrbAccountLanPulledEvent({
+    required String peerDeviceId,
+    required BigInt applied,
+    required BigInt covers,
+    required BigInt failed,
+  }) = _FrbAccountLanPulledEvent;
+}
 
 /// Subset of the manifest surfaced to the wizard's preview screen. Mirrors
 /// `ManifestSummary` field-by-field but flattened for FFI portability.

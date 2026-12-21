@@ -13399,3 +13399,11 @@ msgstr "相手の端末は同期中でした。少し待ってからもう一度
 #. Snackbar: this device was signed out of the account before the exchange
 msgid "account_lan_signed_out"
 msgstr "この端末はアカウントからサインアウトされています。同期するには、もう一度サインインしてください。"
+
+#. Snackbar on the account screen: another device of the account just synced with this one over the local network. {name} is that device
+msgid "account_lan_pulled_from"
+msgstr "このネットワークで{name}から更新しました。"
+
+#. Snackbar on the account screen: another device of the account synced with this one over the local network, and its name is not known
+msgid "account_lan_pulled_other"
+msgstr "このネットワークでアカウントのほかの端末から更新しました。"

@@ -10,6 +10,8 @@ import 'package:bonsoir/bonsoir.dart';
 import 'package:flutter/foundation.dart';
 import 'package:network_info_plus/network_info_plus.dart';
 
+import 'ffi_service.dart';
+
 /// Service type for BiblioGenius mDNS announcements
 const String kServiceType = '_bibliogenius._tcp';
 
@@ -70,6 +72,29 @@ class MdnsService {
   static bool _isRunning = false;
   static String? _ownServiceName;
   static String? _ownIp; // Our own IP for filtering
+
+  /// Hands the peers to the engine each time they change: the exchange between
+  /// the devices of an account reads them there (ADR-075), also to answer a
+  /// device that asks this one to pull, when no screen is open.
+  @visibleForTesting
+  static void Function(List<DiscoveredPeer> peers) peersPublisher = (peers) =>
+      FfiService().setPeersSeenByApp(peers);
+
+  static void _publishPeers() {
+    final snapshot = _peers.values.toList();
+    try {
+      peersPublisher(snapshot);
+    } catch (e) {
+      debugPrint('⚠️ mDNS: could not give the peers to the engine - $e');
+    }
+  }
+
+  @visibleForTesting
+  static void addPeerForTest(BonsoirService service, String host) =>
+      _addPeer(service, host);
+
+  @visibleForTesting
+  static void resetPeersForTest() => _peers.clear();
 
   /// Check if mDNS service is active
   static bool get isActive => _isRunning;
@@ -262,6 +287,7 @@ class MdnsService {
 
       // Clear cached peers to start fresh
       _peers.clear();
+      _publishPeers();
       debugPrint('🧹 mDNS: Cleared peer cache before discovery');
 
       _discovery = BonsoirDiscovery(type: kServiceType);
@@ -297,6 +323,7 @@ class MdnsService {
               _peers.remove(key);
               debugPrint('👋 mDNS: Lost "${service.name}" (key: $key)');
             }
+            if (keysToRemove.isNotEmpty) _publishPeers();
           }
         },
         onError: (error) {
@@ -328,6 +355,7 @@ class MdnsService {
       debugPrint('🕐 mDNS: Purging stale peer "${_peers[key]?.name}" ($key)');
       _peers.remove(key);
     }
+    if (staleKeys.isNotEmpty) _publishPeers();
   }
 
   /// Helper to register a peer once we have a valid host
@@ -364,6 +392,7 @@ class MdnsService {
 
     _peers[peerKey] = peer;
     debugPrint('📚 mDNS: Discovered "$cleanName" at $peerKey');
+    _publishPeers();
   }
 
   /// Check if a service is our own (should be filtered out)
@@ -486,6 +515,7 @@ class MdnsService {
       await _broadcast?.stop();
       _broadcast = null;
       _peers.clear();
+      _publishPeers();
       _isRunning = false;
       _ownServiceName = null;
       _ownIp = null;

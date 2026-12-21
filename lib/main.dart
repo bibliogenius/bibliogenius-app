@@ -902,16 +902,22 @@ class MyApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider<AccountSyncProvider>(
-          create: (_) => AccountSyncProvider(
-            // A cycle that brought other devices' changes, or failed after
-            // bringing some: reload what was read once at start. On a newly
-            // joined device, the readers only arrive with the first cycle,
-            // after the household was loaded.
-            onLocalDataMayHaveChanged: () {
-              unawaited(householdProvider.load());
-              bookRefreshNotifier.refresh();
-            },
-          ),
+          create: (_) {
+            final provider = AccountSyncProvider(
+              // A cycle that brought other devices' changes, or failed after
+              // bringing some: reload what was read once at start. On a newly
+              // joined device, the readers only arrive with the first cycle,
+              // after the household was loaded.
+              onLocalDataMayHaveChanged: () {
+                unawaited(householdProvider.load());
+                bookRefreshNotifier.refresh();
+              },
+            );
+            // Another device of the account can ask this one to pull over the
+            // local network: nobody taps here, so the engine says when it did.
+            if (useFfi) provider.listenToLanPulls();
+            return provider;
+          },
         ),
         // Automatic account-sync triggers (periodic + on-resume). Eager
         // (`lazy: false`) so it boots with the app; it probes the build

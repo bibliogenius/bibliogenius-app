@@ -12,6 +12,266 @@ part of 'frb.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$FrbAccountLanPulledEvent {
+
+ String get peerDeviceId; BigInt get applied; BigInt get covers; BigInt get failed;
+/// Create a copy of FrbAccountLanPulledEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FrbAccountLanPulledEventCopyWith<FrbAccountLanPulledEvent> get copyWith => _$FrbAccountLanPulledEventCopyWithImpl<FrbAccountLanPulledEvent>(this as FrbAccountLanPulledEvent, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FrbAccountLanPulledEvent&&(identical(other.peerDeviceId, peerDeviceId) || other.peerDeviceId == peerDeviceId)&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.covers, covers) || other.covers == covers)&&(identical(other.failed, failed) || other.failed == failed));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,peerDeviceId,applied,covers,failed);
+
+@override
+String toString() {
+  return 'FrbAccountLanPulledEvent(peerDeviceId: $peerDeviceId, applied: $applied, covers: $covers, failed: $failed)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FrbAccountLanPulledEventCopyWith<$Res>  {
+  factory $FrbAccountLanPulledEventCopyWith(FrbAccountLanPulledEvent value, $Res Function(FrbAccountLanPulledEvent) _then) = _$FrbAccountLanPulledEventCopyWithImpl;
+@useResult
+$Res call({
+ String peerDeviceId, BigInt applied, BigInt covers, BigInt failed
+});
+
+
+
+
+}
+/// @nodoc
+class _$FrbAccountLanPulledEventCopyWithImpl<$Res>
+    implements $FrbAccountLanPulledEventCopyWith<$Res> {
+  _$FrbAccountLanPulledEventCopyWithImpl(this._self, this._then);
+
+  final FrbAccountLanPulledEvent _self;
+  final $Res Function(FrbAccountLanPulledEvent) _then;
+
+/// Create a copy of FrbAccountLanPulledEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? peerDeviceId = null,Object? applied = null,Object? covers = null,Object? failed = null,}) {
+  return _then(_self.copyWith(
+peerDeviceId: null == peerDeviceId ? _self.peerDeviceId : peerDeviceId // ignore: cast_nullable_to_non_nullable
+as String,applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
+as BigInt,covers: null == covers ? _self.covers : covers // ignore: cast_nullable_to_non_nullable
+as BigInt,failed: null == failed ? _self.failed : failed // ignore: cast_nullable_to_non_nullable
+as BigInt,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [FrbAccountLanPulledEvent].
+extension FrbAccountLanPulledEventPatterns on FrbAccountLanPulledEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _FrbAccountLanPulledEvent value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _FrbAccountLanPulledEvent() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _FrbAccountLanPulledEvent value)  $default,){
+final _that = this;
+switch (_that) {
+case _FrbAccountLanPulledEvent():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _FrbAccountLanPulledEvent value)?  $default,){
+final _that = this;
+switch (_that) {
+case _FrbAccountLanPulledEvent() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String peerDeviceId,  BigInt applied,  BigInt covers,  BigInt failed)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _FrbAccountLanPulledEvent() when $default != null:
+return $default(_that.peerDeviceId,_that.applied,_that.covers,_that.failed);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String peerDeviceId,  BigInt applied,  BigInt covers,  BigInt failed)  $default,) {final _that = this;
+switch (_that) {
+case _FrbAccountLanPulledEvent():
+return $default(_that.peerDeviceId,_that.applied,_that.covers,_that.failed);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String peerDeviceId,  BigInt applied,  BigInt covers,  BigInt failed)?  $default,) {final _that = this;
+switch (_that) {
+case _FrbAccountLanPulledEvent() when $default != null:
+return $default(_that.peerDeviceId,_that.applied,_that.covers,_that.failed);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _FrbAccountLanPulledEvent implements FrbAccountLanPulledEvent {
+  const _FrbAccountLanPulledEvent({required this.peerDeviceId, required this.applied, required this.covers, required this.failed});
+  
+
+@override final  String peerDeviceId;
+@override final  BigInt applied;
+@override final  BigInt covers;
+@override final  BigInt failed;
+
+/// Create a copy of FrbAccountLanPulledEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$FrbAccountLanPulledEventCopyWith<_FrbAccountLanPulledEvent> get copyWith => __$FrbAccountLanPulledEventCopyWithImpl<_FrbAccountLanPulledEvent>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FrbAccountLanPulledEvent&&(identical(other.peerDeviceId, peerDeviceId) || other.peerDeviceId == peerDeviceId)&&(identical(other.applied, applied) || other.applied == applied)&&(identical(other.covers, covers) || other.covers == covers)&&(identical(other.failed, failed) || other.failed == failed));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,peerDeviceId,applied,covers,failed);
+
+@override
+String toString() {
+  return 'FrbAccountLanPulledEvent(peerDeviceId: $peerDeviceId, applied: $applied, covers: $covers, failed: $failed)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$FrbAccountLanPulledEventCopyWith<$Res> implements $FrbAccountLanPulledEventCopyWith<$Res> {
+  factory _$FrbAccountLanPulledEventCopyWith(_FrbAccountLanPulledEvent value, $Res Function(_FrbAccountLanPulledEvent) _then) = __$FrbAccountLanPulledEventCopyWithImpl;
+@override @useResult
+$Res call({
+ String peerDeviceId, BigInt applied, BigInt covers, BigInt failed
+});
+
+
+
+
+}
+/// @nodoc
+class __$FrbAccountLanPulledEventCopyWithImpl<$Res>
+    implements _$FrbAccountLanPulledEventCopyWith<$Res> {
+  __$FrbAccountLanPulledEventCopyWithImpl(this._self, this._then);
+
+  final _FrbAccountLanPulledEvent _self;
+  final $Res Function(_FrbAccountLanPulledEvent) _then;
+
+/// Create a copy of FrbAccountLanPulledEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? peerDeviceId = null,Object? applied = null,Object? covers = null,Object? failed = null,}) {
+  return _then(_FrbAccountLanPulledEvent(
+peerDeviceId: null == peerDeviceId ? _self.peerDeviceId : peerDeviceId // ignore: cast_nullable_to_non_nullable
+as String,applied: null == applied ? _self.applied : applied // ignore: cast_nullable_to_non_nullable
+as BigInt,covers: null == covers ? _self.covers : covers // ignore: cast_nullable_to_non_nullable
+as BigInt,failed: null == failed ? _self.failed : failed // ignore: cast_nullable_to_non_nullable
+as BigInt,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$FrbBackupManifestPreview {
 
  String get formatVersion; PlatformInt64 get schemaVersion; PlatformInt64 get currentSchemaVersion; String get exportedAt; String get libraryUuid; bool get identityIncluded; String get unlockKind; String get appVersion; PlatformInt64 get booksCount; PlatformInt64 get copiesCount; PlatformInt64 get loansCount; PlatformInt64 get contactsCount; PlatformInt64 get authorsCount; PlatformInt64 get tagsCount; PlatformInt64 get collectionsCount; PlatformInt64 get peersCount; PlatformInt64 get salesCount; PlatformInt64 get coversCount; String get dbSha256;

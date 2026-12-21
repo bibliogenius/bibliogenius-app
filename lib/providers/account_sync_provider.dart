@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -115,6 +116,19 @@ class AccountLanDevice {
   );
 }
 
+/// A pull another device of the account asked this one to make over the local
+/// network, once it brought something: what the screen says about it.
+@immutable
+class AccountLanPullNotice {
+  /// i18n key of the message. `account_lan_pulled_from` carries `{name}`.
+  final String messageKey;
+
+  /// The device's name, null when the registry list does not know it.
+  final String? deviceName;
+
+  const AccountLanPullNotice(this.messageKey, {this.deviceName});
+}
+
 /// Outcome of a successful signup: the new status plus the one-time BIP39
 /// recovery phrase to display ONCE (never persisted, never re-fetchable).
 @immutable
@@ -178,6 +192,9 @@ class AccountSyncProvider extends ChangeNotifier {
   List<AccountDevice> _devices = const [];
   List<AccountLanDevice> _lanDevices = const [];
   final Map<String, DateTime> _lastLanExchange = {};
+  final StreamController<AccountLanPullNotice> _lanPullNotices =
+      StreamController<AccountLanPullNotice>.broadcast();
+  StreamSubscription<dynamic>? _lanPullSubscription;
   bool _busy = false;
   String? _error;
   bool _autoSyncInFlight = false;
@@ -529,6 +546,58 @@ class AccountSyncProvider extends ChangeNotifier {
       _busy = false;
       notifyListeners();
     }
+  }
+
+  /// What to tell the person about a pull another device asked this one to make.
+  Stream<AccountLanPullNotice> get lanPullNotices => _lanPullNotices.stream;
+
+  /// Start hearing of the pulls other devices of the account ask this one to
+  /// make over the local network (ADR-075): nobody taps here, so without this
+  /// the screens keep showing the library from before. Safe to call twice.
+  void listenToLanPulls() {
+    if (_lanPullSubscription != null) return;
+    _lanPullSubscription = _ffi.accountLanPulls().listen(
+      (event) {
+        _lastLanExchange[event.peerDeviceId] = DateTime.now();
+        final applied = event.applied > BigInt.zero;
+        final covers = event.covers > BigInt.zero;
+        final failed = event.failed > BigInt.zero;
+        if (applied || covers) onLocalDataMayHaveChanged?.call();
+        if (applied || covers || failed) {
+          final name = _nameOfDevice(event.peerDeviceId);
+          _lanPullNotices.add(
+            failed
+                ? const AccountLanPullNotice('account_sync_synced_partial')
+                : name == null
+                ? const AccountLanPullNotice('account_lan_pulled_other')
+                : AccountLanPullNotice(
+                    'account_lan_pulled_from',
+                    deviceName: name,
+                  ),
+          );
+        }
+        notifyListeners();
+      },
+      onError: (Object e) =>
+          debugPrint('AccountSyncProvider.listenToLanPulls error: $e'),
+    );
+  }
+
+  String? _nameOfDevice(String deviceId) {
+    for (final d in _devices) {
+      if (d.deviceId == deviceId) return d.name;
+    }
+    for (final d in _lanDevices) {
+      if (d.deviceId == deviceId) return d.name;
+    }
+    return null;
+  }
+
+  @override
+  void dispose() {
+    unawaited(_lanPullSubscription?.cancel());
+    unawaited(_lanPullNotices.close());
+    super.dispose();
   }
 
   /// Whether this build can converge data across devices (the `account_sync`

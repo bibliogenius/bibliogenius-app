@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bibliogenius/providers/account_sync_provider.dart';
 import 'package:bibliogenius/services/ffi_service.dart';
+import 'package:bibliogenius/src/rust/api/frb.dart' show FrbAccountLanPulledEvent;
 
 // ---------------------------------------------------------------------------
 // Fake FfiService: returns canned JSON strings, mirroring what the Rust
@@ -94,6 +97,11 @@ class _FakeFfiService extends FfiService {
     if (lanSyncError != null) throw lanSyncError!;
     return lanSyncJson;
   }
+
+  final pulls = StreamController<FrbAccountLanPulledEvent>.broadcast();
+
+  @override
+  Stream<FrbAccountLanPulledEvent> accountLanPulls() => pulls.stream;
 
   @override
   Future<String> accountLogout() async => 'Signed out';
@@ -687,6 +695,104 @@ void main() {
       ffi.lanSyncError = Exception('boom');
       await p.syncWithLanDevice('d2');
       expect(reloads, 2, reason: 'a failed exchange may have applied before it failed');
+    });
+  });
+
+  group('pulls another device asked this one to make', () {
+    FrbAccountLanPulledEvent pulled(
+      String device, {
+      int applied = 0,
+      int covers = 0,
+      int failed = 0,
+    }) => FrbAccountLanPulledEvent(
+      peerDeviceId: device,
+      applied: BigInt.from(applied),
+      covers: BigInt.from(covers),
+      failed: BigInt.from(failed),
+    );
+
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    test('a pull that brought changes is shown, dated and reloads the screens', () async {
+      var reloads = 0;
+      final p = AccountSyncProvider(
+        ffi: ffi,
+        onLocalDataMayHaveChanged: () => reloads++,
+      );
+      ffi.devicesJson =
+          '{"devices":[{"device_id":"d2","name":"Kitchen iPad","is_self":false}]}';
+      await p.refreshDevices();
+      final notices = <AccountLanPullNotice>[];
+      p.lanPullNotices.listen(notices.add);
+      p.listenToLanPulls();
+
+      ffi.pulls.add(pulled('d2', applied: 12));
+      await settle();
+
+      expect(reloads, 1);
+      expect(p.lastLanExchange('d2'), isNotNull);
+      expect(notices.single.messageKey, 'account_lan_pulled_from');
+      expect(notices.single.deviceName, 'Kitchen iPad');
+    });
+
+    test('a pull that changed nothing is dated but stays quiet', () async {
+      var reloads = 0;
+      final p = AccountSyncProvider(
+        ffi: ffi,
+        onLocalDataMayHaveChanged: () => reloads++,
+      );
+      final notices = <AccountLanPullNotice>[];
+      p.lanPullNotices.listen(notices.add);
+      p.listenToLanPulls();
+
+      ffi.pulls.add(pulled('d2'));
+      await settle();
+
+      expect(p.lastLanExchange('d2'), isNotNull);
+      expect(notices, isEmpty);
+      expect(reloads, 0);
+    });
+
+    test('lanes that did not merge are reported as partial', () async {
+      final p = AccountSyncProvider(ffi: ffi);
+      final notices = <AccountLanPullNotice>[];
+      p.lanPullNotices.listen(notices.add);
+      p.listenToLanPulls();
+
+      ffi.pulls.add(pulled('d2', applied: 3, failed: 1));
+      await settle();
+
+      expect(notices.single.messageKey, 'account_sync_synced_partial');
+    });
+
+    test('a device the list does not know is still reported, without a name', () async {
+      final p = AccountSyncProvider(ffi: ffi);
+      final notices = <AccountLanPullNotice>[];
+      p.lanPullNotices.listen(notices.add);
+      p.listenToLanPulls();
+
+      ffi.pulls.add(pulled('unknown', covers: 2));
+      await settle();
+
+      expect(notices.single.messageKey, 'account_lan_pulled_other');
+      expect(notices.single.deviceName, isNull);
+    });
+
+    test('listening twice does not report a pull twice, and disposing stops it', () async {
+      final p = AccountSyncProvider(ffi: ffi);
+      final notices = <AccountLanPullNotice>[];
+      p.lanPullNotices.listen(notices.add);
+      p.listenToLanPulls();
+      p.listenToLanPulls();
+
+      ffi.pulls.add(pulled('d2', applied: 1));
+      await settle();
+      expect(notices, hasLength(1));
+
+      p.dispose();
+      ffi.pulls.add(pulled('d2', applied: 1));
+      await settle();
+      expect(notices, hasLength(1));
     });
   });
 }

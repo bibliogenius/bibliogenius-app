@@ -28,6 +28,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Map<String, bool> dco_decode_Map_String_bool_None(dynamic raw);
 
   @protected
+  RustStreamSink<FrbAccountLanPulledEvent>
+  dco_decode_StreamSink_frb_account_lan_pulled_event_Sse(dynamic raw);
+
+  @protected
   RustStreamSink<FrbCatalogChangedEvent>
   dco_decode_StreamSink_frb_catalog_changed_event_Sse(dynamic raw);
 
@@ -115,6 +119,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double dco_decode_f_64(dynamic raw);
+
+  @protected
+  FrbAccountLanPulledEvent dco_decode_frb_account_lan_pulled_event(dynamic raw);
 
   @protected
   FrbBackupManifestPreview dco_decode_frb_backup_manifest_preview(dynamic raw);
@@ -641,6 +648,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<FrbAccountLanPulledEvent>
+  sse_decode_StreamSink_frb_account_lan_pulled_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<FrbCatalogChangedEvent>
   sse_decode_StreamSink_frb_catalog_changed_event_Sse(
     SseDeserializer deserializer,
@@ -752,6 +765,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
+  FrbAccountLanPulledEvent sse_decode_frb_account_lan_pulled_event(
+    SseDeserializer deserializer,
+  );
 
   @protected
   FrbBackupManifestPreview sse_decode_frb_backup_manifest_preview(
@@ -1427,6 +1445,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_frb_account_lan_pulled_event_Sse(
+    RustStreamSink<FrbAccountLanPulledEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_frb_catalog_changed_event_Sse(
     RustStreamSink<FrbCatalogChangedEvent> self,
     SseSerializer serializer,
@@ -1557,6 +1581,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_frb_account_lan_pulled_event(
+    FrbAccountLanPulledEvent self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_frb_backup_manifest_preview(
