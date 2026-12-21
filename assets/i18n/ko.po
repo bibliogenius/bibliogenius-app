@@ -13299,3 +13299,39 @@ msgstr "이 기기는 아직 계정에 로그인되어 있습니다. 계정 화�
 #. Restore aborted because the device could not be signed out of its account
 msgid "restore_sign_out_failed"
 msgstr "이 기기를 계정에서 로그아웃할 수 없어 아무것도 복원되지 않았습니다. 다시 시도하세요."
+
+#. Action: scan a book, then lend it
+msgid "quick_lend_book"
+msgstr "책 빌려주기"
+
+#. Title of the dialog listing the available copies of a book
+msgid "which_copy_to_lend"
+msgstr "어느 권을 빌려주시나요?"
+
+#. Name field of the loan dialog when nobody is known yet
+msgid "loan_person_name"
+msgstr "상대방 이름"
+
+#. Name field of the loan dialog, under the list of known borrowers
+msgid "loan_or_type_name"
+msgstr "또는 이름 입력"
+
+#. Shown under the name field when a contact already has the typed name; the contact is listed right below
+msgid "loan_person_known"
+msgstr "이미 연락처에 있는 사람입니다. 아래에서 선택하세요."
+
+#. Title when the book scanned to be lent is not in the library
+msgid "scan_lend_missing_title"
+msgstr "이 책은 서재에 없습니다"
+
+#. Message under scan_lend_missing_title
+msgid "scan_lend_missing_message"
+msgstr "책을 추가한 다음 빌려줄 사람을 선택하세요."
+
+#. Why a scanned book cannot be lent: it is recorded, but not as owned (wishlist, borrowed)
+msgid "scan_lend_not_owned"
+msgstr "이 책은 서재에 있지만 소유한 책에는 포함되어 있지 않습니다."
+
+#. Button: opens the page of the scanned book
+msgid "open_book_page"
+msgstr "책 페이지 열기"

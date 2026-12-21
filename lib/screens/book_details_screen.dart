@@ -30,7 +30,6 @@ import '../models/book_sequence.dart';
 import '../theme/app_design.dart';
 import '../models/collection.dart';
 import '../models/contact.dart';
-import '../models/loan_recipient.dart';
 import '../models/copy.dart';
 import '../models/loan.dart';
 import '../models/cover_candidate.dart';
@@ -67,7 +66,7 @@ import '../widgets/publisher_link.dart';
 import '../services/milestone_celebration.dart';
 import '../widgets/cover_picker_dialog.dart';
 import '../widgets/lender_picker_dialog.dart';
-import '../widgets/loan_dialog.dart';
+import '../utils/lend_book.dart';
 import '../widgets/metadata_refresh_dialog.dart';
 import '../widgets/book_rating_row.dart';
 import '../widgets/wish_line.dart';
@@ -3948,123 +3947,9 @@ class _BookDetailsScreenState extends State<BookDetailsScreen> {
   }
 
   Future<void> _lendBook(BuildContext context) async {
-    final recipient = await showDialog<LoanRecipient>(
-      context: context,
-      builder: (context) => const LoanDialog(),
-    );
-
-    if (recipient == null || !context.mounted || _book == null) return;
-
-    try {
-      switch (recipient) {
-        case PeerRecipient(:final peerId):
-          // Peer flow: Rust handles everything (contact, copy, loan, notification)
-          final api = Provider.of<ApiService>(context, listen: false);
-          final response = await api.offerLoanToPeer(
-            peerId,
-            bookId: _book!.id,
-            isbn: _book!.isbn,
-          );
-          if (context.mounted) {
-            if (response.statusCode == 409) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    TranslationService.translate(
-                      context,
-                      'no_available_copies',
-                    ),
-                  ),
-                ),
-              );
-              return;
-            }
-            final notified =
-                response.data is Map &&
-                response.data['notification_sent'] == true;
-            final suffix = notified
-                ? ''
-                : ' (${TranslationService.translate(context, 'loan_notification_pending')})';
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '${TranslationService.translate(context, 'book_lent_to')} ${recipient.displayName}$suffix',
-                ),
-              ),
-            );
-            _fetchBookDetails();
-          }
-
-        case ContactRecipient(:final contact):
-          // Manual contact flow: create loan locally
-          final copyRepo = Provider.of<CopyRepository>(context, listen: false);
-          final loanRepo = Provider.of<LoanRepository>(context, listen: false);
-
-          final copies = await copyRepo.getBookCopies(_book!.id!);
-          if (copies.isEmpty) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    TranslationService.translate(
-                      context,
-                      'no_available_copies',
-                    ),
-                  ),
-                ),
-              );
-            }
-            return;
-          }
-
-          final availableCopy = copies.firstWhere(
-            (c) => c.status == 'available',
-            orElse: () => copies.first,
-          );
-
-          int durationDays = _defaultLoanDurationDays;
-          try {
-            final ffi = FfiService();
-            if (ffi.isInitialized) {
-              durationDays = await ffi.getEffectiveLoanDuration(_book!.id!);
-            }
-          } catch (_) {}
-          final now = DateTime.now();
-          final dueDate = now.add(Duration(days: durationDays));
-
-          final levelsBefore = await MilestoneCelebration.snapshot();
-          await loanRepo.createLoan({
-            'copy_id': availableCopy.id,
-            'contact_id': contact.id,
-            'loan_date': now.toIso8601String().split('T')[0],
-            'due_date': dueDate.toIso8601String().split('T')[0],
-          });
-
-          if (context.mounted) {
-            // Celebrate any Lender cap crossed by this loan.
-            MilestoneCelebration.celebrate(context, levelsBefore);
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  '${TranslationService.translate(context, 'book_lent_to')} ${contact.fullName}',
-                ),
-              ),
-            );
-            _fetchBookDetails();
-          }
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${TranslationService.translate(context, 'error_lending_book')}: $e',
-            ),
-          ),
-        );
-      }
-    }
+    final book = _book;
+    if (book == null) return;
+    if (await lendBook(context, book) && mounted) _fetchBookDetails();
   }
 
   Future<void> _returnBook(BuildContext context) async {

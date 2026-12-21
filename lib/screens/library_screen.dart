@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
+import '../services/quick_action_registry.dart';
 import '../services/translation_service.dart';
 import '../models/tag.dart';
 import '../providers/book_refresh_notifier.dart';
@@ -564,6 +565,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 _shelvesRefreshNotifier.value++;
               },
             );
+            final canLend = context.read<ThemeProvider>().canLendBooks;
             final slotPrefix = _tabController.index == 0
                 ? 'library_books'
                 : 'library_shelves';
@@ -573,13 +575,14 @@ class _LibraryScreenState extends State<LibraryScreen>
                   child: ConfigurableActionCard(
                     slotKey: '${slotPrefix}_slot_1',
                     defaultActionId: 'batch_scan',
-                    allowedActionIds: const [
+                    allowedActionIds: [
                       'batch_scan',
                       'share_library',
                       'manage_shelves',
                       'inventory',
                       'create_shelf',
                       'import_csv',
+                      if (canLend) QuickActionRegistry.lendBookId,
                     ],
                     handlers: handlers,
                   ),
@@ -589,13 +592,14 @@ class _LibraryScreenState extends State<LibraryScreen>
                   child: ConfigurableActionCard(
                     slotKey: '${slotPrefix}_slot_2',
                     defaultActionId: 'create_shelf',
-                    allowedActionIds: const [
+                    allowedActionIds: [
                       'create_shelf',
                       'batch_scan',
                       'manage_shelves',
                       'inventory',
                       'share_library',
                       'import_csv',
+                      if (canLend) QuickActionRegistry.lendBookId,
                     ],
                     handlers: handlers,
                   ),
@@ -605,13 +609,14 @@ class _LibraryScreenState extends State<LibraryScreen>
                   child: ConfigurableActionCard(
                     slotKey: '${slotPrefix}_slot_3',
                     defaultActionId: 'manage_shelves',
-                    allowedActionIds: const [
+                    allowedActionIds: [
                       'manage_shelves',
                       'batch_scan',
                       'share_library',
                       'inventory',
                       'create_shelf',
                       'import_csv',
+                      if (canLend) QuickActionRegistry.lendBookId,
                     ],
                     handlers: handlers,
                   ),

@@ -22,6 +22,9 @@ class QuickActionDef {
 class QuickActionRegistry {
   QuickActionRegistry._();
 
+  /// Scan a book, then lend it.
+  static const lendBookId = 'lend_book';
+
   static const all = <QuickActionDef>[
     // Library
     QuickActionDef(
@@ -58,6 +61,15 @@ class QuickActionRegistry {
       keywords: ['batch', 'scan', 'lot', 'multiple'],
       icon: Icons.document_scanner_outlined,
       color: Colors.deepOrange,
+    ),
+
+    // Loans (shown only while the lending module is on)
+    QuickActionDef(
+      id: lendBookId,
+      labelKey: 'quick_lend_book',
+      keywords: ['lend', 'loan', 'scan', 'prêt', 'pret', 'prêter', 'preter'],
+      icon: Icons.handshake_outlined,
+      color: Colors.brown,
     ),
 
     // Shelves

@@ -13287,3 +13287,39 @@ msgstr "Cet appareil est encore connecté à un compte. Déconnectez-le depuis l
 #. Restore aborted because the device could not be signed out of its account
 msgid "restore_sign_out_failed"
 msgstr "La déconnexion du compte a échoué, rien n'a donc été restauré. Réessayez."
+
+#. Action: scan a book, then lend it
+msgid "quick_lend_book"
+msgstr "Prêter un livre"
+
+#. Title of the dialog listing the available copies of a book
+msgid "which_copy_to_lend"
+msgstr "Lequel prêtez-vous ?"
+
+#. Name field of the loan dialog when nobody is known yet
+msgid "loan_person_name"
+msgstr "Nom de la personne"
+
+#. Name field of the loan dialog, under the list of known borrowers
+msgid "loan_or_type_name"
+msgstr "Ou tapez un nom"
+
+#. Shown under the name field when a contact already has the typed name; the contact is listed right below
+msgid "loan_person_known"
+msgstr "Cette personne est déjà dans vos contacts. Choisissez-la ci-dessous."
+
+#. Title when the book scanned to be lent is not in the library
+msgid "scan_lend_missing_title"
+msgstr "Ce livre n'est pas dans votre bibliothèque"
+
+#. Message under scan_lend_missing_title
+msgid "scan_lend_missing_message"
+msgstr "Ajoutez-le, puis choisissez à qui le prêter."
+
+#. Why a scanned book cannot be lent: it is recorded, but not as owned (wishlist, borrowed)
+msgid "scan_lend_not_owned"
+msgstr "Ce livre est dans votre bibliothèque, mais pas parmi ceux que vous possédez."
+
+#. Button: opens the page of the scanned book
+msgid "open_book_page"
+msgstr "Voir la fiche"

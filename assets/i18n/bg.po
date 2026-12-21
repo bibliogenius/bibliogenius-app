@@ -13293,3 +13293,39 @@ msgstr "Това устройство все още е свързано с ак�
 #. Restore aborted because the device could not be signed out of its account
 msgid "restore_sign_out_failed"
 msgstr "Устройството не можа да излезе от акаунта, затова нищо не беше възстановено. Опитайте отново."
+
+#. Action: scan a book, then lend it
+msgid "quick_lend_book"
+msgstr "Даване на книга назаем"
+
+#. Title of the dialog listing the available copies of a book
+msgid "which_copy_to_lend"
+msgstr "Кое копие давате назаем?"
+
+#. Name field of the loan dialog when nobody is known yet
+msgid "loan_person_name"
+msgstr "Име на човека"
+
+#. Name field of the loan dialog, under the list of known borrowers
+msgid "loan_or_type_name"
+msgstr "Или въведете име"
+
+#. Shown under the name field when a contact already has the typed name; the contact is listed right below
+msgid "loan_person_known"
+msgstr "Този човек вече е в контактите ви. Изберете го по-долу."
+
+#. Title when the book scanned to be lent is not in the library
+msgid "scan_lend_missing_title"
+msgstr "Тази книга не е в библиотеката ви"
+
+#. Message under scan_lend_missing_title
+msgid "scan_lend_missing_message"
+msgstr "Добавете я, след което изберете на кого да я дадете назаем."
+
+#. Why a scanned book cannot be lent: it is recorded, but not as owned (wishlist, borrowed)
+msgid "scan_lend_not_owned"
+msgstr "Тази книга е в библиотеката ви, но не е сред книгите, които притежавате."
+
+#. Button: opens the page of the scanned book
+msgid "open_book_page"
+msgstr "Към страницата на книгата"

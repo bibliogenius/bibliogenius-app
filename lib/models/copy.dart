@@ -29,6 +29,9 @@ class Copy {
     this.borrowSource,
   });
 
+  /// On the shelf: the core refuses to lend a copy in any other status.
+  bool get isAvailable => status == 'available';
+
   factory Copy.fromJson(Map<String, dynamic> json) {
     return Copy(
       id: json['id']?.toString(),

@@ -13299,3 +13299,39 @@ msgstr "このデバイスはまだアカウントにログインしています
 #. Restore aborted because the device could not be signed out of its account
 msgid "restore_sign_out_failed"
 msgstr "このデバイスをアカウントからサインアウトできなかったため、何も復元されていません。もう一度お試しください。"
+
+#. Action: scan a book, then lend it
+msgid "quick_lend_book"
+msgstr "本を貸す"
+
+#. Title of the dialog listing the available copies of a book
+msgid "which_copy_to_lend"
+msgstr "どの冊を貸しますか？"
+
+#. Name field of the loan dialog when nobody is known yet
+msgid "loan_person_name"
+msgstr "相手の名前"
+
+#. Name field of the loan dialog, under the list of known borrowers
+msgid "loan_or_type_name"
+msgstr "または名前を入力"
+
+#. Shown under the name field when a contact already has the typed name; the contact is listed right below
+msgid "loan_person_known"
+msgstr "この人はすでに連絡先に登録されています。下から選んでください。"
+
+#. Title when the book scanned to be lent is not in the library
+msgid "scan_lend_missing_title"
+msgstr "この本はライブラリにありません"
+
+#. Message under scan_lend_missing_title
+msgid "scan_lend_missing_message"
+msgstr "追加してから、貸す相手を選んでください。"
+
+#. Why a scanned book cannot be lent: it is recorded, but not as owned (wishlist, borrowed)
+msgid "scan_lend_not_owned"
+msgstr "この本はライブラリにありますが、所有している本には含まれていません。"
+
+#. Button: opens the page of the scanned book
+msgid "open_book_page"
+msgstr "本のページを開く"

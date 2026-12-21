@@ -107,7 +107,10 @@ class MilestoneCelebration {
     if (before == null) return;
 
     // Capture everything that needs a live context up-front (before any await).
-    final overlay = Overlay.of(context, rootOverlay: true);
+    // Asked through the navigator, so that a flow holding only the root
+    // navigator's own context, which sits above the overlay, can celebrate.
+    final overlay = Navigator.of(context, rootNavigator: true).overlay;
+    if (overlay == null) return;
     final trackNames = <GamificationTrack, String>{
       for (final track in GamificationTrack.values)
         track: TranslationService.translate(context, _meta(track).nameKey),

@@ -24,6 +24,7 @@ import '../src/rust/api/frb.dart'
 import '../utils/cover_url_resolver.dart';
 import '../utils/hub_borrow_request_display.dart';
 import '../utils/requests_tabs.dart';
+import '../utils/scan_to_lend.dart';
 import '../widgets/premium_empty_state.dart';
 import '../widgets/online_services_consent_dialog.dart';
 
@@ -595,8 +596,8 @@ class _LoansScreenState extends State<LoansScreen>
           'empty_no_loans_hint',
         ),
         icon: Icons.arrow_upward,
-        buttonLabel: TranslationService.translate(context, 'go_to_library'),
-        onAction: () => context.go('/books'),
+        buttonLabel: TranslationService.translate(context, 'quick_lend_book'),
+        onAction: _scanToLend,
       );
     }
 
@@ -662,20 +663,40 @@ class _LoansScreenState extends State<LoansScreen>
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton.icon(
-                  onPressed: _cleanReturnedLoans,
-                  icon: const Icon(Icons.cleaning_services, size: 18),
-                  label: Text(
-                    TranslationService.translate(
-                      context,
-                      'clean_returned_loans',
+            // Not a Row: the two labels do not fit side by side on a phone
+            // in every language, nor with enlarged text.
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                children: [
+                  FilledButton.tonalIcon(
+                    key: const Key('scanToLendButton'),
+                    onPressed: _scanToLend,
+                    style: FilledButton.styleFrom(
+                      // Desktop density would shrink it under 44.
+                      visualDensity: VisualDensity.standard,
+                      minimumSize: const Size(44, 44),
+                    ),
+                    icon: const Icon(Icons.handshake_outlined, size: 18),
+                    label: Text(
+                      TranslationService.translate(context, 'quick_lend_book'),
                     ),
                   ),
-                ),
-              ],
+                  TextButton.icon(
+                    onPressed: _cleanReturnedLoans,
+                    icon: const Icon(Icons.cleaning_services, size: 18),
+                    label: Text(
+                      TranslationService.translate(
+                        context,
+                        'clean_returned_loans',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -696,6 +717,10 @@ class _LoansScreenState extends State<LoansScreen>
         ],
       ),
     );
+  }
+
+  Future<void> _scanToLend() async {
+    if (await scanToLend(context) && mounted) _fetchAllData();
   }
 
   Future<void> _cleanReturnedLoans() async {

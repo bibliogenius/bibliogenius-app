@@ -169,15 +169,20 @@ class MockContactRepository implements ContactRepository {
   Future<Contact> getContact(String uuid) async =>
       mockContact ?? (throw Exception('Contact not found'));
 
+  /// The payload of every `createContact` call, in order.
+  final List<Map<String, dynamic>> createdContacts = [];
+
   @override
-  Future<Contact> createContact(Map<String, dynamic> contactData) async =>
-      mockContact ??
-      Contact(
-        id: '1',
-        type: contactData['type'] ?? 'borrower',
-        name: contactData['name'] ?? 'Test',
-        libraryOwnerId: 1,
-      );
+  Future<Contact> createContact(Map<String, dynamic> contactData) async {
+    createdContacts.add(contactData);
+    return mockContact ??
+        Contact(
+          id: '1',
+          type: contactData['type'] ?? 'borrower',
+          name: contactData['name'] ?? 'Test',
+          libraryOwnerId: 1,
+        );
+  }
 
   @override
   Future<Contact> updateContact(
@@ -361,18 +366,24 @@ class MockLoanRepository implements LoanRepository {
   Future<List<Loan>> getLoans({String? status, int? contactId}) async =>
       mockLoans;
 
+  /// The payload of every `createLoan` call, in order.
+  final List<Map<String, dynamic>> createdLoans = [];
+
   @override
-  Future<Loan> createLoan(Map<String, dynamic> loanData) async => Loan(
-    id: '1',
-    copyId: loanData['copy_id'].toString(),
-    contactId: loanData['contact_id'].toString(),
-    libraryId: loanData['library_id'] as int? ?? 1,
-    loanDate: loanData['loan_date'] as String,
-    dueDate: loanData['due_date'] as String,
-    status: 'active',
-    contactName: '',
-    bookTitle: '',
-  );
+  Future<Loan> createLoan(Map<String, dynamic> loanData) async {
+    createdLoans.add(loanData);
+    return Loan(
+      id: '1',
+      copyId: loanData['copy_id'].toString(),
+      contactId: loanData['contact_id'].toString(),
+      libraryId: loanData['library_id'] as int? ?? 1,
+      loanDate: loanData['loan_date'] as String,
+      dueDate: loanData['due_date'] as String,
+      status: 'active',
+      contactName: '',
+      bookTitle: '',
+    );
+  }
 
   @override
   Future<void> returnLoan(String uuid) async {}
