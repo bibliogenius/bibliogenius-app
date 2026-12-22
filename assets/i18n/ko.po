@@ -3,7 +3,7 @@
 #
 # Forgejo webhook <noreply-webhook-forgejo@weblate.org>, 2026.
 msgid ""
-msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 18:28+0000\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Language: ko\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-22 10:00+0000\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Collector Bronze
 msgid "achievement_collector_bronze"
@@ -835,6 +835,7 @@ msgid "btn_enter_manually"
 msgstr "직접 입력"
 
 #. Mark Returned
+#, fuzzy
 msgid "btn_mark_returned"
 msgstr "반납 처리"
 
@@ -1015,6 +1016,7 @@ msgid "confirm_return_borrowed"
 msgstr "이 책을 대여자에게 반납한 것으로 표시하시겠습니까?"
 
 #. Return book
+#, fuzzy
 msgid "confirm_return_title"
 msgstr "책 반납"
 
@@ -4381,6 +4383,7 @@ msgid "retry"
 msgstr "다시 시도"
 
 #. Return this book
+#, fuzzy
 msgid "return_book_btn"
 msgstr "반납하기"
 
@@ -4848,6 +4851,7 @@ msgid "snack_error_updating"
 msgstr "상태를 업데이트하는 중 오류가 발생했습니다"
 
 #. Book marked as returned
+#, fuzzy
 msgid "snack_loan_returned"
 msgstr "책이 반납됨으로 표시되었습니다"
 
@@ -6342,6 +6346,7 @@ msgid "delete_disabled_borrowed_tooltip"
 msgstr "삭제하기 전에 빌린 도서를 반납하세요."
 
 #. Mark the loaned copy as returned before deleting.
+#, fuzzy
 msgid "delete_disabled_lent_tooltip"
 msgstr "삭제하기 전에 대여한 도서를 반납 처리하세요."
 
