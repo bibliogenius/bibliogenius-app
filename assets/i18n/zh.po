@@ -3,7 +3,7 @@
 #
 # Forgejo webhook <noreply-webhook-forgejo@weblate.org>, 2026.
 msgid ""
-msgstr "Language: zh\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 18:28+0000\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Language: zh\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-22 10:00+0000\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Collector Bronze
 msgid "achievement_collector_bronze"
@@ -835,6 +835,7 @@ msgid "btn_enter_manually"
 msgstr "手动输入"
 
 #. Mark Returned
+#, fuzzy
 msgid "btn_mark_returned"
 msgstr "标记为已归还"
 
@@ -1015,6 +1016,7 @@ msgid "confirm_return_borrowed"
 msgstr "将此书标记为已归还给出借人？"
 
 #. Return book
+#, fuzzy
 msgid "confirm_return_title"
 msgstr "归还图书"
 
@@ -4381,6 +4383,7 @@ msgid "retry"
 msgstr "重试"
 
 #. Return this book
+#, fuzzy
 msgid "return_book_btn"
 msgstr "取回"
 
@@ -4848,6 +4851,7 @@ msgid "snack_error_updating"
 msgstr "更新状态时出错"
 
 #. Book marked as returned
+#, fuzzy
 msgid "snack_loan_returned"
 msgstr "图书已标记为归还"
 
@@ -6342,6 +6346,7 @@ msgid "delete_disabled_borrowed_tooltip"
 msgstr "删除前请先归还借入的藏本。"
 
 #. Mark the loaned copy as returned before deleting.
+#, fuzzy
 msgid "delete_disabled_lent_tooltip"
 msgstr "删除前请先将借出的藏本标记为已归还。"
 
