@@ -3,7 +3,7 @@
 #
 # Forgejo webhook <noreply-webhook-forgejo@weblate.org>, 2026.
 msgid ""
-msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-13 18:28+0000\nPlural-Forms: nplurals=1; plural=0;\n"
+msgstr "Language: ja\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPO-Revision-Date: 2026-12-22 10:00+0000\nPlural-Forms: nplurals=1; plural=0;\n"
 
 #. Collector Bronze
 msgid "achievement_collector_bronze"
@@ -835,6 +835,7 @@ msgid "btn_enter_manually"
 msgstr "手動で入力"
 
 #. Mark Returned
+#, fuzzy
 msgid "btn_mark_returned"
 msgstr "返却済みにする"
 
@@ -1015,6 +1016,7 @@ msgid "confirm_return_borrowed"
 msgstr "この本を貸し手に返却済みとしてマークしますか？"
 
 #. Return book
+#, fuzzy
 msgid "confirm_return_title"
 msgstr "本を返却"
 
@@ -4381,6 +4383,7 @@ msgid "retry"
 msgstr "再試行"
 
 #. Return this book
+#, fuzzy
 msgid "return_book_btn"
 msgstr "返却"
 
@@ -4848,6 +4851,7 @@ msgid "snack_error_updating"
 msgstr "ステータスの更新中にエラーが発生しました"
 
 #. Book marked as returned
+#, fuzzy
 msgid "snack_loan_returned"
 msgstr "本を返却済みにしました"
 
@@ -6342,6 +6346,7 @@ msgid "delete_disabled_borrowed_tooltip"
 msgstr "削除する前に借用中の蔵書を返却してください。"
 
 #. Mark the loaned copy as returned before deleting.
+#, fuzzy
 msgid "delete_disabled_lent_tooltip"
 msgstr "削除する前に貸出中の蔵書を返却済みにしてください。"
 
