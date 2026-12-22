@@ -1013,7 +1013,7 @@ msgstr "Enter Manually"
 
 #. Mark Returned
 msgid "btn_mark_returned"
-msgstr "Mark Returned"
+msgstr "Get back"
 
 #. Reject
 msgid "btn_reject"
@@ -1201,7 +1201,7 @@ msgstr "Mark this book as returned to the lender?"
 
 #. Return book
 msgid "confirm_return_title"
-msgstr "Return book"
+msgstr "Give back the book"
 
 #. Confirm Sale
 msgid "confirm_sale"
@@ -1665,7 +1665,7 @@ msgstr "Return the borrowed copy before deleting."
 
 #. Mark the loaned copy as returned before deleting.
 msgid "delete_disabled_lent_tooltip"
-msgstr "Mark the loaned copy as returned before deleting."
+msgstr "Get the lent copy back before deleting."
 
 #. Delete Collection
 msgid "delete_collection"
@@ -5563,7 +5563,7 @@ msgstr "Retry"
 
 #. Return this book
 msgid "return_book_btn"
-msgstr "Return"
+msgstr "Get back"
 
 #. Return Rate
 msgid "return_rate"
@@ -6160,7 +6160,7 @@ msgstr "Error updating status"
 
 #. Book marked as returned
 msgid "snack_loan_returned"
-msgstr "Book marked as returned"
+msgstr "Book returned"
 
 #. Sort by
 msgid "sort_by_label"
@@ -13366,4 +13366,4 @@ msgstr "Who are you returning this book to?"
 
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
-msgstr "Mark Returned"
+msgstr "Give back"

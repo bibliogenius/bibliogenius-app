@@ -922,7 +922,7 @@ msgstr "Manuell eingeben"
 
 #. Mark Returned
 msgid "btn_mark_returned"
-msgstr "Als zurückgegeben markieren"
+msgstr "Zurücknehmen"
 
 #. Reject
 msgid "btn_reject"
@@ -4887,7 +4887,7 @@ msgstr "Wiederholen"
 
 #. Return this book
 msgid "return_book_btn"
-msgstr "Zurückgeben"
+msgstr "Zurücknehmen"
 
 #. Return Rate
 msgid "return_rate"
@@ -5454,7 +5454,7 @@ msgstr "Fehler beim Aktualisieren des Status"
 
 #. Book marked as returned
 msgid "snack_loan_returned"
-msgstr "Buch als zurückgegeben markiert"
+msgstr "Buch zurückgenommen"
 
 #. Sort by
 msgid "sort_by_label"
@@ -8141,7 +8141,7 @@ msgstr "Ueberfaellig"
 
 #. Returned loans
 msgid "filter_returned"
-msgstr "Zurueckgegeben"
+msgstr "Zurückgegeben"
 
 #. Loading snackbar while generating invite link
 msgid "generating_invite_link"
@@ -9437,7 +9437,7 @@ msgstr "Gib das geliehene Exemplar zurück, bevor du es löschst."
 
 #. Mark the loaned copy as returned before deleting.
 msgid "delete_disabled_lent_tooltip"
-msgstr "Markiere das verliehene Exemplar als zurückgegeben, bevor du es löschst."
+msgstr "Nimm das verliehene Exemplar zurück, bevor du es löschst."
 
 #. Description for the peer cover cache size selector.
 msgid "peer_cover_cache_cap_desc"
@@ -13213,4 +13213,4 @@ msgstr "Wem geben Sie dieses Buch zurück?"
 
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
-msgstr "Als zurückgegeben markieren"
+msgstr "Zurückgeben"

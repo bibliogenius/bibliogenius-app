@@ -1020,7 +1020,7 @@ msgstr "Entrar Manualmente"
 
 #. Mark Returned
 msgid "btn_mark_returned"
-msgstr "Marcar Devolvido"
+msgstr "Receber de volta"
 
 #. Reject
 msgid "btn_reject"
@@ -1672,7 +1672,7 @@ msgstr "Devolva a cópia emprestada antes de excluir."
 
 #. Mark the loaned copy as returned before deleting.
 msgid "delete_disabled_lent_tooltip"
-msgstr "Marque a cópia emprestada como devolvida antes de excluir."
+msgstr "Receba de volta a cópia emprestada antes de excluir."
 
 #. Delete Collection
 msgid "delete_collection"
@@ -6406,7 +6406,7 @@ msgstr "Tentar novamente"
 
 #. Return this book
 msgid "return_book_btn"
-msgstr "Devolver"
+msgstr "Receber de volta"
 
 #. Return Rate
 msgid "return_rate"
@@ -7003,7 +7003,7 @@ msgstr "Erro ao atualizar status"
 
 #. Book marked as returned
 msgid "snack_loan_returned"
-msgstr "Livro marcado como devolvido"
+msgstr "Livro recebido de volta"
 
 #. Sort by
 msgid "sort_by_label"
@@ -13355,4 +13355,4 @@ msgstr "Para quem você está devolvendo este livro?"
 
 #. Button on a borrowed book: it went back to its lender
 msgid "btn_give_back"
-msgstr "Marcar Devolvido"
+msgstr "Devolver"
