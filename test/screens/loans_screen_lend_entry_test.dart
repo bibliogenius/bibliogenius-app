@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bibliogenius/data/repositories/contact_repository.dart';
 import 'package:bibliogenius/data/repositories/loan_repository.dart';
+import 'package:bibliogenius/models/loan.dart';
 import 'package:bibliogenius/models/contact.dart';
 import 'package:bibliogenius/providers/book_refresh_notifier.dart';
 import 'package:bibliogenius/providers/hub_directory_provider.dart';
@@ -67,7 +69,6 @@ void main() {
       'en': {
         'quick_lend_book': 'Даване на книга назаем',
         'quick_return_book': 'Получаване на книга обратно',
-        'clean_returned_loans': 'Zurückgegebene Ausleihen bereinigen',
       },
     });
   });
@@ -162,9 +163,39 @@ void main() {
     await expectScannerOpens(tester, button);
   });
 
-  testWidgets('and to scan a return, at 44 px at least', (tester) async {
+  List<Loan> fiveOut() => [
+    for (var i = 0; i < 5; i++) activeLoan('l$i', copyId: 'c$i'),
+  ];
+
+  testWidgets('no return scan with few loans out', (tester) async {
     await theme.setCanBorrowBooks(false);
-    loans.mockLoans = [activeLoan('l1')];
+    loans.mockLoans = [
+      ...fiveOut().take(4),
+      Loan(
+        id: 'old',
+        copyId: 'c9',
+        contactId: 'x',
+        libraryId: 1,
+        loanDate: '2026-01-01',
+        dueDate: '2026-02-01',
+        returnDate: '2026-01-20',
+        status: 'returned',
+        contactName: 'Ana',
+        bookTitle: 'Candide',
+      ),
+    ];
+    // No card shown: only the bar above the list is under test.
+    await pumpScreen(tester, filter: 'overdue');
+    expect(find.byKey(const Key('scanToLendButton')), findsOneWidget);
+    expect(find.byKey(const Key('scanToReturnButton')), findsNothing);
+    await close(tester);
+  });
+
+  testWidgets('and to scan a return from five out, at 44 px at least', (
+    tester,
+  ) async {
+    await theme.setCanBorrowBooks(false);
+    loans.mockLoans = fiveOut();
     await pumpScreen(tester);
     final button = find.byKey(const Key('scanToReturnButton'));
     expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
@@ -172,7 +203,7 @@ void main() {
   });
 
   for (final (platform, icon) in [
-    (TargetPlatform.iOS, Icons.qr_code_scanner),
+    (TargetPlatform.iOS, CupertinoIcons.barcode),
     (TargetPlatform.windows, Icons.keyboard_outlined),
   ]) {
     testWidgets('the icon tells camera from typing on $platform', (
@@ -180,7 +211,7 @@ void main() {
     ) async {
       debugDefaultTargetPlatformOverride = platform;
       await theme.setCanBorrowBooks(false);
-      loans.mockLoans = [activeLoan('l1')];
+      loans.mockLoans = fiveOut();
       await pumpScreen(tester);
       expect(find.byIcon(icon), findsNWidgets(2));
       await close(tester);
@@ -188,12 +219,31 @@ void main() {
     });
   }
 
-  testWidgets('long labels in large text do not overflow a phone', (
+  testWidgets('lending stands out, clearing the history is in a menu', (
     tester,
   ) async {
     await theme.setCanBorrowBooks(false);
     loans.mockLoans = [activeLoan('l1')];
-    await pumpScreen(tester, textScale: 1.5);
+    await pumpScreen(tester);
+    expect(
+      find.byWidgetPredicate(
+        (w) => w is FilledButton && w.key == const Key('scanToLendButton'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('clean_returned_loans'), findsNothing);
+    await tester.tap(find.byKey(const Key('lentTabMenu')));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('clean_returned_loans'), findsOneWidget);
+    await close(tester);
+  });
+
+  testWidgets('long labels in twice larger text do not overflow a phone', (
+    tester,
+  ) async {
+    await theme.setCanBorrowBooks(false);
+    loans.mockLoans = fiveOut();
+    await pumpScreen(tester, textScale: 2);
     expect(find.byKey(const Key('scanToLendButton')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await close(tester);
@@ -256,11 +306,12 @@ void main() {
       ],
     );
 
-    testWidgets('"Mark returned" gives the copy back, once confirmed', (
+    testWidgets('"Give back" gives the copy back, once confirmed', (
       tester,
     ) async {
       await pumpScreen(tester, width: 1000, tab: 'borrowed');
-      await tester.tap(find.text('btn_mark_returned'));
+      expect(find.byKey(const Key('scanToGiveBackButton')), findsNothing);
+      await tester.tap(find.text('btn_give_back'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(api.givenBack, isEmpty);
       await tester.tap(find.text('confirm'));
@@ -271,16 +322,6 @@ void main() {
       expect(api.givenBack, ['c7']);
       expect(find.text('book_returned_success'), findsOneWidget);
       await close(tester);
-    });
-
-    testWidgets('offers to give a book back by scan, at 44 px at least', (
-      tester,
-    ) async {
-      // A narrow phone; the only copy is filtered out, as on the other tab.
-      await pumpScreen(tester, tab: 'borrowed', filter: 'overdue');
-      final button = find.byKey(const Key('scanToGiveBackButton'));
-      expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
-      await expectScannerOpens(tester, button);
     });
   });
 }

@@ -18,16 +18,12 @@ import 'return_loan.dart';
 /// Scans a book the user lent and gets back, then closes its loan.
 ///
 /// A book that is not lent but borrowed is given back instead: with one book
-/// in hand, only one of the two can be meant. Returns true once the return is
+/// in hand, only one of the two can be meant, and borrowed books are too few
+/// to deserve a button of their own. Returns true once the return is
 /// recorded. [context] may go away as soon as this is called: the flow runs
 /// on the root navigator, so a sheet can close itself around the call.
 Future<bool> scanToReturn(BuildContext context) =>
     _scan(context, [_getBack, _giveBack], 'scan_return_not_lent');
-
-/// Scans a book the user borrowed and gives back. The mirror of
-/// [scanToReturn], which it falls back on for a book that is lent.
-Future<bool> scanToGiveBack(BuildContext context) =>
-    _scan(context, [_giveBack, _getBack], 'scan_return_not_borrowed');
 
 /// One way a scanned book can change hands: null when it does not apply to
 /// any of the books, else whether the return was recorded.

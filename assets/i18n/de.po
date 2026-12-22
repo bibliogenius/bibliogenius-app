@@ -13207,14 +13207,10 @@ msgstr "Rückgabe erfassen"
 msgid "scan_return_not_lent"
 msgstr "Dieses Buch ist zurzeit nicht verliehen."
 
-#. Action: scan a borrowed book, then give it back to its lender
-msgid "quick_give_back_book"
-msgstr "Ein Buch zurückgeben"
-
 #. Title of the dialog listing who lent the book, when it was borrowed several times
 msgid "which_lender_returned"
 msgstr "Wem geben Sie dieses Buch zurück?"
 
-#. Why no return can be recorded: the book is in the library and not borrowed
-msgid "scan_return_not_borrowed"
-msgstr "Dieses Buch ist zurzeit nicht ausgeliehen."
+#. Button on a borrowed book: it went back to its lender
+msgid "btn_give_back"
+msgstr "Als zurückgegeben markieren"

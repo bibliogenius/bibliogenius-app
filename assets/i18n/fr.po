@@ -1011,7 +1011,7 @@ msgstr "Saisir manuellement"
 
 #. Mark Returned
 msgid "btn_mark_returned"
-msgstr "Marquer comme retourné"
+msgstr "Récupérer"
 
 #. Reject
 msgid "btn_reject"
@@ -1199,7 +1199,7 @@ msgstr "Marquer ce livre comme rendu au prêteur ?"
 
 #. Return book
 msgid "confirm_return_title"
-msgstr "Retourner le livre"
+msgstr "Rendre le livre"
 
 #. Confirm Sale
 msgid "confirm_sale"
@@ -1663,7 +1663,7 @@ msgstr "Rends l'exemplaire emprunté avant de supprimer."
 
 #. Mark the loaned copy as returned before deleting.
 msgid "delete_disabled_lent_tooltip"
-msgstr "Marque l'exemplaire prêté comme retourné avant de supprimer."
+msgstr "Récupère l'exemplaire prêté avant de supprimer."
 
 #. Delete Collection
 msgid "delete_collection"
@@ -1973,15 +1973,15 @@ msgstr "Nettoyer l'historique"
 
 #. Confirmation dialog for clearing returned loans
 msgid "clean_returned_loans_confirm"
-msgstr "Supprimer %d emprunt(s) retourné(s) ? Cette action est irréversible."
+msgstr "Supprimer %d prêt(s) récupéré(s) ? Cette action est irréversible."
 
 #. Success message after clearing returned loans
 msgid "clean_returned_loans_success"
-msgstr "%d emprunt(s) retourné(s) supprimé(s)"
+msgstr "%d prêt(s) récupéré(s) supprimé(s)"
 
 #. No returned loans to clear
 msgid "clean_returned_loans_empty"
-msgstr "Aucun emprunt retourné à supprimer"
+msgstr "Aucun prêt récupéré à supprimer"
 
 #. Clear closed requests history
 msgid "clean_closed_requests"
@@ -2395,7 +2395,7 @@ msgstr "En retard"
 
 #. Returned loans
 msgid "filter_returned"
-msgstr "Rendus"
+msgstr "Récupérés"
 
 #. All months (date filter placeholder)
 msgid "filter_all_months"
@@ -4032,7 +4032,7 @@ msgstr "Marquer comme lu"
 
 #. Returned
 msgid "mark_returned"
-msgstr "Rendu"
+msgstr "Récupéré"
 
 #. You've reached the maximum streak level!
 msgid "max_streak_reached"
@@ -6158,7 +6158,7 @@ msgstr "Erreur lors de la mise à jour du statut"
 
 #. Book marked as returned
 msgid "snack_loan_returned"
-msgstr "Livre marqué comme rendu"
+msgstr "Livre récupéré"
 
 #. Sort by
 msgid "sort_by_label"
@@ -6589,7 +6589,7 @@ msgstr "REJETÉ"
 
 #. RETURNED
 msgid "status_returned"
-msgstr "RETOURNÉ"
+msgstr "RENDU"
 
 #. No status
 msgid "status_uncategorized"
@@ -9495,7 +9495,7 @@ msgid "notif_connections_help"
 msgstr "T'avertit quand quelqu'un t'envoie une demande de connexion ou accepte la tienne."
 
 msgid "notif_loans_help"
-msgstr "T'avertit des demandes d'emprunt reçues, des livres retournés et des rappels de retour pour tes prêts en cours."
+msgstr "T'avertit des demandes d'emprunt reçues, des livres rendus et des rappels de retour pour tes prêts en cours."
 
 msgid "notif_discoveries_help"
 msgstr "T'informe quand tes contacts ajoutent de nouveaux livres à leur bibliothèque."
@@ -13340,14 +13340,10 @@ msgstr "Enregistrer le retour"
 msgid "scan_return_not_lent"
 msgstr "Ce livre n'est pas prêté en ce moment."
 
-#. Action: scan a borrowed book, then give it back to its lender
-msgid "quick_give_back_book"
-msgstr "Retourner un livre"
-
 #. Title of the dialog listing who lent the book, when it was borrowed several times
 msgid "which_lender_returned"
 msgstr "À qui rendez-vous ce livre ?"
 
-#. Why no return can be recorded: the book is in the library and not borrowed
-msgid "scan_return_not_borrowed"
-msgstr "Ce livre n'est pas emprunté en ce moment."
+#. Button on a borrowed book: it went back to its lender
+msgid "btn_give_back"
+msgstr "Rendre"

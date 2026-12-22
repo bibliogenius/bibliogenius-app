@@ -108,10 +108,6 @@ void main() {
                   child: const Text('start'),
                 ),
                 TextButton(
-                  onPressed: () async => result = await scanToGiveBack(context),
-                  child: const Text('give back'),
-                ),
-                TextButton(
                   onPressed: () => showModalBottomSheet<void>(
                     context: context,
                     isScrollControlled: true,
@@ -164,9 +160,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> scan(WidgetTester tester, {String from = 'start'}) async {
+  Future<void> scan(WidgetTester tester) async {
     await pumpApp(tester);
-    await tap(tester, find.text(from));
+    await tap(tester, find.text('start'));
     await tap(tester, find.text('scan'));
   }
 
@@ -385,7 +381,7 @@ void main() {
     expect(result, isFalse);
   });
 
-  group('giving a borrowed book back', () {
+  group('a borrowed book is given back', () {
     Copy borrowed(String id, String lender) => Copy(
       id: id,
       bookId: 'b1',
@@ -406,7 +402,7 @@ void main() {
     testWidgets('shows book and lender, then tells the lender', (
       tester,
     ) async {
-      await scan(tester, from: 'give back');
+      await scan(tester);
       expect(find.text('Candide'), findsOneWidget);
       expect(find.textContaining('borrowed_from: Bob'), findsOneWidget);
       expect(api.givenBack, isEmpty);
@@ -423,7 +419,7 @@ void main() {
       books.mockBooks = [
         Book(id: 'b1', title: 'Candide', isbn: _isbn, owned: false),
       ];
-      await scan(tester, from: 'give back');
+      await scan(tester);
       await tap(tester, find.text('record_return'));
       expect(find.text('return_kept_title'), findsOneWidget);
       await tap(tester, find.text('return_keep_action'));
@@ -433,7 +429,7 @@ void main() {
 
     testWidgets('says when the lender could not be told', (tester) async {
       api.returnOutcome = ReturnOutcome.lenderNotNotified;
-      await scan(tester, from: 'give back');
+      await scan(tester);
       await tap(tester, find.text('record_return'));
 
       expect(find.text('book_returned_lender_not_notified'), findsOneWidget);
@@ -441,7 +437,7 @@ void main() {
 
     testWidgets('a failure is not announced as a return', (tester) async {
       api.giveBackFails = true;
-      await scan(tester, from: 'give back');
+      await scan(tester);
       await tap(tester, find.text('record_return'));
 
       expect(find.text('error_giving_back_book'), findsOneWidget);
@@ -450,7 +446,7 @@ void main() {
 
     testWidgets('asks to whom when two people lent it', (tester) async {
       loans.mockBorrowedCopies = [borrowed('c1', 'Bob'), borrowed('c2', 'Eve')];
-      await scan(tester, from: 'give back');
+      await scan(tester);
       expect(find.text('which_lender_returned'), findsOneWidget);
       await tap(tester, find.text('Eve'));
       await tap(tester, find.text('record_return'));
@@ -458,36 +454,15 @@ void main() {
       expect(api.givenBack, ['c2']);
     });
 
-    testWidgets('not borrowed: says so', (tester) async {
-      loans.mockBorrowedCopies = [];
-      await scan(tester, from: 'give back');
-
-      expect(find.text('scan_return_not_borrowed'), findsOneWidget);
-    });
-
-    testWidgets('each action handles the book of the other', (tester) async {
-      await scan(tester);
-      await tap(tester, find.text('record_return'));
-      expect(api.givenBack, ['c1']);
-
-      loans
-        ..mockBorrowedCopies = []
-        ..mockLoans = [activeLoan('l1')];
-      await tap(tester, find.text('give back'));
-      await tap(tester, find.text('scan'));
-      await tap(tester, find.text('record_return'));
-      expect(loans.returned, ['l1']);
-    });
-
-    testWidgets('a copy both lent and borrowed: each action does its own', (
+    testWidgets('a book both lent and borrowed: the loan comes first', (
       tester,
     ) async {
       loans.mockLoans = [activeLoan('l1')];
-      await scan(tester, from: 'give back');
+      await scan(tester);
       await tap(tester, find.text('record_return'));
 
-      expect(api.givenBack, ['c1']);
-      expect(loans.returned, isEmpty);
+      expect(loans.returned, ['l1']);
+      expect(api.givenBack, isEmpty);
     });
   });
 

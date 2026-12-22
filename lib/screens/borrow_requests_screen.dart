@@ -664,18 +664,14 @@ class _LoansScreenState extends State<LoansScreen>
             onSelected: (v) => setState(() => _lentMonthFilter = v),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            // Not a Row: the labels do not fit side by side on a phone
-            // in every language, nor with enlarged text.
-            child: SizedBox(
-              width: double.infinity,
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  Wrap(
+            padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  // A Wrap: the labels do not fit side by side on a phone in
+                  // every language, nor with enlarged text.
+                  child: Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
@@ -683,26 +679,40 @@ class _LoansScreenState extends State<LoansScreen>
                         key: const Key('scanToLendButton'),
                         labelKey: 'quick_lend_book',
                         onPressed: _scanToLend,
+                        primary: true,
                       ),
-                      _scanButton(
-                        key: const Key('scanToReturnButton'),
-                        labelKey: 'quick_return_book',
-                        onPressed: _scanToReturn,
-                      ),
+                      if (_outstandingLoans >= _scanToReturnFrom)
+                        _scanButton(
+                          key: const Key('scanToReturnButton'),
+                          labelKey: 'quick_return_book',
+                          onPressed: _scanToReturn,
+                        ),
                     ],
                   ),
-                  TextButton.icon(
-                    onPressed: _cleanReturnedLoans,
-                    icon: const Icon(Icons.cleaning_services, size: 18),
-                    label: Text(
-                      TranslationService.translate(
-                        context,
-                        'clean_returned_loans',
+                ),
+                // Rare and destructive: kept away from the daily actions.
+                PopupMenuButton<VoidCallback>(
+                  key: const Key('lentTabMenu'),
+                  tooltip: TranslationService.translate(context, 'more_actions'),
+                  icon: const Icon(Icons.more_vert),
+                  onSelected: (action) => action(),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: _cleanReturnedLoans,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.cleaning_services),
+                        title: Text(
+                          TranslationService.translate(
+                            context,
+                            'clean_returned_loans',
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -725,21 +735,43 @@ class _LoansScreenState extends State<LoansScreen>
     );
   }
 
+  /// Loans out from which a return is quicker to scan than to find in the
+  /// list. Below it, the button of the loan's card is enough, and the Actions
+  /// sheet still offers the scan.
+  static const _scanToReturnFrom = 5;
+
+  int get _outstandingLoans => _activeLoans.where((l) => !l.isReturned).length;
+
+  /// [primary] marks the one action the tab is mostly about.
   Widget _scanButton({
     required Key key,
     required String labelKey,
     required VoidCallback onPressed,
-  }) => FilledButton.tonalIcon(
-    key: key,
-    onPressed: onPressed,
-    style: FilledButton.styleFrom(
+    bool primary = false,
+  }) {
+    final style = FilledButton.styleFrom(
       // Desktop density would shrink it under 44.
       visualDensity: VisualDensity.standard,
       minimumSize: const Size(44, 44),
-    ),
-    icon: Icon(scanEntryIcon, size: 18),
-    label: Text(TranslationService.translate(context, labelKey)),
-  );
+    );
+    final icon = Icon(scanEntryIcon, size: 18);
+    final label = Text(TranslationService.translate(context, labelKey));
+    return primary
+        ? FilledButton.icon(
+            key: key,
+            onPressed: onPressed,
+            style: style,
+            icon: icon,
+            label: label,
+          )
+        : FilledButton.tonalIcon(
+            key: key,
+            onPressed: onPressed,
+            style: style,
+            icon: icon,
+            label: label,
+          );
+  }
 
   Future<void> _scanToLend() async {
     if (await scanToLend(context) && mounted) _fetchAllData();
@@ -747,10 +779,6 @@ class _LoansScreenState extends State<LoansScreen>
 
   Future<void> _scanToReturn() async {
     if (await scanToReturn(context) && mounted) _fetchAllData();
-  }
-
-  Future<void> _scanToGiveBack() async {
-    if (await scanToGiveBack(context) && mounted) _fetchAllData();
   }
 
   Future<void> _cleanReturnedLoans() async {
@@ -1140,7 +1168,7 @@ class _LoansScreenState extends State<LoansScreen>
     final sorted = months.toList()..sort((a, b) => b.compareTo(a));
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
       child: Row(
         children: [
           Icon(Icons.calendar_month, size: 18, color: Colors.grey[600]),
@@ -1149,7 +1177,7 @@ class _LoansScreenState extends State<LoansScreen>
             child: DropdownButton<String?>(
               value: current,
               isExpanded: true,
-              isDense: true,
+              // Not dense: a roomier line, and a 48 px tap target.
               underline: const SizedBox.shrink(),
               hint: Text(
                 TranslationService.translate(context, 'filter_all_months'),
@@ -1195,7 +1223,7 @@ class _LoansScreenState extends State<LoansScreen>
     required ValueChanged<String> onChanged,
   }) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: TextField(
         controller: controller,
         onChanged: onChanged,
@@ -1288,17 +1316,6 @@ class _LoansScreenState extends State<LoansScreen>
                 .toList(),
             current: _borrowedMonthFilter,
             onSelected: (v) => setState(() => _borrowedMonthFilter = v),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _scanButton(
-                key: const Key('scanToGiveBackButton'),
-                labelKey: 'quick_give_back_book',
-                onPressed: _scanToGiveBack,
-              ),
-            ),
           ),
           Expanded(
             child: filtered.isEmpty
@@ -1491,7 +1508,7 @@ class _LoansScreenState extends State<LoansScreen>
                       label: Text(
                         TranslationService.translate(
                           context,
-                          'btn_mark_returned',
+                          'btn_give_back',
                         ),
                         style: const TextStyle(fontSize: 11),
                       ),

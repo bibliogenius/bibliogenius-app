@@ -13352,14 +13352,10 @@ msgstr "返却を記録"
 msgid "scan_return_not_lent"
 msgstr "この本は現在貸し出されていません。"
 
-#. Action: scan a borrowed book, then give it back to its lender
-msgid "quick_give_back_book"
-msgstr "本を返却する"
-
 #. Title of the dialog listing who lent the book, when it was borrowed several times
 msgid "which_lender_returned"
 msgstr "この本を誰に返しますか？"
 
-#. Why no return can be recorded: the book is in the library and not borrowed
-msgid "scan_return_not_borrowed"
-msgstr "この本は現在借りていません。"
+#. Button on a borrowed book: it went back to its lender
+msgid "btn_give_back"
+msgstr "返却済みにする"

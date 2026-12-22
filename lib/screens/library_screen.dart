@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../services/quick_action_registry.dart';
+import '../utils/camera_scan_support.dart';
 import '../services/translation_service.dart';
 import '../models/tag.dart';
 import '../providers/book_refresh_notifier.dart';
@@ -501,7 +502,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                     // The icon's label names the button: a FAB has no text
                     // and, without it, is announced as a bare "button".
                     child: Icon(
-                      Icons.qr_code_scanner,
+                      scanEntryIcon,
                       size: 22,
                       semanticLabel: TranslationService.translate(
                         context,

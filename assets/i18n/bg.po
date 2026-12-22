@@ -13346,14 +13346,10 @@ msgstr "Записване на връщането"
 msgid "scan_return_not_lent"
 msgstr "Тази книга в момента не е дадена назаем."
 
-#. Action: scan a borrowed book, then give it back to its lender
-msgid "quick_give_back_book"
-msgstr "Връщане на книга"
-
 #. Title of the dialog listing who lent the book, when it was borrowed several times
 msgid "which_lender_returned"
 msgstr "На кого връщате тази книга?"
 
-#. Why no return can be recorded: the book is in the library and not borrowed
-msgid "scan_return_not_borrowed"
-msgstr "Тази книга в момента не е взета назаем."
+#. Button on a borrowed book: it went back to its lender
+msgid "btn_give_back"
+msgstr "Маркиране като върнато"

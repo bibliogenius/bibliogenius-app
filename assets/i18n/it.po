@@ -13339,14 +13339,10 @@ msgstr "Registra la restituzione"
 msgid "scan_return_not_lent"
 msgstr "Questo libro non è in prestito al momento."
 
-#. Action: scan a borrowed book, then give it back to its lender
-msgid "quick_give_back_book"
-msgstr "Restituisci un libro"
-
 #. Title of the dialog listing who lent the book, when it was borrowed several times
 msgid "which_lender_returned"
 msgstr "A chi restituisci questo libro?"
 
-#. Why no return can be recorded: the book is in the library and not borrowed
-msgid "scan_return_not_borrowed"
-msgstr "Questo libro non è preso in prestito al momento."
+#. Button on a borrowed book: it went back to its lender
+msgid "btn_give_back"
+msgstr "Segna come Restituito"

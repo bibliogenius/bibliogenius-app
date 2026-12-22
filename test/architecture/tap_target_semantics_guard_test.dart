@@ -44,6 +44,7 @@ import 'dart:io';
 import 'dart:ui' show CheckedState, SemanticsAction, SemanticsRole, Tristate;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart' show CupertinoIcons;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -3615,7 +3616,7 @@ void main() {
       testWidgets('scanning does the same', (tester) async {
         final harness = await _render(tester, twinPage(), books: withTwin);
 
-        await _tap(tester, find.byIcon(Icons.qr_code_scanner));
+        await _tap(tester, find.byIcon(CupertinoIcons.barcode));
 
         final extra = harness.scanExtra! as Map<String, dynamic>;
         expect(extra['shelfId'], 'novels');

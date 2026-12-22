@@ -13207,14 +13207,10 @@ msgstr "Registrar la devolución"
 msgid "scan_return_not_lent"
 msgstr "Este libro no está prestado en este momento."
 
-#. Action: scan a borrowed book, then give it back to its lender
-msgid "quick_give_back_book"
-msgstr "Devolver un libro"
-
 #. Title of the dialog listing who lent the book, when it was borrowed several times
 msgid "which_lender_returned"
 msgstr "¿A quién le devuelves este libro?"
 
-#. Why no return can be recorded: the book is in the library and not borrowed
-msgid "scan_return_not_borrowed"
-msgstr "Este libro no es un préstamo que hayas recibido."
+#. Button on a borrowed book: it went back to its lender
+msgid "btn_give_back"
+msgstr "Marcar como devuelto"
