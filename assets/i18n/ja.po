@@ -13368,9 +13368,9 @@ msgstr "このネットワーク上で、ハブを使わずに"
 msgid "account_lan_subtitle"
 msgstr "同じWi-Fi上のほかの端末と直接同期します。データはネットワークの外に出ませんが、両方の端末を同時に開いておく必要があります。"
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
-msgstr "このネットワーク上に、アカウントのほかの端末は見つかりません。その端末で同じWi-FiでBiblioGeniusを開き、更新してください。"
+msgstr "このネットワーク上に、アカウントのほかの端末は見つかりません。その端末で同じWi-FiでBiblioGeniusを開き、両方の端末で「Wi-Fiでの自動検出」がオンになっていることを確認してから、更新してください。"
 
 #. Account screen: button that syncs with one device seen on the network. {name} is the device name
 msgid "account_lan_sync_with"

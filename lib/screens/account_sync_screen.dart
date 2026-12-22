@@ -653,6 +653,17 @@ class _LanSection extends StatelessWidget {
   final void Function(AccountLanDevice) onSync;
   const _LanSection({required this.provider, required this.onSync});
 
+  /// Look again: the list is read when the screen opens, and a mouse cannot
+  /// pull to refresh, so the section offers its own button.
+  Widget _refreshButton(String Function(String) t) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: TextButton.icon(
+      icon: const Icon(Icons.refresh),
+      onPressed: provider.lanRefreshing ? null : provider.refreshLanDevices,
+      label: Text(t('action_refresh')),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     String t(String k) => TranslationService.translate(context, k);
@@ -678,6 +689,7 @@ class _LanSection extends StatelessWidget {
               onSync: () => onSync(d),
             ),
           ),
+        _refreshButton(t),
       ],
     );
   }

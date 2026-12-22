@@ -13223,9 +13223,9 @@ msgstr "En esta red, sin el hub"
 msgid "account_lan_subtitle"
 msgstr "Sincroniza directamente con tus otros dispositivos en la misma Wi-Fi. Nada sale de tu red, pero los dos dispositivos deben estar abiertos a la vez."
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
-msgstr "Ningún otro dispositivo de tu cuenta es visible en esta red. Abre BiblioGenius en él, en la misma Wi-Fi, y actualiza."
+msgstr "Ningún otro dispositivo de tu cuenta es visible en esta red. Abre BiblioGenius en él, en la misma Wi-Fi, comprueba que «Descubrimiento automatico en Wi-Fi» está activado en los dos dispositivos y actualiza."
 
 #. Account screen: button that syncs with one device seen on the network. {name} is the device name
 msgid "account_lan_sync_with"

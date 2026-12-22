@@ -13368,9 +13368,9 @@ msgstr "在此网络上,不经过中心服务器"
 msgid "account_lan_subtitle"
 msgstr "与同一 Wi-Fi 上的其他设备直接同步。数据不会离开你的网络,但两台设备必须同时打开。"
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
-msgstr "此网络上看不到账户的其他设备。请在该设备上通过同一 Wi-Fi 打开 BiblioGenius,然后刷新。"
+msgstr "此网络上看不到账户的其他设备。请在该设备上通过同一 Wi-Fi 打开 BiblioGenius,确认两台设备都已开启「在 Wi-Fi 上自动发现」,然后刷新。"
 
 #. Account screen: button that syncs with one device seen on the network. {name} is the device name
 msgid "account_lan_sync_with"

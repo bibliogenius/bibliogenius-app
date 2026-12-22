@@ -13368,9 +13368,9 @@ msgstr "이 네트워크에서, 허브 없이"
 msgid "account_lan_subtitle"
 msgstr "같은 Wi-Fi에 있는 다른 기기와 직접 동기화합니다. 데이터는 네트워크 밖으로 나가지 않지만, 두 기기를 동시에 열어 두어야 합니다."
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
-msgstr "이 네트워크에서 계정의 다른 기기가 보이지 않습니다. 그 기기에서 같은 Wi-Fi로 BiblioGenius를 열고 새로고침하세요."
+msgstr "이 네트워크에서 계정의 다른 기기가 보이지 않습니다. 그 기기에서 같은 Wi-Fi로 BiblioGenius를 열고, 두 기기 모두 'Wi-Fi에서 자동 검색'이 켜져 있는지 확인한 뒤 새로고침하세요."
 
 #. Account screen: button that syncs with one device seen on the network. {name} is the device name
 msgid "account_lan_sync_with"

@@ -50,8 +50,16 @@ class _FakeFfi extends FfiService {
   @override
   Future<bool> accountSyncCapable() async => capable;
 
+  /// When set, a look at the network waits for it: the screen is seen mid-look.
+  Completer<void>? hold;
+  int looks = 0;
+
   @override
-  Future<String> accountLanDevices() async => jsonEncode({'devices': seen});
+  Future<String> accountLanDevices() async {
+    looks++;
+    await hold?.future;
+    return jsonEncode({'devices': seen});
+  }
 
   @override
   Future<String> accountLanSyncBoth(String peerDeviceId) async {
@@ -119,6 +127,7 @@ void main() {
         'account_lan_last_exchange': 'Last exchange: {time}',
         'account_lan_synced_all': 'Both devices are up to date.',
         'account_lan_pulled_from': 'Updated from {name}.',
+        'action_refresh': 'Refresh',
         'account_sync_add_device': 'Add a device',
         'household_title': 'Readers',
       },
@@ -149,6 +158,59 @@ void main() {
     expect(find.text('Nothing leaves your network.'), findsOneWidget);
     expect(find.text('No other device is visible.'), findsOneWidget);
     expect(find.textContaining('Sync with'), findsNothing);
+  });
+
+  testWidgets('the refresh button looks again and shows a device that appeared', (
+    tester,
+  ) async {
+    final ffi = _FakeFfi();
+    await _pumpScreen(tester, ffi);
+    expect(find.text('No other device is visible.'), findsOneWidget);
+
+    // The other device opens the app while this screen stays open: a mouse
+    // cannot pull to refresh, so the section offers its own button.
+    ffi.seen = [
+      {'device_id': 'dev-2', 'name': 'Kitchen iPad'},
+    ];
+    final refresh = find.text('Refresh');
+    expect(refresh, findsOneWidget);
+    await tester.ensureVisible(refresh);
+    await tester.tap(refresh);
+    await tester.pumpAndSettle();
+
+    expect(find.text('No other device is visible.'), findsNothing);
+    expect(find.text('Sync with Kitchen iPad'), findsOneWidget);
+  });
+
+  testWidgets('the refresh button is off while a look is under way', (
+    tester,
+  ) async {
+    final ffi = _FakeFfi();
+    await _pumpScreen(tester, ffi);
+    final before = ffi.looks;
+
+    // The engine waits for the account session while a hub cycle holds it:
+    // a second tap must not queue a second look behind the first.
+    ffi.hold = Completer<void>();
+    final refresh = find.text('Refresh');
+    await tester.ensureVisible(refresh);
+    await tester.tap(refresh);
+    await tester.pump();
+    await tester.tap(refresh);
+    await tester.pump();
+
+    expect(ffi.looks, before + 1);
+    TextButton button() => tester.widget<TextButton>(
+      find.ancestor(
+        of: refresh,
+        matching: find.byWidgetPredicate((w) => w is TextButton),
+      ),
+    );
+    expect(button().onPressed, isNull);
+
+    ffi.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(button().onPressed, isNotNull);
   });
 
   testWidgets('a device in sight is synced by its id, and the screen says how it went', (

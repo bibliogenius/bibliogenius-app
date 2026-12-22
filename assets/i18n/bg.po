@@ -13362,9 +13362,9 @@ msgstr "В тази мрежа, без хъба"
 msgid "account_lan_subtitle"
 msgstr "Синхронизирайте директно с другите си устройства в същата Wi-Fi мрежа. Нищо не напуска мрежата ви, но двете устройства трябва да са отворени едновременно."
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
-msgstr "Никое друго устройство от акаунта ви не се вижда в тази мрежа. Отворете BiblioGenius на него, в същата Wi-Fi мрежа, и обновете."
+msgstr "Никое друго устройство от акаунта ви не се вижда в тази мрежа. Отворете BiblioGenius на него, в същата Wi-Fi мрежа, проверете дали „Автоматично откриване в Wi-Fi“ е включено и на двете устройства, и обновете."
 
 #. Account screen: button that syncs with one device seen on the network. {name} is the device name
 msgid "account_lan_sync_with"

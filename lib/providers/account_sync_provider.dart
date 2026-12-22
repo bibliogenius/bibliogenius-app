@@ -191,6 +191,7 @@ class AccountSyncProvider extends ChangeNotifier {
   AccountStatus _status = const AccountStatus.signedOut();
   List<AccountDevice> _devices = const [];
   List<AccountLanDevice> _lanDevices = const [];
+  bool _lanRefreshing = false;
   final Map<String, DateTime> _lastLanExchange = {};
   final StreamController<AccountLanPullNotice> _lanPullNotices =
       StreamController<AccountLanPullNotice>.broadcast();
@@ -206,6 +207,10 @@ class AccountSyncProvider extends ChangeNotifier {
 
   /// Devices of the account seen on the local network at the last look.
   List<AccountLanDevice> get lanDevices => List.unmodifiable(_lanDevices);
+
+  /// Whether a look at the local network is under way. The engine waits for the
+  /// account session, held for a whole hub cycle, so a look can take a while.
+  bool get lanRefreshing => _lanRefreshing;
 
   /// When this device last completed an exchange with [deviceId] over the local
   /// network, since the app was opened. Null if none did.
@@ -491,6 +496,9 @@ class AccountSyncProvider extends ChangeNotifier {
   /// busy spinner, and a failure (no session yet, no network) reads as "none
   /// seen", never as an error of the screen. No call to the hub.
   Future<void> refreshLanDevices() async {
+    if (_lanRefreshing) return;
+    _lanRefreshing = true;
+    notifyListeners();
     try {
       final map = jsonDecode(await _ffi.accountLanDevices()) as Map<String, dynamic>;
       _lanDevices = ((map['devices'] as List?) ?? const [])
@@ -499,6 +507,8 @@ class AccountSyncProvider extends ChangeNotifier {
     } catch (e) {
       _lanDevices = const [];
       debugPrint('AccountSyncProvider.refreshLanDevices (quiet) error: $e');
+    } finally {
+      _lanRefreshing = false;
     }
     notifyListeners();
   }

@@ -13360,9 +13360,9 @@ msgstr "Bu ağda, hub olmadan"
 msgid "account_lan_subtitle"
 msgstr "Aynı Wi-Fi üzerindeki diğer cihazlarınızla doğrudan eşitleyin. Hiçbir şey ağınızdan çıkmaz, ancak iki cihazın aynı anda açık olması gerekir."
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
-msgstr "Hesabınızın başka bir cihazı bu ağda görünmüyor. BiblioGenius'u o cihazda, aynı Wi-Fi üzerinde açın, sonra yenileyin."
+msgstr "Hesabınızın başka bir cihazı bu ağda görünmüyor. BiblioGenius'u o cihazda, aynı Wi-Fi üzerinde açın, \"Wi-Fi'de otomatik keşif\" seçeneğinin iki cihazda da açık olduğunu kontrol edin, sonra yenileyin."
 
 #. Account screen: button that syncs with one device seen on the network. {name} is the device name
 msgid "account_lan_sync_with"

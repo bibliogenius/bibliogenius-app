@@ -13313,7 +13313,7 @@ msgstr ""
 msgid "account_lan_subtitle"
 msgstr ""
 
-#. Account screen: shown when no other device of the account is seen on the network
+#. Account screen: shown when no other device of the account is seen on the network. Names the automatic discovery setting (settings_network_discovery), which must be on for both devices
 msgid "account_lan_none"
 msgstr ""
 
