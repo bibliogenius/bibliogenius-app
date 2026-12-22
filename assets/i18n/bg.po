@@ -835,9 +835,8 @@ msgid "btn_enter_manually"
 msgstr "Въвеждане ръчно"
 
 #. Mark Returned
-#, fuzzy
 msgid "btn_mark_returned"
-msgstr "Маркиране като върнато"
+msgstr "Вземи обратно"
 
 #. Reject
 msgid "btn_reject"
@@ -1016,9 +1015,8 @@ msgid "confirm_return_borrowed"
 msgstr "Маркиране на тази книга като върната на заемодателя?"
 
 #. Return book
-#, fuzzy
 msgid "confirm_return_title"
-msgstr "Връщане на книга"
+msgstr "Върни книгата"
 
 #. Confirm Sale
 msgid "confirm_sale"
@@ -4630,9 +4628,8 @@ msgid "retry"
 msgstr "Опитване отново"
 
 #. Return this book
-#, fuzzy
 msgid "return_book_btn"
-msgstr "Връщане"
+msgstr "Вземи обратно"
 
 #. Return Rate
 msgid "return_rate"
@@ -5098,9 +5095,8 @@ msgid "snack_error_updating"
 msgstr "Грешка при актуализиране на статус"
 
 #. Book marked as returned
-#, fuzzy
 msgid "snack_loan_returned"
-msgstr "Книгата е маркирана като върната"
+msgstr "Книгата е взета обратно"
 
 #. Sort by
 msgid "sort_by_label"
@@ -6253,9 +6249,8 @@ msgid "delete_disabled_borrowed_tooltip"
 msgstr "Върнете заетото копие, преди да изтриете."
 
 #. Mark the loaned copy as returned before deleting.
-#, fuzzy
 msgid "delete_disabled_lent_tooltip"
-msgstr "Отбележете дадения назаем екземпляр като върнат, преди да изтриете."
+msgstr "Вземете обратно дадения назаем екземпляр, преди да изтриете."
 
 #. Also delete the books in this collection (checkbox label, off by default)
 msgid "delete_collection_include_books"

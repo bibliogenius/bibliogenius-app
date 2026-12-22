@@ -1198,7 +1198,6 @@ msgid "confirm_return_borrowed"
 msgstr "Marque este livro como devolvido ao emprestador?"
 
 #. Return book
-#, fuzzy
 msgid "confirm_return_title"
 msgstr "Devolver livro"
 

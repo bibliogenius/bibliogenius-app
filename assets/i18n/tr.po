@@ -891,9 +891,8 @@ msgid "btn_enter_manually"
 msgstr "Manuel Gir"
 
 #. Mark Returned
-#, fuzzy
 msgid "btn_mark_returned"
-msgstr "İade Edildi Olarak İşaretle"
+msgstr "İade al"
 
 #. Reject
 msgid "btn_reject"
@@ -1072,7 +1071,6 @@ msgid "confirm_return_borrowed"
 msgstr "Bu kitap ödünç verene iade edildi olarak işaretlensin mi?"
 
 #. Return book
-#, fuzzy
 msgid "confirm_return_title"
 msgstr "Kitabı iade et"
 
@@ -4690,9 +4688,8 @@ msgid "retry"
 msgstr "Tekrar Dene"
 
 #. Return this book
-#, fuzzy
 msgid "return_book_btn"
-msgstr "İade et"
+msgstr "İade al"
 
 #. Return Rate
 msgid "return_rate"
@@ -5158,9 +5155,8 @@ msgid "snack_error_updating"
 msgstr "Durum güncellenirken hata oluştu"
 
 #. Book marked as returned
-#, fuzzy
 msgid "snack_loan_returned"
-msgstr "Kitap iade edildi olarak işaretlendi"
+msgstr "Kitap iade alındı"
 
 #. Sort by
 msgid "sort_by_label"
@@ -6162,9 +6158,8 @@ msgid "delete_disabled_borrowed_tooltip"
 msgstr "Silmeden önce ödünç aldığınız nüshayı iade edin."
 
 #. Mark the loaned copy as returned before deleting.
-#, fuzzy
 msgid "delete_disabled_lent_tooltip"
-msgstr "Silmeden önce ödünç verilen nüshayı iade edilmiş olarak işaretleyin."
+msgstr "Silmeden önce ödünç verilen nüshayı iade alın."
 
 #. Also delete the books in this collection (checkbox label, off by default)
 msgid "delete_collection_include_books"

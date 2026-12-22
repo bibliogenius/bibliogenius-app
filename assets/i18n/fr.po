@@ -5561,7 +5561,6 @@ msgid "retry"
 msgstr "Réessayer"
 
 #. Return this book
-#, fuzzy
 msgid "return_book_btn"
 msgstr "Récupérer"
 
