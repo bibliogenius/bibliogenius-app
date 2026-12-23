@@ -39,11 +39,18 @@ class HubRequestsSection extends StatefulWidget {
   State<HubRequestsSection> createState() => HubRequestsSectionState();
 }
 
-class HubRequestsSectionState extends State<HubRequestsSection> {
+class HubRequestsSectionState extends State<HubRequestsSection>
+    with AutomaticKeepAliveClientMixin {
   bool _expanded = true;
+
+  /// The section scrolls with the contacts: a collapsed one stays collapsed
+  /// when it comes back into view.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final count = widget.requests.length;
     final theme = Theme.of(context);
     return Column(

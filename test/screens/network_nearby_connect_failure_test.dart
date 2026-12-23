@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:bibliogenius/data/repositories/contact_repository.dart';
+import 'package:bibliogenius/models/hub_directory.dart';
 import 'package:bibliogenius/providers/flash_message_provider.dart';
 import 'package:bibliogenius/providers/hub_directory_provider.dart';
 import 'package:bibliogenius/providers/notification_provider.dart';
@@ -20,6 +21,8 @@ import 'package:bibliogenius/services/mdns_service.dart';
 import 'package:bibliogenius/services/online_services_consent.dart';
 import 'package:bibliogenius/services/sync_service.dart';
 import 'package:bibliogenius/services/translation_service.dart';
+import 'package:bibliogenius/widgets/contact_card_prompt.dart';
+import 'package:bibliogenius/widgets/discover_card.dart';
 
 import '../helpers/mock_classes.dart';
 import '../helpers/mock_repositories.dart';
@@ -104,6 +107,65 @@ class _Hub extends HubDirectoryProvider {
   bool get shouldInviteContactCard => true;
 }
 
+/// A registered library that someone follows and that left its contact card
+/// empty: the screen offers to fill it, on top of the invite banner.
+class _FollowedHub extends _Hub {
+  @override
+  bool get isRegistered => true;
+
+  @override
+  Future<void> loadContactInfo() async {}
+
+  @override
+  Future<bool> loadFollowers() async => true;
+
+  @override
+  List<HubFollow> get followers => const [
+    HubFollow(
+      id: 1,
+      followerNodeId: 'follower',
+      followedNodeId: 'me',
+      status: 'active',
+      createdAt: '2026-01-01T00:00:00Z',
+    ),
+  ];
+}
+
+/// The directory tab with its banners, over [profiles].
+class _DirectoryHub extends _Hub {
+  _DirectoryHub(this.profiles);
+
+  @override
+  final List<HubProfile> profiles;
+
+  @override
+  bool get hasMore => false;
+
+  @override
+  bool get isDirectoryOnboardingSeen => false;
+
+  @override
+  bool listLoading = false;
+
+  @override
+  String? searchQuery;
+
+  int directoryLoads = 0;
+
+  @override
+  Future<void> loadDirectory({
+    String? search,
+    String? country,
+    int? cityId,
+    bool clearLocationFilter = false,
+  }) async {
+    directoryLoads++;
+  }
+
+  @override
+  Future<void> loadSameCityHighlight() async {}
+}
+
 class _QuietSyncService extends SyncService {
   _QuietSyncService(super.api) : super(isLanEnabled: () => false);
 
@@ -126,11 +188,7 @@ void main() {
     MdnsService.peersPublisher = (_) {};
     MdnsService.resetPeersForTest();
     MdnsService.addPeerForTest(
-      BonsoirService(
-        name: 'Nearby library',
-        type: kServiceType,
-        port: 8000,
-      ),
+      BonsoirService(name: 'Nearby library', type: kServiceType, port: 8000),
       '192.168.1.64',
     );
     api = _Api();
@@ -139,15 +197,20 @@ void main() {
 
   tearDown(MdnsService.resetPeersForTest);
 
-  Future<void> pumpScreen(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(900, 1600);
+  Future<void> pumpScreen(
+    WidgetTester tester, {
+    Size size = const Size(900, 1600),
+    HubDirectoryProvider Function() hub = _Hub.new,
+    int tab = 0,
+  }) async {
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MultiProvider(
         providers: [
           ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
-          ChangeNotifierProvider<HubDirectoryProvider>(create: (_) => _Hub()),
+          ChangeNotifierProvider<HubDirectoryProvider>(create: (_) => hub()),
           ChangeNotifierProvider<FlashMessageProvider>.value(value: flashes),
           ChangeNotifierProvider<PendingPeersProvider>(
             create: (_) => PendingPeersProvider(api),
@@ -166,7 +229,7 @@ void main() {
             routes: [
               GoRoute(
                 path: '/network',
-                builder: (_, _) => const NetworkScreen(),
+                builder: (_, _) => NetworkScreen(initialIndex: tab),
               ),
             ],
           ),
@@ -225,5 +288,163 @@ void main() {
     expect(flashes.allEphemeralFlashes.single.peerName, 'Nearby library');
 
     await takeDown(tester);
+  });
+
+  group('on a small screen, with both banners', () {
+    setUp(() {
+      for (var i = 0; i < 8; i++) {
+        MdnsService.addPeerForTest(
+          BonsoirService(name: 'Library $i', type: kServiceType, port: 8000),
+          '192.168.1.${100 + i}',
+        );
+      }
+    });
+
+    final list = find.byKey(const Key('myNetworkList'));
+
+    for (final size in const [Size(360, 640), Size(640, 360)]) {
+      testWidgets('the banners scroll away with the list at $size', (
+        tester,
+      ) async {
+        await pumpScreen(tester, size: size, hub: _FollowedHub.new);
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(ContactPromptBanner), findsOneWidget);
+        // The app bar and the filters are all that stays in place.
+        expect(tester.getSize(list).height, greaterThan(size.height / 3));
+
+        await tester.drag(list, const Offset(0, -3000));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(ContactPromptBanner).hitTestable(), findsNothing);
+        expect(find.text('invite_card_title').hitTestable(), findsNothing);
+
+        await takeDown(tester);
+      });
+    }
+
+    testWidgets('the add button does not cover the last connect button', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        size: const Size(360, 640),
+        hub: _FollowedHub.new,
+      );
+
+      await tester.drag(list, const Offset(0, -3000));
+      await tester.pump(const Duration(seconds: 1));
+
+      final lastConnect = tester.getRect(
+        find.widgetWithIcon(IconButton, Icons.person_add).last,
+      );
+      final fab = tester.getRect(find.byKey(const Key('networkAddFab')));
+      expect(lastConnect.overlaps(fab), isFalse);
+
+      await takeDown(tester);
+    });
+  });
+
+  group('the directory tab on a small screen', () {
+    // The raw keys are wider than the labels and would overflow the card.
+    setUp(
+      () => TranslationService.setPoTranslationsForTest({
+        'en': {'directory_follow': 'Follow', 'directory_request': 'Request'},
+      }),
+    );
+
+    final list = find.byKey(const Key('directoryList'));
+    final banner = find.text('discover_onboard_title');
+    final profiles = [
+      for (var i = 0; i < 12; i++)
+        HubProfile(
+          nodeId: 'node-$i',
+          displayName: 'Library $i',
+          bookCount: 3,
+          requiresApproval: true,
+        ),
+    ];
+
+    for (final size in const [Size(360, 640), Size(640, 360)]) {
+      testWidgets('the banners scroll away with the list at $size', (
+        tester,
+      ) async {
+        await pumpScreen(
+          tester,
+          size: size,
+          hub: () => _DirectoryHub(profiles),
+          tab: 1,
+        );
+
+        expect(tester.takeException(), isNull);
+        expect(banner, findsOneWidget);
+        expect(tester.getSize(list).height, greaterThan(size.height / 3));
+
+        await tester.drag(list, const Offset(0, -5000));
+        await tester.pump(const Duration(seconds: 1));
+        expect(banner.hitTestable(), findsNothing);
+        final last = tester.getRect(find.byType(DiscoverCard).last);
+        final fab = tester.getRect(find.byKey(const Key('networkAddFab')));
+        expect(last.overlaps(fab), isFalse);
+
+        await takeDown(tester);
+      });
+    }
+
+    for (final loading in const [false, true]) {
+      testWidgets('pulling down reloads unless a load is running: $loading', (
+        tester,
+      ) async {
+        // Two loads at once would append the same page twice.
+        final hub = _DirectoryHub(const [])..listLoading = loading;
+        await pumpScreen(tester, hub: () => hub, tab: 1);
+
+        await tester.fling(list, const Offset(0, 400), 1000);
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 200));
+        }
+        expect(hub.directoryLoads, loading ? 0 : 1);
+
+        await takeDown(tester);
+      });
+    }
+
+    testWidgets('a search hides the banners without dropping their state', (
+      tester,
+    ) async {
+      final hub = _DirectoryHub(profiles);
+      await pumpScreen(tester, hub: () => hub, tab: 1);
+      final publish = find.byKey(
+        const Key('directoryPublishCta'),
+        skipOffstage: false,
+      );
+      final before = tester.element(publish);
+
+      hub.searchQuery = 'library';
+      hub.notifyListeners();
+      await tester.pump();
+
+      expect(banner, findsNothing);
+      // The publish banner finishes its work after the hub answered: it must
+      // still be the same one, not a new one.
+      expect(tester.element(publish), same(before));
+
+      await takeDown(tester);
+    });
+
+    testWidgets('an empty directory fits under the banners', (tester) async {
+      await pumpScreen(
+        tester,
+        size: const Size(640, 360),
+        hub: () => _DirectoryHub(const []),
+        tab: 1,
+      );
+
+      expect(tester.takeException(), isNull);
+      await tester.drag(list, const Offset(0, -3000));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('directory_empty').hitTestable(), findsOneWidget);
+
+      await takeDown(tester);
+    });
   });
 }

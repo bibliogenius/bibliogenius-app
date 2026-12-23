@@ -987,8 +987,10 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
     if (!hubDirProvider.isHubEnabled && _filter == LibraryFilter.following) {
       _filter = LibraryFilter.all;
     }
-    return Column(
-      children: [
+    // Scrolled with the list, never pinned above it: stacked on a phone, they
+    // left the contacts no room to scroll. Out of the way during a search.
+    final notices = <Widget>[
+      if (!_isSearching) ...[
         if (pendingProvider.pendingCount > 0)
           _PendingBanner(
             count: pendingProvider.pendingCount,
@@ -1000,6 +1002,7 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
         // surface to act on, observed 2026-04-29).
         if (hubDirProvider.pendingRequests.isNotEmpty)
           HubRequestsSection(
+            key: const ValueKey('hubRequestsSection'),
             requests: hubDirProvider.pendingRequests,
             provider: hubDirProvider,
             showDisabledHint: !hubDirProvider.isHubEnabled,
@@ -1016,6 +1019,10 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
             onTap: () => shareInviteLinkDirect(context),
             onDismiss: _dismissBanner,
           ),
+      ],
+    ];
+    return Column(
+      children: [
         // Search bar + Filter chips
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -1131,72 +1138,71 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
               ? const NetworkLoadingSkeleton()
               : RefreshIndicator(
                   onRefresh: _pullToRefresh,
-                  child: _isEmpty
-                      ? ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: [_buildEmptyState(context)],
-                        )
-                      : ListView(
-                          key: const Key('myNetworkList'),
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          children: [
-                            // mDNS peers (not yet saved)
-                            if (_visibleLocalPeers.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              _sectionHeader(
-                                context,
-                                TranslationService.translate(
-                                  context,
-                                  'local_network_title',
-                                ),
-                                Icons.wifi,
-                                subtitle: TranslationService.translate(
-                                  context,
-                                  'local_network_hint',
-                                ),
-                                key: const Key('localNetworkSection'),
-                              ),
-                              ..._visibleLocalPeers.map(_buildLocalPeerTile),
-                              if (_filteredRelations.isNotEmpty ||
-                                  _filteredBorrowers.isNotEmpty)
-                                const Divider(height: 8),
-                            ],
-                            // Library relations (peers + follows)
-                            ..._filteredRelations.map(
-                              (r) => _LibraryRelationCard(
-                                relation: r,
-                                onRefresh: _syncAndReload,
-                                onRemoved: _removeRelation,
-                                isOnline: _peerOnlineStatus[r.nodeId],
-                              ),
-                            ),
-                            // Account-known libraries, not paired on this
-                            // device (ADR-054 Phase 1)
-                            if (_filteredKnownLibraries.isNotEmpty) ...[
-                              const SizedBox(height: 8),
-                              _sectionHeader(
-                                context,
-                                TranslationService.translate(
-                                  context,
-                                  'known_libraries_title',
-                                ),
-                                Icons.cloud_outlined,
-                                subtitle: TranslationService.translate(
-                                  context,
-                                  'known_libraries_hint',
-                                ),
-                                key: const Key('knownLibrariesSection'),
-                              ),
-                              ..._filteredKnownLibraries.map(
-                                _buildKnownLibraryTile,
-                              ),
-                              if (_filteredBorrowers.isNotEmpty)
-                                const Divider(height: 8),
-                            ],
-                            // Borrowers
-                            ..._filteredBorrowers.map(_buildBorrowerTile),
-                          ],
+                  child: ListView(
+                    key: const Key('myNetworkList'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    // Lets the last row scroll clear of the add button.
+                    padding: EdgeInsets.only(
+                      bottom: 88 + MediaQuery.paddingOf(context).bottom,
+                    ),
+                    children: [
+                      ...notices,
+                      if (_isEmpty) _buildEmptyState(context),
+                      // mDNS peers (not yet saved)
+                      if (_visibleLocalPeers.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        _sectionHeader(
+                          context,
+                          TranslationService.translate(
+                            context,
+                            'local_network_title',
+                          ),
+                          Icons.wifi,
+                          subtitle: TranslationService.translate(
+                            context,
+                            'local_network_hint',
+                          ),
+                          key: const Key('localNetworkSection'),
                         ),
+                        ..._visibleLocalPeers.map(_buildLocalPeerTile),
+                        if (_filteredRelations.isNotEmpty ||
+                            _filteredBorrowers.isNotEmpty)
+                          const Divider(height: 8),
+                      ],
+                      // Library relations (peers + follows)
+                      ..._filteredRelations.map(
+                        (r) => _LibraryRelationCard(
+                          relation: r,
+                          onRefresh: _syncAndReload,
+                          onRemoved: _removeRelation,
+                          isOnline: _peerOnlineStatus[r.nodeId],
+                        ),
+                      ),
+                      // Account-known libraries, not paired on this
+                      // device (ADR-054 Phase 1)
+                      if (_filteredKnownLibraries.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        _sectionHeader(
+                          context,
+                          TranslationService.translate(
+                            context,
+                            'known_libraries_title',
+                          ),
+                          Icons.cloud_outlined,
+                          subtitle: TranslationService.translate(
+                            context,
+                            'known_libraries_hint',
+                          ),
+                          key: const Key('knownLibrariesSection'),
+                        ),
+                        ..._filteredKnownLibraries.map(_buildKnownLibraryTile),
+                        if (_filteredBorrowers.isNotEmpty)
+                          const Divider(height: 8),
+                      ],
+                      // Borrowers
+                      ..._filteredBorrowers.map(_buildBorrowerTile),
+                    ],
+                  ),
                 ),
         ),
       ],
@@ -2141,19 +2147,6 @@ class _DiscoverViewState extends State<_DiscoverView> {
 
         return Column(
           children: [
-            // CTA banner: user is not yet publicly listed. Hidden once the
-            // library has been published (isListed == true), regardless of
-            // _hubEnabled, so re-enabling hub from Settings doesn't suddenly
-            // resurface the banner for an already-listed user.
-            if (!provider.isListed)
-              _PublishToDirectoryBanner(provider: provider),
-            // First-time onboarding banner (one-way relationship explainer)
-            if (!provider.isDirectoryOnboardingSeen)
-              _DirectoryOnboardingBanner(provider: provider),
-            // V1 same-city highlight: nudges the user to filter on their own
-            // city when at least one peer is there (provider gates visibility).
-            if (provider.shouldShowSameCityBanner)
-              SameCityBanner(provider: provider),
             // Search + filter row
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
@@ -2227,14 +2220,103 @@ class _DiscoverViewState extends State<_DiscoverView> {
             if (provider.hasActiveLocationFilter)
               _ActiveFilterChip(provider: provider),
             // Results
-            Expanded(child: _buildResults(provider)),
+            Expanded(child: _buildScrollArea(provider)),
           ],
         );
       },
     );
   }
 
-  Widget _buildResults(HubDirectoryProvider provider) {
+  /// The banners and the results in one scroll area: pinned above the list,
+  /// the banners left it no room on a phone.
+  Widget _buildScrollArea(HubDirectoryProvider provider) {
+    final placeholder = _buildPlaceholder(provider);
+    return RefreshIndicator(
+      onRefresh: () async {
+        // A second load alongside a running one would append its page twice.
+        if (provider.listLoading) return;
+        // Pull-to-refresh re-runs both the paginated list AND the
+        // same-city probe in parallel. Without the second call, an iPhone
+        // / Mac pair where one device synced its city late stayed locked
+        // on the stale probe result (banner present on one side, absent
+        // on the other) until a re-pick. Refreshing both restores cross-
+        // device convergence.
+        await Future.wait([
+          provider.loadDirectory(search: _searchController.text),
+          provider.loadSameCityHighlight(),
+        ]);
+      },
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (placeholder == null &&
+              notification is ScrollUpdateNotification &&
+              notification.metrics.pixels >=
+                  notification.metrics.maxScrollExtent - 200) {
+            provider.loadMoreDirectory();
+          }
+          return false;
+        },
+        child: CustomScrollView(
+          key: const Key('directoryList'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(
+              // Out of the way during a search, but kept alive: a publication
+              // under way finishes in the state of its banner.
+              child: Visibility(
+                visible: provider.searchQuery == null,
+                maintainState: true,
+                child: Column(
+                  children: [
+                    // CTA banner: user is not yet publicly listed. Hidden once the
+                    // library has been published (isListed == true), regardless of
+                    // _hubEnabled, so re-enabling hub from Settings doesn't suddenly
+                    // resurface the banner for an already-listed user.
+                    if (!provider.isListed)
+                      _PublishToDirectoryBanner(provider: provider),
+                    // First-time onboarding banner (one-way relationship explainer)
+                    if (!provider.isDirectoryOnboardingSeen)
+                      _DirectoryOnboardingBanner(provider: provider),
+                    // V1 same-city highlight: nudges the user to filter on their own
+                    // city when at least one peer is there (provider gates visibility).
+                    if (provider.shouldShowSameCityBanner)
+                      SameCityBanner(provider: provider),
+                  ],
+                ),
+              ),
+            ),
+            if (placeholder != null)
+              SliverFillRemaining(hasScrollBody: false, child: placeholder)
+            else
+              SliverPadding(
+                // Lets the last row scroll clear of the add button.
+                padding: EdgeInsets.only(
+                  top: 8,
+                  bottom: 88 + MediaQuery.paddingOf(context).bottom,
+                ),
+                sliver: SliverList.builder(
+                  itemCount:
+                      provider.profiles.length + (provider.hasMore ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (index == provider.profiles.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    return DiscoverCard(profile: provider.profiles[index]);
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// What stands in for the results: loading, error or empty. Null when there
+  /// are results to list.
+  Widget? _buildPlaceholder(HubDirectoryProvider provider) {
     if (provider.listLoading && provider.profiles.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -2321,44 +2403,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () async {
-        // Pull-to-refresh re-runs both the paginated list AND the
-        // same-city probe in parallel. Without the second call, an iPhone
-        // / Mac pair where one device synced its city late stayed locked
-        // on the stale probe result (banner present on one side, absent
-        // on the other) until a re-pick. Refreshing both restores cross-
-        // device convergence.
-        await Future.wait([
-          provider.loadDirectory(search: _searchController.text),
-          provider.loadSameCityHighlight(),
-        ]);
-      },
-      child: NotificationListener<ScrollNotification>(
-        onNotification: (notification) {
-          if (notification is ScrollUpdateNotification &&
-              notification.metrics.pixels >=
-                  notification.metrics.maxScrollExtent - 200) {
-            provider.loadMoreDirectory();
-          }
-          return false;
-        },
-        child: ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          itemCount: provider.profiles.length + (provider.hasMore ? 1 : 0),
-          itemBuilder: (context, index) {
-            if (index == provider.profiles.length) {
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
-            final profile = provider.profiles[index];
-            return DiscoverCard(profile: profile);
-          },
-        ),
-      ),
-    );
+    return null;
   }
 }
 
