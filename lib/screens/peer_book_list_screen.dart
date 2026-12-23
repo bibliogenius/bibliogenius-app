@@ -1145,6 +1145,9 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         '(local _books=${_books.length})',
       );
       if (!mounted || entries.isEmpty) return;
+      // The library answered meanwhile that it has not accepted ours: its
+      // page stays empty, whatever the hub or the copy kept here holds.
+      if (_connectionPending) return;
 
       // Hub catalog is an enrichment layer — it may lag behind the cache
       // (peer added books but hasn't pushed to hub yet).  So we only ADD
@@ -1257,6 +1260,9 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         '(source=${result?.source}, error=${result?.errorCode})',
       );
       if (!mounted) return;
+      // Same as in _refreshFromHubCatalog: nothing on the page of a library
+      // that has not accepted ours.
+      if (_connectionPending) return;
       if (entries.isEmpty) {
         // Keep the reason around: the empty state renders an honest message
         // ("approval required" / "catalog expired") instead of a bare
@@ -1286,12 +1292,15 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
           )
           .toList();
 
+      // The copy kept on this device is not a sync: the hub did not answer
+      // with these books, so the last known time stays.
+      final readFromHub = result?.source == 'hub';
       setState(() {
         _books = books;
         _filteredBooks = _books;
         _isHubOnly = true;
         _hubErrorCode = null;
-        _lastSynced = DateTime.now().toIso8601String();
+        if (readFromHub) _lastSynced = DateTime.now().toIso8601String();
         _isLoading = false;
       });
     } catch (e) {
@@ -1935,14 +1944,9 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
           _isPeerOnline = refused;
         });
         if (showFeedback && !refused) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                '${TranslationService.translate(context, 'sync_failed')}: $e',
-              ),
-              backgroundColor: Colors.red,
-            ),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(peerSyncFailureSnackBar(context, e));
         }
       }
     }
