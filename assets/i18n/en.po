@@ -1235,6 +1235,10 @@ msgstr "You can now manage loans and sync books"
 msgid "connection_failed"
 msgstr "Failed to connect"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "This device has no address on the local network. Check that Wi-Fi is on, then try again."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "Pending approval"

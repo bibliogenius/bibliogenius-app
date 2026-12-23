@@ -9,6 +9,7 @@ import '../providers/hub_directory_provider.dart';
 import '../services/api_service.dart';
 import '../services/translation_service.dart';
 import '../utils/invite_payload.dart';
+import '../utils/peer_connect_failure.dart';
 import '../widgets/genie_app_bar.dart';
 import '../widgets/online_services_consent_dialog.dart';
 
@@ -180,12 +181,19 @@ class _ScanContactViewState extends State<ScanContactView> {
       );
 
       // connectLocalPeer returns error responses instead of throwing
-      if (response.statusCode != null && response.statusCode! >= 400) {
-        final rawMsg = response.data is Map
-            ? response.data['error'] ?? 'Unknown error'
-            : response.data?.toString() ?? 'Connection failed';
-        final errorMsg = TranslationService.translate(context, rawMsg);
-        throw Exception(errorMsg);
+      final failureKey = connectPeerFailureKey(response);
+      if (failureKey != null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(TranslationService.translate(context, failureKey)),
+            ),
+          );
+          _isProcessingScan = false;
+          setState(() {});
+          _controller.start();
+        }
+        return;
       }
 
       if (mounted) {

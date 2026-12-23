@@ -122,6 +122,19 @@ void main() {
     }
   });
 
+  test('a peer that is gone: the answer names the cause for the screen', () async {
+    // Nothing listens on the peer's port any more.
+    final gone = 'http://127.0.0.1:${peer.port}';
+    await peer.close(force: true);
+
+    final response = await api.connectPeer('Peer', gone, localOnly: true);
+
+    expect(response.statusCode, greaterThanOrEqualTo(400));
+    // A machine without a LAN address stops before the handshake.
+    expect(response.data['code'], anyOf('peer_unreachable', 'no_local_address'));
+    expect(savedPeers(), isEmpty);
+  });
+
   test('with the hub: the peer is saved with its relay credentials', () async {
     // The control: the same call keeps the credentials, so the assertions
     // above are about the flag and not about this harness.

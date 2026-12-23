@@ -1044,6 +1044,10 @@ msgstr "连接错误"
 msgid "connection_failed"
 msgstr "连接失败"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "此设备在本地网络中没有地址。请确认 Wi-Fi 已开启，然后重试。"
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "等待批准"

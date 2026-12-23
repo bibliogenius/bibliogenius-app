@@ -1042,6 +1042,10 @@ msgstr "Грешка при свързване"
 msgid "connection_failed"
 msgstr "Неуспешно свързване"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "Това устройство няма адрес в локалната мрежа. Проверете дали Wi-Fi е включен и опитайте отново."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "Изчаква одобрение"

@@ -1233,6 +1233,10 @@ msgstr "Ora puoi gestire prestiti e sincronizzare i libri"
 msgid "connection_failed"
 msgstr "Connessione fallita"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "Questo dispositivo non ha un indirizzo sulla rete locale. Controlla che il Wi-Fi sia attivo e riprova."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "In attesa di approvazione"

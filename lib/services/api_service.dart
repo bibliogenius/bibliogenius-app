@@ -16,6 +16,7 @@ import '../models/collection.dart'; // Collection module
 import '../utils/books_with_isbn.dart';
 import '../utils/import_columns.dart';
 import '../utils/import_sources.dart';
+import '../utils/peer_connect_failure.dart';
 import '../utils/publication_year.dart';
 import '../utils/publisher_suggestions.dart';
 import '../utils/return_outcome.dart';
@@ -4073,7 +4074,10 @@ class ApiService {
           return Response(
             requestOptions: RequestOptions(path: '/api/peers/connect'),
             statusCode: 503,
-            data: {'error': 'No valid LAN IP available for P2P handshake'},
+            data: {
+              'error': 'No valid LAN IP available for P2P handshake',
+              'code': kConnectFailureNoLocalAddress,
+            },
           );
         }
 
@@ -4252,6 +4256,13 @@ class ApiService {
         final statusCode = e.response?.statusCode;
         final responseData = e.response?.data;
 
+        // The peer gave no answer at all: the screen has a message for it.
+        final unreachable =
+            e.response == null &&
+            (e.type == DioExceptionType.connectionTimeout ||
+                e.type == DioExceptionType.receiveTimeout ||
+                e.type == DioExceptionType.connectionError);
+
         String errorDetail;
         if (responseData != null) {
           errorDetail = responseData is Map
@@ -4276,7 +4287,11 @@ class ApiService {
         return Response(
           requestOptions: e.requestOptions,
           statusCode: statusCode ?? 502,
-          data: {'error': errorDetail, 'status': statusCode},
+          data: {
+            'error': errorDetail,
+            'status': statusCode,
+            if (unreachable) 'code': kConnectFailurePeerUnreachable,
+          },
         );
       } catch (e) {
         debugPrint('P2P Connect Error: $e');

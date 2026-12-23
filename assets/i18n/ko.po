@@ -1044,6 +1044,10 @@ msgstr "연결 오류"
 msgid "connection_failed"
 msgstr "연결에 실패했습니다"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "이 기기에 로컬 네트워크 주소가 없습니다. Wi-Fi가 켜져 있는지 확인한 다음 다시 시도하세요."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "승인 대기 중"

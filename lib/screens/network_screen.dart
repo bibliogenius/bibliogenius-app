@@ -19,6 +19,7 @@ import '../widgets/peer_sync_failure_snack_bar.dart';
 import '../widgets/shimmer_loading.dart';
 import '../widgets/network_empty_state.dart';
 import '../utils/known_libraries.dart';
+import '../utils/peer_connect_failure.dart';
 import '../utils/requests_tabs.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -1498,7 +1499,7 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
       // The relay mailbox is created before the handshake
       // (nothing happens without the consent).
       await hub.startOnlineServices(maxWait: kPairingConsentMaxWait);
-      await api.connectPeer(
+      final response = await api.connectPeer(
         displayName,
         'http://${peer.host}:${peer.port}',
         libraryUuid: peer.libraryId,
@@ -1506,6 +1507,18 @@ class _MyNetworkViewState extends State<_MyNetworkView> {
         x25519PublicKey: peer.x25519PublicKey,
         localOnly: consent == PairingConsent.localOnly,
       );
+      // A failed handshake comes back as an answer, not as an exception.
+      final failureKey = connectPeerFailureKey(response);
+      if (failureKey != null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(TranslationService.translate(context, failureKey)),
+            ),
+          );
+        }
+        return;
+      }
       if (mounted) {
         context.read<FlashMessageProvider>().addEphemeralPeer(
           EphemeralPeerFlash(

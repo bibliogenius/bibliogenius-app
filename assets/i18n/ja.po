@@ -1044,6 +1044,10 @@ msgstr "接続エラー"
 msgid "connection_failed"
 msgstr "接続に失敗しました"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "このデバイスにはローカルネットワーク上のアドレスがありません。Wi-Fi がオンになっていることを確認して、もう一度お試しください。"
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "承認待ち"

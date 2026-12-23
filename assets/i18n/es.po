@@ -1130,6 +1130,10 @@ msgstr "Error de conexión"
 msgid "connection_failed"
 msgstr "Error al conectar"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "Este dispositivo no tiene dirección en la red local. Comprueba que el Wi-Fi está activado y vuelve a intentarlo."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "Conexión pendiente de aprobación"

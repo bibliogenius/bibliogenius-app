@@ -1186,6 +1186,10 @@ msgstr ""
 msgid "connection_failed"
 msgstr ""
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr ""
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr ""

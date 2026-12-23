@@ -1106,6 +1106,10 @@ msgstr "Artık ödünç vermeleri yönetebilir ve kitapları senkronize edebilir
 msgid "connection_failed"
 msgstr "Bağlanılamadı"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "Bu cihazın yerel ağda bir adresi yok. Wi-Fi'nin açık olduğunu kontrol edin ve tekrar deneyin."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "Onay bekleniyor"

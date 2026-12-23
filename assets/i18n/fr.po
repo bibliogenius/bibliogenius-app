@@ -1234,6 +1234,10 @@ msgstr "Vous pouvez maintenant gérer les prêts et synchroniser les livres"
 msgid "connection_failed"
 msgstr "Échec de la connexion"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "Cet appareil n'a pas d'adresse sur le réseau local. Vérifiez que le Wi-Fi est activé, puis réessayez."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "En attente d'approbation"

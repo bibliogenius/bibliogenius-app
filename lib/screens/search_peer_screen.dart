@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/hub_directory_provider.dart';
 import '../services/api_service.dart';
 import '../services/translation_service.dart';
+import '../utils/peer_connect_failure.dart';
 import '../widgets/genie_app_bar.dart';
 import '../widgets/online_services_consent_dialog.dart';
 
@@ -62,7 +63,19 @@ class _SearchPeerScreenState extends State<SearchPeerScreen> {
       if (!await confirmOnlineServices(context)) return;
       // The relay mailbox is created before the handshake.
       await hub.startOnlineServices(maxWait: kPairingConsentMaxWait);
-      await api.connectPeer(peer['name'], peer['url']);
+      final response = await api.connectPeer(peer['name'], peer['url']);
+      // A failed handshake comes back as an answer, not as an exception.
+      final failureKey = connectPeerFailureKey(response);
+      if (failureKey != null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(TranslationService.translate(context, failureKey)),
+            ),
+          );
+        }
+        return;
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -1130,6 +1130,10 @@ msgstr "Verbindungsfehler"
 msgid "connection_failed"
 msgstr "Verbindung fehlgeschlagen"
 
+#. This device has no address on the local network
+msgid "connection_no_local_address"
+msgstr "Dieses Gerät hat keine Adresse im lokalen Netzwerk. Prüfen Sie, ob das WLAN eingeschaltet ist, und versuchen Sie es erneut."
+
 #. Pending approval
 msgid "connection_pending_approval"
 msgstr "Verbindung wartet auf Genehmigung"

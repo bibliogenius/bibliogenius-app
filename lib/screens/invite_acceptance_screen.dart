@@ -7,6 +7,7 @@ import '../providers/flash_message_provider.dart';
 import '../providers/hub_directory_provider.dart';
 import '../services/api_service.dart';
 import '../services/translation_service.dart';
+import '../utils/peer_connect_failure.dart';
 import '../widgets/online_services_consent_dialog.dart';
 
 /// Screen shown when the user opens an invite link (deep link or QR).
@@ -114,12 +115,14 @@ class _InviteAcceptanceScreenState extends State<InviteAcceptanceScreen> {
       );
 
       // connectLocalPeer returns error responses instead of throwing
-      if (response.statusCode != null && response.statusCode! >= 400) {
-        final rawMsg = response.data is Map
-            ? response.data['error'] ?? 'Connection failed'
-            : response.data?.toString() ?? 'Connection failed';
-        final errorMsg = TranslationService.translate(context, rawMsg);
-        throw Exception(errorMsg);
+      final failureKey = connectPeerFailureKey(response);
+      if (failureKey != null) {
+        if (!mounted) return;
+        setState(() {
+          _isConnecting = false;
+          _error = TranslationService.translate(context, failureKey);
+        });
+        return;
       }
 
       if (!mounted) return;
