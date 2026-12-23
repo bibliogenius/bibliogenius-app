@@ -1,0 +1,168 @@
+# Store release notes for 1.7.1. Format and checks: fastlane/release_notes.rb.
+# SHORT: Google Play (500 characters), TestFlight "What to Test" (en-US).
+# FULL: App Store "What's New" (4,000), Microsoft Store (1,500).
+# en-GB and es-419 reuse en-US and es-ES unless given here.
+
+=== SHORT ===
+
+<en-US>
+New in 1.7.1:
+• Lend a book, or get one back, by scanning it.
+• Sync the devices of your account directly over the same Wi-Fi.
+• German, Spanish and Swedish books: the ISBN search now asks library catalogues in those countries.
+• Nearby libraries stay listed while they are on the network.
+• Removing a device from your account keeps the books it added.
+</en-US>
+
+<fr-FR>
+Nouveautés de la 1.7.1 :
+• Prêtez un livre, ou récupérez-le, en le scannant.
+• Synchronisez les appareils de votre compte directement sur le même Wi-Fi.
+• Livres allemands, espagnols et suédois : la recherche par ISBN interroge des catalogues de bibliothèques de ces pays.
+• Les bibliothèques proches restent affichées tant qu'elles sont sur le réseau.
+• Retirer un appareil de votre compte conserve les livres qu'il a ajoutés.
+</fr-FR>
+
+<de-DE>
+Neu in 1.7.1:
+• Verleihen Sie ein Buch oder nehmen Sie es zurück, indem Sie es scannen.
+• Synchronisieren Sie die Geräte Ihres Kontos direkt im selben WLAN.
+• Deutsche, spanische und schwedische Bücher: Die ISBN-Suche fragt Bibliothekskataloge dieser Länder ab.
+• Bibliotheken in der Nähe bleiben sichtbar, solange sie im Netzwerk sind.
+• Beim Entfernen eines Geräts aus Ihrem Konto bleiben die dort hinzugefügten Bücher erhalten.
+</de-DE>
+
+<es-ES>
+Novedades de la 1.7.1:
+• Presta un libro, o recupéralo, escaneándolo.
+• Sincroniza los dispositivos de tu cuenta directamente en la misma Wi-Fi.
+• Libros alemanes, españoles y suecos: la búsqueda por ISBN consulta catálogos de bibliotecas de esos países.
+• Las bibliotecas cercanas siguen en la lista mientras están en la red.
+• Quitar un dispositivo de tu cuenta conserva los libros que añadió.
+</es-ES>
+
+<it-IT>
+Novità della 1.7.1:
+• Presta un libro, o riprendilo, scansionandolo.
+• Sincronizza i dispositivi del tuo account direttamente sulla stessa Wi-Fi.
+• Libri tedeschi, spagnoli e svedesi: la ricerca per ISBN consulta cataloghi di biblioteche di quei paesi.
+• Le biblioteche vicine restano in elenco finché sono sulla rete.
+• Rimuovere un dispositivo dal tuo account conserva i libri che ha aggiunto.
+</it-IT>
+
+<pt-BR>
+Novidades da 1.7.1:
+• Empreste um livro, ou receba-o de volta, escaneando-o.
+• Sincronize os dispositivos da sua conta diretamente na mesma Wi-Fi.
+• Livros alemães, espanhóis e suecos: a busca por ISBN consulta catálogos de bibliotecas desses países.
+• As bibliotecas próximas continuam na lista enquanto estão na rede.
+• Remover um dispositivo da sua conta mantém os livros que ele adicionou.
+</pt-BR>
+
+<tr-TR>
+1.7.1 sürümünde yenilikler:
+• Bir kitabı tarayarak ödünç verin veya geri alın.
+• Hesabınızdaki cihazları aynı Wi-Fi üzerinden doğrudan eşitleyin.
+• Almanca, İspanyolca ve İsveççe kitaplar: ISBN araması bu ülkelerin kütüphane kataloglarına da bakar.
+• Yakındaki kütüphaneler ağda oldukları sürece listede kalır.
+• Hesabınızdan bir cihazı kaldırmak, o cihazın eklediği kitapları korur.
+</tr-TR>
+
+<bg>
+Новото в 1.7.1:
+• Дайте книга назаем или я получете обратно, като я сканирате.
+• Синхронизирайте устройствата от акаунта си директно в същата Wi-Fi мрежа.
+• Немски, испански и шведски книги: търсенето по ISBN проверява библиотечни каталози от тези страни.
+• Библиотеките наблизо остават в списъка, докато са в мрежата.
+• Премахването на устройство от акаунта ви запазва книгите, добавени от него.
+</bg>
+
+=== FULL ===
+
+<en-US>
+New in 1.7.1:
+• Lend a book by scanning it, then choose a contact or type a name. If the book is not in your library, you can add it on the way.
+• Get a book back by scanning it too.
+• Sync the devices of your account directly over the same Wi-Fi, from the account screen. Both devices must be open.
+• German, Spanish and Swedish books: the ISBN search now asks library catalogues in those countries. You can turn each one off in the search sources.
+• Nearby libraries stay listed while they are on the network, and a failed connection now shows an error.
+• Removing a device from your account keeps the books it added.
+• A book is recognised by either form of its ISBN (10 or 13 digits).
+</en-US>
+
+<fr-FR>
+Nouveautés de la 1.7.1 :
+• Prêtez un livre en le scannant, puis choisissez un contact ou tapez un nom. Si le livre n'est pas dans votre bibliothèque, vous pouvez l'ajouter au passage.
+• Récupérez un livre en le scannant aussi.
+• Synchronisez les appareils de votre compte directement sur le même Wi-Fi, depuis l'écran du compte. Les deux appareils doivent être ouverts.
+• Livres allemands, espagnols et suédois : la recherche par ISBN interroge des catalogues de bibliothèques de ces pays. Chacun peut être désactivé dans les sources de recherche.
+• Les bibliothèques proches restent affichées tant qu'elles sont sur le réseau, et une connexion qui échoue affiche une erreur.
+• Retirer un appareil de votre compte conserve les livres qu'il a ajoutés.
+• Un livre est reconnu sous les deux formes de son ISBN (10 ou 13 chiffres).
+</fr-FR>
+
+<de-DE>
+Neu in 1.7.1:
+• Verleihen Sie ein Buch, indem Sie es scannen, und wählen Sie dann einen Kontakt oder geben Sie einen Namen ein. Fehlt das Buch in Ihrer Bibliothek, können Sie es dabei hinzufügen.
+• Auch zurücknehmen können Sie ein Buch per Scan.
+• Synchronisieren Sie die Geräte Ihres Kontos direkt im selben WLAN, über die Kontoseite. Beide Geräte müssen geöffnet sein.
+• Deutsche, spanische und schwedische Bücher: Die ISBN-Suche fragt Bibliothekskataloge dieser Länder ab. Jeder lässt sich in den Suchquellen ausschalten.
+• Bibliotheken in der Nähe bleiben sichtbar, solange sie im Netzwerk sind, und eine fehlgeschlagene Verbindung zeigt einen Fehler an.
+• Beim Entfernen eines Geräts aus Ihrem Konto bleiben die dort hinzugefügten Bücher erhalten.
+• Ein Buch wird an beiden Formen seiner ISBN erkannt (10 oder 13 Ziffern).
+</de-DE>
+
+<es-ES>
+Novedades de la 1.7.1:
+• Presta un libro escaneándolo y luego elige un contacto o escribe un nombre. Si el libro no está en tu biblioteca, puedes añadirlo en ese momento.
+• Recupera un libro escaneándolo también.
+• Sincroniza los dispositivos de tu cuenta directamente en la misma Wi-Fi, desde la pantalla de la cuenta. Los dos dispositivos deben estar abiertos.
+• Libros alemanes, españoles y suecos: la búsqueda por ISBN consulta catálogos de bibliotecas de esos países. Puedes desactivar cada uno en las fuentes de búsqueda.
+• Las bibliotecas cercanas siguen en la lista mientras están en la red, y una conexión fallida muestra un error.
+• Quitar un dispositivo de tu cuenta conserva los libros que añadió.
+• Un libro se reconoce por las dos formas de su ISBN (10 o 13 dígitos).
+</es-ES>
+
+<it-IT>
+Novità della 1.7.1:
+• Presta un libro scansionandolo, poi scegli un contatto o scrivi un nome. Se il libro non è nella tua biblioteca, puoi aggiungerlo in quel momento.
+• Anche per riprendere un libro basta scansionarlo.
+• Sincronizza i dispositivi del tuo account direttamente sulla stessa Wi-Fi, dalla schermata dell'account. Entrambi i dispositivi devono essere aperti.
+• Libri tedeschi, spagnoli e svedesi: la ricerca per ISBN consulta cataloghi di biblioteche di quei paesi. Puoi disattivarli uno per uno nelle fonti di ricerca.
+• Le biblioteche vicine restano in elenco finché sono sulla rete, e una connessione non riuscita mostra un errore.
+• Rimuovere un dispositivo dal tuo account conserva i libri che ha aggiunto.
+• Un libro viene riconosciuto da entrambe le forme del suo ISBN (10 o 13 cifre).
+</it-IT>
+
+<pt-BR>
+Novidades da 1.7.1:
+• Empreste um livro escaneando-o e depois escolha um contato ou digite um nome. Se o livro não estiver na sua biblioteca, você pode adicioná-lo na hora.
+• Receba um livro de volta também escaneando-o.
+• Sincronize os dispositivos da sua conta diretamente na mesma Wi-Fi, pela tela da conta. Os dois dispositivos precisam estar abertos.
+• Livros alemães, espanhóis e suecos: a busca por ISBN consulta catálogos de bibliotecas desses países. Você pode desativar cada um nas fontes de pesquisa.
+• As bibliotecas próximas continuam na lista enquanto estão na rede, e uma conexão que falha mostra um erro.
+• Remover um dispositivo da sua conta mantém os livros que ele adicionou.
+• Um livro é reconhecido pelas duas formas do seu ISBN (10 ou 13 dígitos).
+</pt-BR>
+
+<tr-TR>
+1.7.1 sürümünde yenilikler:
+• Bir kitabı tarayarak ödünç verin, ardından bir kişi seçin veya bir ad yazın. Kitap kütüphanenizde yoksa o sırada ekleyebilirsiniz.
+• Bir kitabı yine tarayarak geri alın.
+• Hesabınızdaki cihazları hesap ekranından, aynı Wi-Fi üzerinden doğrudan eşitleyin. İki cihazda da uygulama açık olmalıdır.
+• Almanca, İspanyolca ve İsveççe kitaplar: ISBN araması bu ülkelerin kütüphane kataloglarına da bakar. Her birini arama kaynaklarından kapatabilirsiniz.
+• Yakındaki kütüphaneler ağda oldukları sürece listede kalır ve başarısız bir bağlantı hata gösterir.
+• Hesabınızdan bir cihazı kaldırmak, o cihazın eklediği kitapları korur.
+• Bir kitap, ISBN'sinin iki biçimiyle de tanınır (10 veya 13 haneli).
+</tr-TR>
+
+<bg>
+Новото в 1.7.1:
+• Дайте книга назаем, като я сканирате, после изберете контакт или въведете име. Ако книгата не е в библиотеката ви, можете да я добавите в момента.
+• Получете книга обратно също чрез сканиране.
+• Синхронизирайте устройствата от акаунта си директно в същата Wi-Fi мрежа, от екрана на акаунта. Приложението трябва да е отворено и на двете устройства.
+• Немски, испански и шведски книги: търсенето по ISBN проверява библиотечни каталози от тези страни. Всеки от тях може да се изключи в източниците за търсене.
+• Библиотеките наблизо остават в списъка, докато са в мрежата, а неуспешното свързване показва грешка.
+• Премахването на устройство от акаунта ви запазва книгите, добавени от него.
+• Книгата се разпознава и по двете форми на своя ISBN (10 или 13 цифри).
+</bg>
