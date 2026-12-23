@@ -14,6 +14,7 @@ void main() {
   });
 
   tearDown(() {
+    MdnsService.clock = DateTime.now;
     MdnsService.resetPeersForTest();
     MdnsService.peersPublisher = (peers) => FfiService().setPeersSeenByApp(peers);
   });
@@ -60,6 +61,45 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(MdnsService.getPeersJson(), hasLength(1));
+  });
+
+  // The platform reports a device once, when it appears, and again only
+  // after it has reported it gone. A device that stays on the network must
+  // therefore stay in the list, however long ago it was found.
+  test('a device found long ago stays in the list and with the engine', () {
+    var now = DateTime(2026, 12, 23, 10, 0);
+    MdnsService.clock = () => now;
+    MdnsService.addPeerForTest(announced('Mac'), '192.168.1.25');
+    final publishedBefore = published.length;
+
+    now = now.add(const Duration(minutes: 10));
+
+    expect(MdnsService.peers.map((p) => p.name), ['Mac']);
+    expect(MdnsService.getPeersJson(), hasLength(1));
+    expect(
+      published,
+      hasLength(publishedBefore),
+      reason: 'reading the list takes nothing away from the engine',
+    );
+  });
+
+  test('only a device found recently counts as freshly discovered', () {
+    var now = DateTime(2026, 12, 23, 10, 0);
+    MdnsService.clock = () => now;
+    MdnsService.addPeerForTest(announced('Mac'), '192.168.1.25');
+
+    expect(MdnsService.isUrlDiscovered('http://192.168.1.25:8000/'), isTrue);
+
+    now = now.add(const Duration(minutes: 10));
+    expect(
+      MdnsService.isUrlDiscovered('http://192.168.1.25:8000/'),
+      isFalse,
+      reason: 'an old sighting must not lift a sync backoff',
+    );
+
+    // Found again, for instance after the device came back on the network.
+    MdnsService.addPeerForTest(announced('Mac'), '192.168.1.25');
+    expect(MdnsService.isUrlDiscovered('http://192.168.1.25:8000/'), isTrue);
   });
 
   test('the peer reaches the bridge with its keys and an ISO date', () {

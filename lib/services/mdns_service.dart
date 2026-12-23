@@ -62,8 +62,12 @@ class MdnsService {
   /// Matches the Rust-side MAX_DISCOVERED_PEERS limit.
   static const int _maxPeers = 50;
 
-  /// Peers not re-discovered within this duration are considered stale.
-  static const Duration _staleTtl = Duration(seconds: 90);
+  /// How long after it was found a peer counts as freshly discovered (see
+  /// [isUrlDiscovered]). It does not bound how long a peer stays listed.
+  static const Duration _freshTtl = Duration(seconds: 90);
+
+  @visibleForTesting
+  static DateTime Function() clock = DateTime.now;
 
   static BonsoirBroadcast? _broadcast;
   static BonsoirDiscovery? _discovery;
@@ -99,17 +103,20 @@ class MdnsService {
   /// Check if mDNS service is active
   static bool get isActive => _isRunning;
 
-  /// Get discovered peers (excluding own service and stale entries).
-  static List<DiscoveredPeer> get peers {
-    _purgeStale();
-    return _peers.values.toList();
-  }
+  /// Get discovered peers (excluding own service).
+  ///
+  /// A peer stays listed until the platform reports it lost or discovery
+  /// stops. The platform reports a service once, when it appears, and not
+  /// again while it stays on the network: dropping peers on the age of that
+  /// report emptied the list of devices that were still there.
+  static List<DiscoveredPeer> get peers => _peers.values.toList();
 
-  /// Whether a peer reachable at [url] is currently announced on the LAN via
-  /// mDNS. Stale entries are excluded (the getter purges them). Used to let a
-  /// fresh discovery override the sync backoff of a peer that had gone
-  /// unreachable (e.g. an iOS app suspended in the background) once it
-  /// re-announces itself on the foreground.
+  /// Whether a peer reachable at [url] was found on the LAN via mDNS within
+  /// the last [_freshTtl]. Used to let a fresh discovery override the sync
+  /// backoff of a peer that had gone unreachable (e.g. an iOS app suspended
+  /// in the background) once it re-announces itself on the foreground. An
+  /// older sighting does not count: the peer may have left without the
+  /// platform reporting it yet.
   ///
   /// Matching is done on host + port only, so it tolerates a trailing slash,
   /// scheme differences, or a path in the stored URL. Returns false for
@@ -117,7 +124,13 @@ class MdnsService {
   static bool isUrlDiscovered(String url) {
     final target = Uri.tryParse(url);
     if (target == null || target.host.isEmpty) return false;
-    return peers.any((p) => p.host == target.host && p.port == target.port);
+    final cutoff = clock().subtract(_freshTtl);
+    return _peers.values.any(
+      (p) =>
+          p.host == target.host &&
+          p.port == target.port &&
+          !p.discoveredAt.isBefore(cutoff),
+    );
   }
 
   /// Check if an IP address is a link-local address (169.254.x.x)
@@ -344,20 +357,6 @@ class MdnsService {
     }
   }
 
-  /// Remove peers that haven't been re-discovered within the TTL window.
-  static void _purgeStale() {
-    final cutoff = DateTime.now().subtract(_staleTtl);
-    final staleKeys = _peers.entries
-        .where((e) => e.value.discoveredAt.isBefore(cutoff))
-        .map((e) => e.key)
-        .toList();
-    for (final key in staleKeys) {
-      debugPrint('🕐 mDNS: Purging stale peer "${_peers[key]?.name}" ($key)');
-      _peers.remove(key);
-    }
-    if (staleKeys.isNotEmpty) _publishPeers();
-  }
-
   /// Helper to register a peer once we have a valid host
   static void _addPeer(BonsoirService service, String host) {
     final actualPort = service.port > 0 ? service.port : 8000;
@@ -373,7 +372,7 @@ class MdnsService {
       deviceName: service.attributes['hostname'],
       ed25519PublicKey: service.attributes['ed25519'],
       x25519PublicKey: service.attributes['x25519'],
-      discoveredAt: DateTime.now(),
+      discoveredAt: clock(),
     );
 
     // Evict oldest peer if at capacity (before inserting, unless key already exists)

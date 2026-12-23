@@ -558,6 +558,14 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
     }
   }
 
+  /// Drops a discovered address that did not answer: the device may have left
+  /// the network without the platform reporting it yet, and the saved address
+  /// is the one that still reaches it.
+  void _forgetLanUrl() {
+    _lanUrl = null;
+    _lanUrlTrusted = false;
+  }
+
   /// Validate a name-matched mDNS candidate by fetching /api/config from the
   /// LAN URL via ApiService. Confirms this is a BiblioGenius peer and captures
   /// the library_uuid for hub catalog and future UUID-based matching.
@@ -703,6 +711,11 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
         } else {
           isOnline = await api.checkPeerConnectivity(url, timeoutMs: 2000);
         }
+      }
+
+      if (!isOnline && _lanUrl != null) {
+        _forgetLanUrl();
+        url = widget.peerUrl;
       }
 
       // Validate name-matched mDNS candidate: fetch /api/config to get UUID
@@ -1781,9 +1794,10 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
     // reachable, instead of falling back to the hub-only path and missing
     // books that were added after the last catalog-change notification.
     if (!_isPeerOnline) {
+      var nowOnline = false;
       try {
         final api = Provider.of<ApiService>(context, listen: false);
-        final nowOnline = await api.checkPeerConnectivity(
+        nowOnline = await api.checkPeerConnectivity(
           _effectiveUrl,
           timeoutMs: 2000,
         );
@@ -1793,6 +1807,7 @@ class _PeerBookListScreenState extends State<PeerBookListScreen> {
       } catch (_) {
         // Probe failed — peer is still offline, continue with offline path.
       }
+      if (!nowOnline) _forgetLanUrl();
     }
 
     // Check if peer is online before attempting sync
