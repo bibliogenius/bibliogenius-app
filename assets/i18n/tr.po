@@ -5222,6 +5222,18 @@ msgstr "Yazara göre Z→A sıralandı"
 msgid "source_bnf_desc"
 msgstr "Fransa Ulusal Kütüphanesi (Fransızca kitaplar)"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "Almanya Ulusal Kütüphanesi (Almanca konuşulan ülkelerde yayımlanan kitaplar)"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "İspanya Ulusal Kütüphanesi (İspanya'da yayımlanan kitaplar)"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "İsveç kütüphaneleri kataloğu (İsveç'te yayımlanan kitaplar)"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "Metadata ve kapaklara odaklanan uluslararası kitap veritabanı"
@@ -10395,6 +10407,15 @@ msgstr "“{name}” {count} kez bağlandı. Bu bağlantıların tümü kitaplı
 
 msgid "account_sync_remove_device_error"
 msgstr "Cihaz kaldırılamadı. Bağlantınızı kontrol edip tekrar deneyin."
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "Yine de kaldırılsın mı?"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "“{name}” cihazında eklenen kitaplar önceden kaydedilemedi. Bağlantınızı kontrol edip tekrar deneyin. Yine de kaldırırsanız, diğer cihazlarınızın ondan henüz almadığı kitaplar o cihazlarda eksik kalabilir."
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "Yine de kaldır"
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title

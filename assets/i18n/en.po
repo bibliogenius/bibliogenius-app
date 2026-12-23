@@ -6226,6 +6226,18 @@ msgstr "Sorted Z→A by author"
 msgid "source_bnf_desc"
 msgstr "National Library of France (French books)"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "German National Library (books published in German-speaking countries)"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "National Library of Spain (books published in Spain)"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "Catalogue of Swedish libraries (books published in Sweden)"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "International book database with a strong focus on metadata and covers"
@@ -10547,6 +10559,15 @@ msgstr "\"{name}\" was connected {count} times. All of these connections will st
 
 msgid "account_sync_remove_device_error"
 msgstr "Could not remove the device. Check your connection and try again."
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "Remove anyway?"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "The books added on \"{name}\" could not be saved first. Check your connection and try again. If you remove it anyway, books that your other devices have not received from it yet may be missing on them."
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "Remove anyway"
 
 #. Signup screen
 msgid "account_sync_signup_title"

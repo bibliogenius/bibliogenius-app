@@ -64,9 +64,15 @@ class _FakeFfiService extends FfiService {
   String? removedDeviceId;
   Object? removeError;
 
+  bool? removeKeptItsData;
+
   @override
-  Future<String> accountRemoveDevice(String deviceId) async {
+  Future<String> accountRemoveDevice(
+    String deviceId, {
+    bool keepItsData = true,
+  }) async {
     removedDeviceId = deviceId;
+    removeKeptItsData = keepItsData;
     if (removeError != null) throw removeError!;
     return removeDevicesJson;
   }
@@ -509,6 +515,32 @@ void main() {
           '{"signed_in":true,"email":"a@b.co","account_id":"acc","device_id":"d1"}';
       await provider.refreshStatus();
     }
+
+    test('fires after a removal that synced first, failed or not', () async {
+      await provider.removeDevice('d2');
+      expect(ffi.removeKeptItsData, isTrue);
+      expect(calls, 1);
+
+      ffi.removeError = Exception('sync failed');
+      await expectLater(provider.removeDevice('d2'), throwsA(isA<Exception>()));
+      expect(calls, 2, reason: 'the cycle may have applied before failing');
+    });
+
+    test('a removal is over when the screens are told to reload', () async {
+      bool? busyWhenTold;
+      provider = AccountSyncProvider(
+        ffi: ffi,
+        onLocalDataMayHaveChanged: () => busyWhenTold = provider.busy,
+      );
+      await provider.removeDevice('d2');
+      expect(busyWhenTold, isFalse);
+    });
+
+    test('a removal without the device\'s data runs no cycle', () async {
+      await provider.removeDevice('d2', keepItsData: false);
+      expect(ffi.removeKeptItsData, isFalse);
+      expect(calls, 0);
+    });
 
     test('fires when an automatic cycle brought other devices\' changes',
         () async {

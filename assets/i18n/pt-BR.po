@@ -7060,6 +7060,18 @@ msgstr "Ordenado Z→A pelo autor"
 msgid "source_bnf_desc"
 msgstr "Biblioteca Nacional da França (livros franceses)"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "Biblioteca Nacional da Alemanha (livros publicados nos países de língua alemã)"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "Biblioteca Nacional da Espanha (livros publicados na Espanha)"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "Catálogo das bibliotecas suecas (livros publicados na Suécia)"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "Banco de livros internacionais com foco forte no metadados e capas"
@@ -10393,6 +10405,15 @@ msgstr "“{name}” foi conectado {count} vezes. Todas essas conexões deixarã
 
 msgid "account_sync_remove_device_error"
 msgstr "Não foi possível remover o dispositivo. Verifique sua conexão e tente novamente."
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "Remover mesmo assim?"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "Não foi possível salvar antes os livros adicionados em “{name}”. Verifique sua conexão e tente novamente. Se você removê-lo mesmo assim, os livros que seus outros dispositivos ainda não receberam dele poderão faltar neles."
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "Remover mesmo assim"
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title

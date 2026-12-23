@@ -5689,6 +5689,18 @@ msgstr ""
 msgid "source_bnf_desc"
 msgstr ""
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr ""
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr ""
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr ""
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr ""
@@ -11180,6 +11192,15 @@ msgid "account_sync_remove_device_group_confirm_body"
 msgstr ""
 
 msgid "account_sync_remove_device_error"
+msgstr ""
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr ""
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr ""
+
+msgid "account_sync_remove_device_anyway_button"
 msgstr ""
 
 #. Signup screen

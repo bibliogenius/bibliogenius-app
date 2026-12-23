@@ -113,7 +113,10 @@ abstract class RustLibApi extends BaseApi {
 
   Future<String> crateApiFrbAccountRefreshDevicesFfi();
 
-  Future<String> crateApiFrbAccountRemoveDeviceFfi({required String deviceId});
+  Future<String> crateApiFrbAccountRemoveDeviceFfi({
+    required String deviceId,
+    required bool keepItsData,
+  });
 
   Future<String> crateApiFrbAccountSignupFfi({
     required String email,
@@ -1282,12 +1285,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<String> crateApiFrbAccountRemoveDeviceFfi({required String deviceId}) {
+  Future<String> crateApiFrbAccountRemoveDeviceFfi({
+    required String deviceId,
+    required bool keepItsData,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(deviceId, serializer);
+          sse_encode_bool(keepItsData, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -1300,7 +1307,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiFrbAccountRemoveDeviceFfiConstMeta,
-        argValues: [deviceId],
+        argValues: [deviceId, keepItsData],
         apiImpl: this,
       ),
     );
@@ -1309,7 +1316,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiFrbAccountRemoveDeviceFfiConstMeta =>
       const TaskConstMeta(
         debugName: "account_remove_device_ffi",
-        argNames: ["deviceId"],
+        argNames: ["deviceId", "keepItsData"],
       );
 
   @override

@@ -383,12 +383,18 @@ class AccountSyncProvider extends ChangeNotifier {
   /// with this library once the other devices adopt the shrunk registry. Updates
   /// [devices] from the FFI's refreshed list. Rethrows so the UI can report it
   /// (e.g. the backend refusing to remove the current device).
-  Future<void> removeDevice(String deviceId) async {
+  ///
+  /// With [keepItsData] the backend runs a sync cycle before removing, so that
+  /// this device takes over what the removed one had sent; a failed cycle fails
+  /// the removal. The caller may then ask again without it.
+  Future<void> removeDevice(String deviceId, {bool keepItsData = true}) async {
     _busy = true;
     _error = null;
     notifyListeners();
     try {
-      _adoptDeviceList(await _ffi.accountRemoveDevice(deviceId));
+      _adoptDeviceList(
+        await _ffi.accountRemoveDevice(deviceId, keepItsData: keepItsData),
+      );
     } catch (e) {
       _error = e.toString();
       debugPrint('AccountSyncProvider.removeDevice error: $e');
@@ -396,6 +402,9 @@ class AccountSyncProvider extends ChangeNotifier {
     } finally {
       _busy = false;
       notifyListeners();
+      // The cycle run before the removal may have applied what it pulled, even
+      // when the removal then failed: the backend does not report the count.
+      if (keepItsData) onLocalDataMayHaveChanged?.call();
     }
   }
 

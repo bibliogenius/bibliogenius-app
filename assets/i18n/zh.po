@@ -4883,6 +4883,18 @@ msgstr "已按作者 Z→A 排序"
 msgid "source_bnf_desc"
 msgstr "法国国家图书馆（法语图书）"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "德国国家图书馆（德语国家出版的图书）"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "西班牙国家图书馆（西班牙出版的图书）"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "瑞典图书馆联合目录（瑞典出版的图书）"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "国际图书数据库，特别注重元数据和封面"
@@ -5854,6 +5866,15 @@ msgstr "“{name}”已连接 {count} 次。所有这些连接都将停止与您
 
 msgid "account_sync_remove_device_error"
 msgstr "无法移除该设备。请检查网络连接后重试。"
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "仍要移除吗？"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "无法事先保存在“{name}”上添加的书籍。请检查网络连接后重试。如果仍要移除，其他设备尚未从它收到的书籍可能会缺失。"
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "仍要移除"
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title

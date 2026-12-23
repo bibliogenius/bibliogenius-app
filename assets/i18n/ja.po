@@ -4883,6 +4883,18 @@ msgstr "著者でZ→Aに並べ替えました"
 msgid "source_bnf_desc"
 msgstr "フランス国立図書館（フランス語の本）"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "ドイツ国立図書館（ドイツ語圏で出版された本）"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "スペイン国立図書館（スペインで出版された本）"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "スウェーデンの図書館総合目録（スウェーデンで出版された本）"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "メタデータと表紙に強みを持つ国際的な書籍データベース"
@@ -5854,6 +5866,15 @@ msgstr "「{name}」は {count} 回接続されています。これらすべて
 
 msgid "account_sync_remove_device_error"
 msgstr "デバイスを削除できませんでした。接続を確認してもう一度お試しください。"
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "それでも削除しますか？"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "「{name}」で追加された本を事前に保存できませんでした。接続を確認してもう一度お試しください。それでも削除すると、他のデバイスがまだ受け取っていない本が、それらのデバイスに届かない場合があります。"
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "それでも削除"
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title

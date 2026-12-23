@@ -227,8 +227,65 @@ class _AccountSyncScreenState extends State<AccountSyncScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
+    // Until the removal that keeps the device's data goes through, or the user
+    // gives up on it.
+    while (true) {
+      try {
+        await _provider.removeDevice(device.deviceId);
+        // The removal synced first: same reason as after a manual cycle.
+        unawaited(_refreshDuplicates());
+        return;
+      } catch (e) {
+        if (!mounted) return;
+        // This device has read nothing of the account yet: removing now would
+        // lose it everything the other device brought.
+        if (e.toString().contains('restart_required')) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(_t('account_sync_restart_required_title')),
+            ),
+          );
+          return;
+        }
+      }
+      // A device must stay removable when the account cannot sync, which that
+      // very device can cause. Removing it without its data is offered, never
+      // done silently, and trying again stays the main action: most failures
+      // pass.
+      if (!mounted) return;
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          scrollable: true,
+          title: Text(_t('account_sync_remove_device_anyway_title')),
+          content: Text(
+            TranslationService.translate(
+              ctx,
+              'account_sync_remove_device_anyway_body',
+              params: {'name': device.name},
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text(_t('cancel')),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop('anyway'),
+              child: Text(_t('account_sync_remove_device_anyway_button')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop('retry'),
+              child: Text(_t('retry')),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || choice == null) return;
+      if (choice == 'anyway') break;
+    }
     try {
-      await _provider.removeDevice(device.deviceId);
+      await _provider.removeDevice(device.deviceId, keepItsData: false);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

@@ -836,8 +836,17 @@ class FfiService {
   /// Remove another device from the account's signed registry (soft revocation:
   /// the device stops syncing but keeps its keys). Refuses the current device.
   /// Returns the refreshed device list JSON, same shape as [accountRefreshDevices].
-  Future<String> accountRemoveDevice(String deviceId) =>
-      frb.accountRemoveDeviceFfi(deviceId: deviceId);
+  ///
+  /// With [keepItsData] the backend syncs first and takes over what the device
+  /// had sent, and fails when that sync fails. Without it the device is removed
+  /// at once, and what the other devices had not received from it is lost to them.
+  Future<String> accountRemoveDevice(
+    String deviceId, {
+    bool keepItsData = true,
+  }) => frb.accountRemoveDeviceFfi(
+    deviceId: deviceId,
+    keepItsData: keepItsData,
+  );
 
   /// Run one sync cycle: refresh the device registry, then (on account-sync
   /// builds) pull/apply and push the data lanes. Returns status JSON

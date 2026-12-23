@@ -6225,6 +6225,18 @@ msgstr "Trié Z→A par auteur"
 msgid "source_bnf_desc"
 msgstr "Bibliothèque nationale de France (livres français)"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "Bibliothèque nationale allemande (livres publiés dans les pays germanophones)"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "Bibliothèque nationale d'Espagne (livres publiés en Espagne)"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "Catalogue des bibliothèques suédoises (livres publiés en Suède)"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "Base de données internationale avec un fort accent sur les métadonnées et les couvertures"
@@ -10533,6 +10545,15 @@ msgstr "« {name} » a été connecté {count} fois : toutes ces connexions cess
 
 msgid "account_sync_remove_device_error"
 msgstr "Impossible de retirer l'appareil. Vérifiez votre connexion et réessayez."
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "Retirer quand même ?"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "Les livres ajoutés sur « {name} » n'ont pas pu être sauvegardés au préalable. Vérifiez votre connexion et réessayez. Si vous le retirez quand même, les livres que vos autres appareils n'ont pas encore reçus de lui pourraient y manquer."
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "Retirer quand même"
 
 #. Signup screen
 msgid "account_sync_signup_title"

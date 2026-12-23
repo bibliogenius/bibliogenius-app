@@ -4883,6 +4883,18 @@ msgstr "저자 Z→A 순으로 정렬됨"
 msgid "source_bnf_desc"
 msgstr "프랑스 국립도서관 (프랑스 도서)"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "독일 국립도서관(독일어권에서 출판된 책)"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "스페인 국립도서관(스페인에서 출판된 책)"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "스웨덴 도서관 종합목록(스웨덴에서 출판된 책)"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "메타데이터와 표지에 강점을 둔 국제 도서 데이터베이스"
@@ -5854,6 +5866,15 @@ msgstr "'{name}'이(가) {count}회 연결되었습니다. 이 모든 연결이 
 
 msgid "account_sync_remove_device_error"
 msgstr "기기를 제거할 수 없습니다. 연결을 확인한 후 다시 시도하세요."
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "그래도 제거하시겠습니까?"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "'{name}'에서 추가한 책을 미리 저장하지 못했습니다. 연결을 확인한 후 다시 시도하세요. 그래도 제거하면 다른 기기가 아직 받지 못한 책이 해당 기기에 없을 수 있습니다."
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "그래도 제거"
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title

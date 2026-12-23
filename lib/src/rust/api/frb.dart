@@ -342,8 +342,22 @@ Future<String> accountRefreshDevicesFfi() =>
 /// This is a soft, not cryptographic, removal — the removed device keeps the trousseau
 /// and can still read current content or re-add itself; a hard lockout needs key rotation
 /// (deferred, ADR-042 section 13.5).
-Future<String> accountRemoveDeviceFfi({required String deviceId}) =>
-    RustLib.instance.api.crateApiFrbAccountRemoveDeviceFfi(deviceId: deviceId);
+///
+/// With `keep_its_data`, on account-sync builds, the removal runs a sync cycle first,
+/// then pushes under this device's id what the removed device had sent
+/// ([`account_sync_engine::remove_device_keeping_its_data`]): a failed sync fails the
+/// removal, and the device stays in the account. Without it only the registry is
+/// republished. That is the way out when the cycle cannot succeed, which the device
+/// to remove can itself cause (a lane that does not open fails every cycle until its
+/// device is out of the registry): what it brought and the other devices have not
+/// read yet is then lost to them.
+Future<String> accountRemoveDeviceFfi({
+  required String deviceId,
+  required bool keepItsData,
+}) => RustLib.instance.api.crateApiFrbAccountRemoveDeviceFfi(
+  deviceId: deviceId,
+  keepItsData: keepItsData,
+);
 
 /// Trigger a sync cycle for this account. The entrypoint the
 /// automatic sync triggers and a manual refresh will share.

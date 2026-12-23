@@ -5162,6 +5162,18 @@ msgstr "Сортирано Я→А по автор"
 msgid "source_bnf_desc"
 msgstr "Национална библиотека на Франция (Френски книги)"
 
+#. German National Library (books published in German-speaking countries)
+msgid "source_dnb_desc"
+msgstr "Германска национална библиотека (книги, издадени в немскоезичните страни)"
+
+#. National Library of Spain (books published in Spain)
+msgid "source_bne_desc"
+msgstr "Национална библиотека на Испания (книги, издадени в Испания)"
+
+#. Catalogue of Swedish libraries (books published in Sweden)
+msgid "source_libris_desc"
+msgstr "Каталог на шведските библиотеки (книги, издадени в Швеция)"
+
 #. International book database with a strong focus on metadata and covers
 msgid "source_google_desc"
 msgstr "Международна база данни за книги с фокус върху метаданни и корици"
@@ -10397,6 +10409,15 @@ msgstr "„{name}“ е свързано {count} пъти. Всички тези
 
 msgid "account_sync_remove_device_error"
 msgstr "Устройството не можа да бъде премахнато. Проверете връзката си и опитайте отново."
+
+msgid "account_sync_remove_device_anyway_title"
+msgstr "Премахване въпреки това?"
+
+msgid "account_sync_remove_device_anyway_body"
+msgstr "Книгите, добавени на „{name}“, не можаха да бъдат запазени предварително. Проверете връзката си и опитайте отново. Ако го премахнете въпреки това, книгите, които другите ви устройства още не са получили от него, може да липсват на тях."
+
+msgid "account_sync_remove_device_anyway_button"
+msgstr "Премахване въпреки това"
 
 #. --- Account sync: multi-device sync screen ---
 #. Settings tile + hub screen title
