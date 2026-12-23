@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
@@ -41,6 +42,12 @@ import '../utils/isbn_validator.dart';
 import '../widgets/app_snack_bar.dart';
 
 class AddBookScreen extends StatefulWidget {
+  /// Whether a lookup may write over [current]: nothing is there, or only
+  /// what a source put there for a previous ISBN.
+  @visibleForTesting
+  static bool lookupMayReplace(String current, String? lastWrittenBySource) =>
+      current.isEmpty || current == lastWrittenBySource;
+
   final String? isbn;
   final String? preSelectedCollectionId;
   final String? preSelectedCollectionName;
@@ -97,6 +104,15 @@ class _AddBookScreenState extends State<AddBookScreen> {
   // the scanned ISBN, publisher, year and cover with that edition's.
   bool _isbnResolved = false;
   String? _lastChecksumWarningIsbn; // Prevent repeated checksum warnings
+
+  // What the last ISBN lookup wrote in each field, and for which ISBN. A
+  // field still holding that value describes that ISBN, so a lookup of
+  // another one replaces or empties it; anything else was typed, corrected by
+  // hand or chosen among the title suggestions, and is never overwritten.
+  final Map<TextEditingController, String> _sourceFilled = {};
+  List<String> _sourceAuthors = const [];
+  String? _sourceCoverUrl;
+  String? _sourceIsbn;
   final List<String> _selectedTags = [];
   List<Collection> _selectedCollections = [];
   final List<String> _authors = []; // Multiple authors support
@@ -291,6 +307,62 @@ class _AddBookScreenState extends State<AddBookScreen> {
     _isbnController.text = result;
   }
 
+  /// Writes a looked-up [value] in a field unless the user typed their own.
+  /// Returns whether the field was written.
+  bool _fillFromLookup(TextEditingController controller, String? value) {
+    if (!AddBookScreen.lookupMayReplace(controller.text, _sourceFilled[controller])) {
+      return false;
+    }
+    final text = value ?? '';
+    if (controller.text != text) {
+      if (controller == _titleController) _skipAutocomplete = true;
+      controller.text = text;
+    }
+    _sourceFilled[controller] = text;
+    return true;
+  }
+
+  bool get _authorsReplaceableByLookup =>
+      _authorController.text.trim().isEmpty &&
+      (_authors.isEmpty || listEquals(_authors, _sourceAuthors));
+
+  static String _isbnDigits(String isbn) =>
+      isbn.replaceAll(RegExp(r'[^0-9Xx]'), '').toUpperCase();
+
+  /// Empties what a lookup filled for another ISBN, when [isbn] is found
+  /// nowhere or could not be looked up: those values would otherwise be saved
+  /// under an ISBN they do not describe. A lookup failing again for the ISBN
+  /// the form already describes (no network) leaves it alone.
+  void _dropPreviousLookup(String isbn) {
+    if (_sourceIsbn == null || _sourceIsbn == _isbnDigits(isbn)) return;
+    _sourceIsbn = null;
+    for (final controller in [
+      _titleController,
+      _publisherController,
+      _publicationYearController,
+      _summaryController,
+      _pageCountController,
+    ]) {
+      _fillFromLookup(controller, '');
+    }
+    if (_authorsReplaceableByLookup && _authors.isNotEmpty) {
+      _authors.clear();
+      _authorsData = null;
+    }
+    _sourceAuthors = const [];
+    if (_coverUrl != null && _coverUrl == _sourceCoverUrl) _coverUrl = null;
+    _sourceCoverUrl = null;
+  }
+
+  /// A title suggestion is the user's own choice: what it wrote is no longer
+  /// a lookup's to replace or empty.
+  void _forgetLookup() {
+    _sourceFilled.clear();
+    _sourceAuthors = const [];
+    _sourceCoverUrl = null;
+    _sourceIsbn = null;
+  }
+
   Future<void> _fetchBookDetails(String isbn) async {
     _lastLookedUpIsbn = isbn; // Prevent duplicate lookups
     if (!mounted) return;
@@ -332,16 +404,16 @@ class _AddBookScreenState extends State<AddBookScreen> {
       if (bookData != null && mounted) {
         setState(() {
           _isbnKnownToSources = true;
+          _sourceIsbn = _isbnDigits(isbn);
           // A record without a title has not identified the book: keep the
           // title search available in that case.
           _isbnResolved = (bookData['title'] as String?)?.isNotEmpty == true;
-          if (_titleController.text.isEmpty) {
-            _skipAutocomplete = true;
-            _titleController.text = bookData['title'] ?? '';
-          }
+          _fillFromLookup(_titleController, bookData['title'] as String?);
 
           // Handle authors - only if user hasn't entered any
-          if (_authors.isEmpty && _authorController.text.trim().isEmpty) {
+          final authorsReplaced = _authorsReplaceableByLookup;
+          if (authorsReplaced) {
+            _authors.clear();
             // Helper to check if author is a placeholder value
             bool isPlaceholderAuthor(String author) {
               final lower = author.toLowerCase().trim();
@@ -391,21 +463,29 @@ class _AddBookScreenState extends State<AddBookScreen> {
             }
           }
 
-          if (_publisherController.text.isEmpty)
-            _publisherController.text = bookData['publisher'] ?? '';
-          if (_publicationYearController.text.isEmpty)
-            _publicationYearController.text =
-                bookData['year']?.toString() ?? '';
-          if (_summaryController.text.isEmpty)
-            _summaryController.text = bookData['summary'] ?? '';
-          if (_pageCountController.text.isEmpty &&
-              bookData['page_count'] != null)
-            _pageCountController.text = bookData['page_count'].toString();
-          if (_coverUrl == null && bookData['cover_url'] != null) {
-            _coverUrl = bookData['cover_url'];
+          if (authorsReplaced) _sourceAuthors = List.of(_authors);
+
+          _fillFromLookup(
+            _publisherController,
+            bookData['publisher'] as String?,
+          );
+          _fillFromLookup(
+            _publicationYearController,
+            bookData['year']?.toString(),
+          );
+          _fillFromLookup(_summaryController, bookData['summary'] as String?);
+          _fillFromLookup(
+            _pageCountController,
+            bookData['page_count']?.toString(),
+          );
+          if (_coverUrl == null || _coverUrl == _sourceCoverUrl) {
+            _coverUrl = bookData['cover_url'] as String?;
+            _sourceCoverUrl = _coverUrl;
           }
           if (bookData['authors_data'] != null) {
             _authorsData = bookData['authors_data'];
+          } else if (authorsReplaced) {
+            _authorsData = null;
           }
         });
         ScaffoldMessenger.of(context).showSnackBar(
@@ -416,6 +496,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
           ),
         );
       } else if (mounted) {
+        setState(() => _dropPreviousLookup(isbn));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -429,6 +510,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
     } catch (e) {
       debugPrint('Error fetching ISBN: $e');
       if (mounted) {
+        setState(() => _dropPreviousLookup(isbn));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -2430,6 +2512,7 @@ class _AddBookScreenState extends State<AddBookScreen> {
   /// Fill form fields from a selected book/edition
   void _fillFormFromSelection(Map<String, dynamic> selection) {
     setState(() {
+      _forgetLookup();
       if (selection['title'] != null) {
         _skipAutocomplete = true;
         _titleController.text = selection['title'];
