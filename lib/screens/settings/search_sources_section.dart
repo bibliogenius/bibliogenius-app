@@ -81,6 +81,33 @@ class _SearchSourcesSettingsState extends State<SearchSourcesSettings> {
                 (val) => _updateSearchPreference('bnf', val),
                 icon: Icons.account_balance,
               ),
+              // National catalogues asked by ISBN only, for the books of
+              // their own registration group: on for everyone, whatever the
+              // device language.
+              _buildSwitchTile(
+                context,
+                'Deutsche Nationalbibliothek (DNB)',
+                'source_dnb_desc',
+                _data.searchPrefs['dnb'] ?? true,
+                (val) => _updateSearchPreference('dnb', val),
+                icon: Icons.account_balance,
+              ),
+              _buildSwitchTile(
+                context,
+                'Biblioteca Nacional de España (BNE)',
+                'source_bne_desc',
+                _data.searchPrefs['bne'] ?? true,
+                (val) => _updateSearchPreference('bne', val),
+                icon: Icons.account_balance,
+              ),
+              _buildSwitchTile(
+                context,
+                'LIBRIS',
+                'source_libris_desc',
+                _data.searchPrefs['libris'] ?? true,
+                (val) => _updateSearchPreference('libris', val),
+                icon: Icons.account_balance,
+              ),
               _buildSwitchTile(
                 context,
                 'OpenLibrary',

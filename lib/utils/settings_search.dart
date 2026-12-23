@@ -36,7 +36,7 @@ const Map<String, String> settingsSearchSynonyms = {
       'borrow borrowing duree duration rappel reminder approbation approve '
       'prive private',
   'search_sources':
-      'sources recherche search isbn google books bnf babelio scan',
+      'sources recherche search isbn google books bnf dnb bne libris babelio scan',
   'settings_bookshops_title':
       'librairie librairies bookshop bookshops mediatheque bibliotheque '
       'library libraries acheter buy',
