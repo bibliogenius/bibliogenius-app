@@ -142,6 +142,109 @@ void main() {
     });
   });
 
+  group('a service the platform reports', () {
+    const channel = MethodChannel('fr.skyost.bonsoir');
+    const announcedAttributes = {
+      'ip': '192.168.1.25',
+      'port': '8010',
+      'library_id': 'mac-uuid',
+    };
+    late List<MethodCall> resolveCalls;
+    late MockStreamHandlerEventSink platform;
+
+    Map<String, Object?> event(
+      String id,
+      String name, {
+      String? host,
+      int port = 0,
+      Map<String, String> attributes = const {},
+    }) => {
+      'id': id,
+      'service': {
+        'service.name': name,
+        'service.type': kServiceType,
+        'service.host': host,
+        'service.port': port,
+        'service.attributes': attributes,
+      },
+    };
+
+    Future<void> report(Map<String, Object?> event) async {
+      platform.success(event);
+      await pumpEventQueue();
+    }
+
+    setUp(() async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      resolveCalls = [];
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'discovery.initialize') {
+          final id = (call.arguments as Map)['id'];
+          messenger.setMockStreamHandler(
+            EventChannel('fr.skyost.bonsoir.discovery.$id'),
+            MockStreamHandler.inline(
+              onListen: (_, events) => platform = events,
+            ),
+          );
+        }
+        if (call.method == 'discovery.resolveService') resolveCalls.add(call);
+        return null;
+      });
+      addTearDown(() async {
+        await MdnsService.stop();
+        messenger.setMockMethodCallHandler(channel, null);
+      });
+      expect(await MdnsService.startDiscovery(), isTrue);
+      await pumpEventQueue();
+    });
+
+    // Android reports a service by its name only: the address, the port and
+    // the attributes come once the app asks for them.
+    test('by its name only is resolved, then listed', () async {
+      await report(event('discoveryServiceFound', 'Bibliothèque du Mac'));
+
+      expect(MdnsService.peers, isEmpty);
+      final arguments = resolveCalls.single.arguments as Map;
+      expect(arguments['name'], 'Bibliothèque du Mac');
+      expect(arguments['type'], kServiceType);
+
+      await report(
+        event(
+          'discoveryServiceResolved',
+          'Bibliothèque du Mac',
+          host: '192.168.1.25',
+          port: 8010,
+          attributes: announcedAttributes,
+        ),
+      );
+
+      final peer = MdnsService.peers.single;
+      expect(peer.host, '192.168.1.25');
+      expect(peer.port, 8010);
+      expect(peer.libraryId, 'mac-uuid');
+    });
+
+    test('by its name only is resolved even under our own name', () async {
+      await MdnsService.startAnnouncing('Ma bibliothèque', 8000);
+
+      await report(event('discoveryServiceFound', 'Ma bibliothèque'));
+
+      expect(resolveCalls, hasLength(1));
+    });
+
+    // Apple platforms give the attributes with the first report.
+    test('with its attributes is listed without being resolved', () async {
+      await report(
+        event('discoveryServiceFound', 'Mac', attributes: announcedAttributes),
+      );
+
+      expect(resolveCalls, isEmpty);
+      expect(MdnsService.peers.single.host, '192.168.1.25');
+    });
+  });
+
   test('the announcement carries the port in its attributes', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     final messenger =

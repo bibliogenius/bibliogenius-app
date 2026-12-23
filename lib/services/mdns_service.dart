@@ -490,8 +490,27 @@ class MdnsService {
     return null;
   }
 
+  /// Ask the platform for the address, the port and the attributes of a
+  /// service it reported by its name only. They come back in a
+  /// ServiceResolvedEvent.
+  static Future<void> _requestResolution(BonsoirService service) async {
+    try {
+      await _discovery?.serviceResolver.resolveService(service);
+    } catch (e) {
+      debugPrint('⚠️ mDNS: Could not resolve "${service.name}" - $e');
+    }
+  }
+
   /// Handle ServiceFoundEvent - async to allow hostname.local resolution
   static Future<void> _handleServiceFound(BonsoirService service) async {
+    // Apple platforms report a service with its attributes, Android by its
+    // name only. The name does not tell our own service from a library that
+    // has the same one, so that check waits for the attributes.
+    if (service.attributes.isEmpty && service.host == null) {
+      await _requestResolution(service);
+      return;
+    }
+
     if (_isOwnService(service)) return;
 
     final host = await _resolveServiceHost(service);
