@@ -1,4 +1,5 @@
 import 'package:bonsoir/bonsoir.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bibliogenius/services/ffi_service.dart';
@@ -100,6 +101,68 @@ void main() {
     // Found again, for instance after the device came back on the network.
     MdnsService.addPeerForTest(announced('Mac'), '192.168.1.25');
     expect(MdnsService.isUrlDiscovered('http://192.168.1.25:8000/'), isTrue);
+  });
+
+  group('the port a device is called on', () {
+    int portFor({required int servicePort, String? announcedPort}) {
+      MdnsService.resetPeersForTest();
+      MdnsService.addPeerForTest(
+        BonsoirService(
+          name: 'Mac',
+          type: kServiceType,
+          port: servicePort,
+          attributes: {'port': ?announcedPort},
+        ),
+        '192.168.1.25',
+      );
+      return MdnsService.peers.single.port;
+    }
+
+    // A service that is found but not resolved comes with port 0.
+    test('is the one it announces in its attributes', () {
+      expect(portFor(servicePort: 0, announcedPort: '8010'), 8010);
+      expect(portFor(servicePort: 8001, announcedPort: '8010'), 8010);
+      expect(MdnsService.isUrlDiscovered('http://192.168.1.25:8010/'), isTrue);
+    });
+
+    test('is the port of the service without a usable attribute', () {
+      expect(portFor(servicePort: 8001), 8001);
+      for (final invalid in ['', 'abc', '0', '-1', '65536']) {
+        expect(
+          portFor(servicePort: 8001, announcedPort: invalid),
+          8001,
+          reason: 'announced port "$invalid"',
+        );
+      }
+    });
+
+    test('is 8000 for a version that announces no port attribute', () {
+      expect(portFor(servicePort: 0), 8000);
+      expect(portFor(servicePort: 0, announcedPort: 'abc'), 8000);
+    });
+  });
+
+  test('the announcement carries the port in its attributes', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const channel = MethodChannel('fr.skyost.bonsoir');
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return null;
+    });
+    addTearDown(() async {
+      await MdnsService.stop();
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+
+    expect(await MdnsService.startAnnouncing('Mac', 8010), isTrue);
+
+    final start = calls.singleWhere((c) => c.method == 'broadcast.start');
+    final arguments = start.arguments as Map;
+    expect(arguments['service.port'], 8010);
+    expect((arguments['service.attributes'] as Map)['port'], '8010');
   });
 
   test('the peer reaches the bridge with its keys and an ISO date', () {

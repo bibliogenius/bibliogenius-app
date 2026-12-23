@@ -15,6 +15,14 @@ import 'ffi_service.dart';
 /// Service type for BiblioGenius mDNS announcements
 const String kServiceType = '_bibliogenius._tcp';
 
+/// TXT attribute carrying the port the embedded server listens on.
+const String _portAttribute = 'port';
+
+/// Port of a peer that tells none: versions that do not announce
+/// [_portAttribute] listen here unless the port was taken. Not this build's
+/// own default port, which says nothing about the other device.
+const int _legacyPeerPort = 8000;
+
 /// Discovered peer on the local network
 class DiscoveredPeer {
   final String name;
@@ -252,7 +260,9 @@ class MdnsService {
         debugPrint('⚠️ mDNS: Could not get local IP - $e');
       }
 
-      final attributes = <String, String>{};
+      // A service that is found but not resolved comes without its port, so
+      // the port is repeated here, like the IP below.
+      final attributes = <String, String>{_portAttribute: '$port'};
       if (libraryId != null) attributes['library_id'] = libraryId;
       if (localIp != null) {
         attributes['ip'] = localIp;
@@ -357,9 +367,20 @@ class MdnsService {
     }
   }
 
+  /// Port to call [service] on: the one it announces in its attributes, else
+  /// the one of the resolved service (0 when it was only found), else
+  /// [_legacyPeerPort].
+  static int _portOf(BonsoirService service) {
+    final announced = int.tryParse(service.attributes[_portAttribute] ?? '');
+    if (announced != null && announced > 0 && announced <= 65535) {
+      return announced;
+    }
+    return service.port > 0 ? service.port : _legacyPeerPort;
+  }
+
   /// Helper to register a peer once we have a valid host
   static void _addPeer(BonsoirService service, String host) {
-    final actualPort = service.port > 0 ? service.port : 8000;
+    final actualPort = _portOf(service);
     final cleanName = service.name.replaceAll(RegExp(r'\s*\(\d+\)$'), '');
     final peerKey = '$host:$actualPort';
 
